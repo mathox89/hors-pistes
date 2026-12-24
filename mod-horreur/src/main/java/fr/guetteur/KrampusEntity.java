@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /** Rapide et bondissant, il traîne ses chaînes. Il ne supporte pas la lumière des torches et des lanternes. */
 public class KrampusEntity extends RodeurEntity {
     private static final int LUMIERE_INSUPPORTABLE = 10;
+    private static final int DELAI_LANTERNE = 20 * 3;
     private static final int COUPS_MAX = 3;
     private static final int RECULS_MAX = 3;
 
@@ -73,6 +74,10 @@ public class KrampusEntity extends RodeurEntity {
     @Override
     protected void poursuivre(Player joueur) {
         chaines(7);
+        // Pendant son chapitre, il finit par lâcher la lanterne même si personne n'a de torche.
+        if (this.ticksEtat > DELAI_LANTERNE && joueur instanceof ServerPlayer sp) {
+            Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
+        }
         if (this.level().getBrightness(LightLayer.BLOCK, this.blockPosition()) >= LUMIERE_INSUPPORTABLE) {
             reculer(joueur);
         }
@@ -90,6 +95,15 @@ public class KrampusEntity extends RodeurEntity {
             Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
             Histoire.laisserIndice(this, sp, Histoire.REPAIRE);
         }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float degats) {
+        boolean blesse = super.hurt(source, degats);
+        if (blesse && source.getEntity() instanceof ServerPlayer sp) {
+            Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
+        }
+        return blesse;
     }
 
     private void reculer(Player joueur) {

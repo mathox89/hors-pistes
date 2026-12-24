@@ -133,6 +133,11 @@ final class Finale {
             prevenir(joueur, "trop_tot");
             return false;
         }
+        int chapitre = Histoire.chapitre(joueur);
+        if (chapitre > Histoire.JOYEUX_NOEL && chapitre < Histoire.DERNIERE_LETTRE) {
+            prevenir(joueur, "route"); // Y revenir maintenant effacerait ce qui a été fait sur la route.
+            return false;
+        }
         ServerLevel monde = joueur.serverLevel();
         Block sapin = Decorations.BLOCS.get("sapin_noel");
         BlockPos place = null;
@@ -460,7 +465,7 @@ final class Finale {
         // L'aube se lève sur le matin de Noël.
         this.monde.setDayTime((this.monde.getDayTime() / 24000 + 1) * 24000 + 200);
         for (int i = 0; i < 10; i++) {
-            Evenements.apres(10 + i * 14, this::feuArtifice);
+            Evenements.apres(10 + i * 14, () -> feuArtifice(this.monde, this.sapin.getCenter()));
         }
         for (ItemStack cadeau : List.of(new ItemStack(Items.DIAMOND, 6), new ItemStack(Items.EMERALD, 12), new ItemStack(Items.TOTEM_OF_UNDYING),
                 new ItemStack(Quetes.objet("pile_cadeaux"), 2), new ItemStack(Quetes.objet("guirlande_lumineuse"), 8))) {
@@ -469,15 +474,14 @@ final class Finale {
         Histoire.atteindre(this.joueur, Histoire.JOYEUX_NOEL);
     }
 
-    private void feuArtifice() {
-        var hasard = this.joueur.getRandom();
+    static void feuArtifice(ServerLevel monde, Vec3 centre) {
+        var hasard = monde.getRandom();
         int couleur = hasard.nextBoolean() ? 0xD01820 : hasard.nextBoolean() ? 0x1E9A3C : 0xF6D048;
         ItemStack fusee = new ItemStack(Items.FIREWORK_ROCKET);
         fusee.set(DataComponents.FIREWORKS, new Fireworks(1, List.of(new FireworkExplosion(
                 hasard.nextBoolean() ? FireworkExplosion.Shape.STAR : FireworkExplosion.Shape.LARGE_BALL,
                 IntList.of(couleur), IntList.of(0xFFFFFF), true, true))));
-        Vec3 centre = this.sapin.getCenter();
-        this.monde.addFreshEntity(new FireworkRocketEntity(this.monde, centre.x + hasard.nextInt(13) - 6, centre.y + 2, centre.z + hasard.nextInt(13) - 6, fusee));
+        monde.addFreshEntity(new FireworkRocketEntity(monde, centre.x + hasard.nextInt(13) - 6, centre.y + 2, centre.z + hasard.nextInt(13) - 6, fusee));
     }
 
     private void echouer() {

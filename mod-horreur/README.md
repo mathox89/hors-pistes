@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.7.3.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.8.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -94,7 +94,7 @@ raconte l'histoire en détail. Chaque joueur avance à son rythme, en survie et 
 2. Rencontrer le Guetteur, la nuit, et ramasser la page qu'il laisse en partant
 3. Fabriquer le talisman du veilleur
 4. Jeter un biscuit au Père Noël, que le talisman arrête à quelques pas
-5. Poser des torches pour que Krampus lâche la lanterne
+5. Affronter Krampus la nuit : il lâche la lanterne au premier coup, à la lumière d'une torche ou après quelques secondes
 6. Rallumer la lanterne et tenir 70 secondes près d'elle, la nuit, à ciel ouvert
 7. Choisir le sort du Guetteur : pardon ou vengeance
 
@@ -113,6 +113,16 @@ face à l'Ombre seule, qui garde ses blessures.
 L'Ombre se bat en trois temps : elle attaque ; à la moitié de sa vie, elle plonge tout dans le noir, disparaît et ressort dans le dos ; au
 dernier quart, elle se cache parmi trois doubles qui s'évanouissent au premier coup. La vraie est celle qui saigne.
 
+Après la fête, l'histoire continue sur la route qui sort du village par la porte sud :
+
+14. Suivre la route et retrouver les 4 lettres de Baptiste, le facteur disparu
+15. Rallumer le foyer du relais, à mi-chemin, et tenir une minute face aux monstres
+16. Descendre jusqu'à la chapelle de la vallée et sonner la cloche 3 fois, en survivant après chaque coup
+17. Sonner encore pour rentrer au village avec Baptiste, et lire la dernière lettre
+
+En cas de mort au relais ou à la chapelle, on revient sur place et l'épreuve reprend. Sans le mod Montagne de Noël, ces lieux
+apparaissent autour du joueur.
+
 Si une créature est attendue, essayer de dormir la fait venir.
 
 Journal perdu : un livre et du charbon de bois. Lanterne perdue : une lanterne des âmes entourée de quatre éclats d'ombre.
@@ -129,9 +139,9 @@ Les phases avancent avec le temps passé en survie. Elles sont conservées à la
 | Phase | Temps de jeu | Ce qui s'ajoute |
 |---|---|---|
 | 0 | début | Silhouette au loin, bruits de pas, bruits de minage. Le Guetteur observe sans attaquer |
-| 1 | 20 min | Il attaque. Père Noël et Krampus. Portes qui s'ouvrent, coups à la porte, faux joueur dans le chat |
-| 2 | 1 h | Nuits de brume, torches qui s'éteignent en série, panneaux. Les portes et les vitres ne protègent plus |
-| 3 | 2 h 30 | Totems, Guetteur plus rapide, manifestations plus fréquentes |
+| 1 | 8 min | Il attaque. Père Noël et Krampus. Portes qui s'ouvrent, coups à la porte, faux joueur dans le chat |
+| 2 | 35 min | Nuits de brume, torches qui s'éteignent en série, panneaux. Les portes et les vitres ne protègent plus |
+| 3 | 1 h 40 | Totems, Guetteur plus rapide, manifestations plus fréquentes |
 
 La peur est désactivée en mode créatif, spectateur et paisible.
 
@@ -141,7 +151,7 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur invoquer [guetteur|pere_noel|krampus|lutin|mere_noel]` : fait apparaître une créature près de toi, la nuit ou dans le noir
 - `/guetteur phase <0-3>` : règle la phase
 - `/ombre` : lance ou relance le combat final, une fois arrivé au bout de l'histoire (en solo, marche même sans les commandes)
-- `/guetteur histoire <0-15>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite)
+- `/guetteur histoire <0-20>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite, 16 la route)
 - `/gamerule guetteurHistoire false` : désactive l'histoire
 - `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fin
 - `/guetteur evenement <nom>` : déclenche une manifestation

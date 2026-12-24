@@ -41,6 +41,9 @@ public final class Quetes {
     private static final int DELAI_SUITE = 25;
     /** Secondes de feux d'artifice avant la cinématique de fin. Le compte est gardé : elle ne se joue qu'une fois. */
     private static final int DELAI_FIN = 9;
+    /** Secondes de fête avant que la cloche de la vallée ne se fasse entendre ; plus long sur un serveur, où la cinématique n'arrête pas le jeu. */
+    private static final int DELAI_ROUTE = 40;
+    private static final int DELAI_ROUTE_SERVEUR = 100;
     private static final int RAYON_REPAIRE = 4;
     private static final String[] ENFANTS = {"Lila", "Tom", "Nino"};
 
@@ -69,6 +72,9 @@ public final class Quetes {
         if (chapitre == Histoire.DERNIER_NOEL) {
             return monde.getBlockState(pos).is(Decorations.BLOCS.get("sapin_noel"));
         }
+        if (chapitre == Histoire.RETOUR) {
+            return monde.getBlockState(pos).is(Blocks.BELL);
+        }
         if (lieu == null || !aUnLieu(chapitre) || !intact(chapitre, monde.getBlockState(lieu)) || pos.getX() != lieu.getX() || pos.getZ() != lieu.getZ()) {
             return false;
         }
@@ -87,9 +93,9 @@ public final class Quetes {
     /** Combien de fois l'action du chapitre doit être faite ; 0 si elle n'est pas répétée. */
     static int total(int chapitre) {
         return switch (chapitre) {
-            case Histoire.VEILLEUSES -> 4;
+            case Histoire.VEILLEUSES, Histoire.ROUTE -> 4;
             case Histoire.JOUETS -> 5;
-            case Histoire.LUTINS -> 3;
+            case Histoire.LUTINS, Histoire.CLOCHE -> 3;
             default -> 0;
         };
     }
@@ -116,14 +122,28 @@ public final class Quetes {
             }
             return;
         }
-        if (chapitre == Histoire.JOYEUX_NOEL && progres(joueur) < DELAI_FIN) {
+        if (chapitre == Histoire.JOYEUX_NOEL) {
             joueur.setAttached(Guetteur.PROGRES, progres(joueur) + 1);
             if (progres(joueur) == DELAI_FIN) {
                 Guetteur.jouerFin(joueur);
+            } else if (progres(joueur) >= (monde.getServer().isSingleplayer() ? DELAI_ROUTE : DELAI_ROUTE_SERVEUR)) {
+                if (joueur.getAttachedOrElse(Guetteur.ROUTE_FINIE, false)) {
+                    Histoire.atteindre(joueur, Histoire.DERNIERE_LETTRE);
+                } else {
+                    GestionPeur.son(joueur, SoundEvents.BELL_BLOCK, joueur.position(), 2F, 0.5F);
+                    Histoire.atteindre(joueur, Histoire.ROUTE);
+                }
             }
             return;
         }
-        if (monde.dimension() != Level.OVERWORLD || !aUnLieu(chapitre)) {
+        if (monde.dimension() != Level.OVERWORLD) {
+            return;
+        }
+        if (chapitre >= Histoire.ROUTE) {
+            Route.chaqueSeconde(monde, joueur);
+            return;
+        }
+        if (!aUnLieu(chapitre)) {
             return;
         }
         BlockPos lieu = lieu(joueur);
@@ -154,13 +174,17 @@ public final class Quetes {
     }
 
     static boolean aUnLieu(int chapitre) {
-        return chapitre == Histoire.VEILLEUSES || chapitre == Histoire.JOUETS || chapitre == Histoire.REPAIRE;
+        return chapitre == Histoire.VEILLEUSES || chapitre == Histoire.JOUETS || chapitre == Histoire.REPAIRE
+                || chapitre >= Histoire.ROUTE && chapitre <= Histoire.CLOCHE;
     }
 
-    private static boolean intact(int chapitre, BlockState etat) {
+    static boolean intact(int chapitre, BlockState etat) {
         return switch (chapitre) {
             case Histoire.VEILLEUSES -> etat.is(Blocks.SOUL_LANTERN);
             case Histoire.JOUETS -> etat.is(cadeau());
+            case Histoire.ROUTE -> etat.is(Blocks.BARREL);
+            case Histoire.RELAIS -> etat.is(Blocks.CAMPFIRE);
+            case Histoire.CLOCHE -> etat.is(Blocks.BELL);
             default -> etat.is(Blocks.IRON_DOOR);
         };
     }
@@ -204,6 +228,10 @@ public final class Quetes {
             Finale.commencer(joueur, pos);
             return true;
         }
+        if (chapitre >= Histoire.ROUTE) {
+            Route.utiliser(joueur, pos);
+            return true;
+        }
         if (chapitre == Histoire.VEILLEUSES) {
             rallumer(joueur, lieu);
         } else if (chapitre == Histoire.JOUETS) {
@@ -225,7 +253,7 @@ public final class Quetes {
             Finale.prevenir(joueur, "mauvais_sapin");
         } else if (grand && chapitre > Histoire.DEBUT && chapitre < Histoire.DERNIER_NOEL) {
             Finale.prevenir(joueur, "trop_tot");
-        } else if (grand && chapitre == Histoire.JOYEUX_NOEL) {
+        } else if (grand && chapitre >= Histoire.JOYEUX_NOEL) {
             Finale.prevenir(joueur, "deja");
         }
     }
@@ -265,11 +293,15 @@ public final class Quetes {
         avancer(joueur, "histoire.guetteur.cadeau." + n);
     }
 
+    static void effrayer(ServerPlayer joueur, int visage) {
+        if (joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES) && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
+            ServerPlayNetworking.send(joueur, new JumpscarePayload(visage));
+        }
+    }
+
     /** Un des cadeaux n'était pas vide. */
     private static void pieger(ServerLevel monde, ServerPlayer joueur, BlockPos pos) {
-        if (monde.getGameRules().getBoolean(Guetteur.JUMPSCARES) && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
-            ServerPlayNetworking.send(joueur, new JumpscarePayload(3));
-        }
+        effrayer(joueur, 3);
         monde.playSound(null, pos, SoundEvents.WITCH_CELEBRATE, SoundSource.HOSTILE, 2F, 1.8F);
         GestionPeur.definir(joueur, GestionPeur.lire(joueur) + 25);
         if (monde.isNight() && monde.getGameRules().getBoolean(Guetteur.NOEL)) {
@@ -278,7 +310,7 @@ public final class Quetes {
     }
 
     /** Une étape de plus dans le chapitre ; passe au suivant quand le compte y est. */
-    private static void avancer(ServerPlayer joueur, String message) {
+    static void avancer(ServerPlayer joueur, String message) {
         joueur.sendSystemMessage(Component.translatable(message).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         int chapitre = Histoire.chapitre(joueur);
         int fait = progres(joueur) + 1;
@@ -474,12 +506,12 @@ public final class Quetes {
         };
     }
 
-    private static void poser(ServerLevel monde, BlockPos centre, Rotation rotation, int x, int y, int z, BlockState etat) {
+    static void poser(ServerLevel monde, BlockPos centre, Rotation rotation, int x, int y, int z, BlockState etat) {
         monde.setBlock(centre.offset(new BlockPos(x, y, z).rotate(rotation)), etat.rotate(rotation), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** Terrain naturel assez plat pour la cabane, à hauteur moyenne ; null sinon. */
-    private static BlockPos plateforme(ServerLevel monde, BlockPos colonne, int denivele) {
+    static BlockPos plateforme(ServerLevel monde, BlockPos colonne, int denivele) {
         int n = RAYON_REPAIRE + 1;
         int min = Integer.MAX_VALUE;
         int max = Integer.MIN_VALUE;

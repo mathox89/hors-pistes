@@ -10,6 +10,7 @@ Tout en haut de la montagne, une lanterne magique protégeait un village où l'o
 - **Des monstres sculptés en 3D** : le Guetteur, Krampus, le père Noël monstrueux, la mère Noël et les lutins possédés
 - **Un système de peur** : rester dans le noir attire les monstres
 - **Un boss final en 3 phases** : l'Ombre disparaît, puis se cache parmi ses doubles
+- **Une suite après la fin** : une route hantée, un refuge à défendre et une chapelle en ruine dans la vallée
 - **L'Épée de Noël**, le talisman et des décorations à fabriquer, avec un guide des crafts en jeu (touche G)
 
 ## Installation

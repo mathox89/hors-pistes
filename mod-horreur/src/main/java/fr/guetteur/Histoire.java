@@ -58,6 +58,12 @@ public final class Histoire {
     static final int REPAIRE = 13;
     static final int DERNIER_NOEL = 14;
     static final int JOYEUX_NOEL = 15;
+    // La route de la vallée : voir Route.
+    static final int ROUTE = 16;
+    static final int RELAIS = 17;
+    static final int CLOCHE = 18;
+    static final int RETOUR = 19;
+    static final int DERNIERE_LETTRE = 20;
 
     /** Secondes de survie avant que le journal n'apparaisse. */
     private static final int DELAI_DEBUT = 5;
@@ -115,7 +121,7 @@ public final class Histoire {
 
     /** Une épreuve chronométrée est en cours : elle a sa propre mise en scène. */
     static boolean epreuve(ServerPlayer joueur) {
-        return Rituel.enCours(joueur) || Finale.enCours(joueur);
+        return Rituel.enCours(joueur) || Finale.enCours(joueur) || Assaut.enCours(joueur);
     }
 
     static void atteindre(ServerPlayer joueur, int chapitre) {
@@ -188,15 +194,20 @@ public final class Histoire {
             conseil = "pause.paisible";
         } else if (joueur.isCreative() || joueur.isSpectator()) {
             conseil = "pause.creatif";
-        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre != JOYEUX_NOEL) {
+        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre != JOYEUX_NOEL && chapitre != DERNIERE_LETTRE) {
             conseil = "pause.dimension";
         } else if (indice != null) {
             conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : indice.getItem().is(Guetteur.CLE) ? "ramasse.cle" : "ramasse.page";
             cible = indice.blockPosition();
         } else if (Finale.enCours(joueur)) {
             conseil = "finale.conseil";
-        } else if (Quetes.aUnLieu(chapitre)) {
+        } else if (Assaut.enCours(joueur)) {
+            conseil = "assaut.conseil";
             cible = Quetes.lieu(joueur);
+        } else if (chapitre == RETOUR) {
+            cible = monde.getSharedSpawnPos();
+        } else if (Quetes.aUnLieu(chapitre)) {
+            cible = Route.estChapitre(chapitre) ? Route.guide(joueur, Quetes.lieu(joueur)) : Quetes.lieu(joueur);
             if (cible == null) {
                 conseil = "lieu_absent";
             } else if (chapitre == REPAIRE && Quetes.possede(joueur, Guetteur.CLE)) {

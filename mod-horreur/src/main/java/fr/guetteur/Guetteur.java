@@ -127,6 +127,9 @@ public class Guetteur implements ModInitializer {
             .persistent(BlockPos.CODEC).copyOnDeath().buildAndRegister(id("lieu"));
     public static final AttachmentType<Integer> PROGRES = AttachmentRegistry.<Integer>builder()
             .persistent(Codec.INT).copyOnDeath().buildAndRegister(id("progres"));
+    /** Vrai quand le facteur a été ramené au village : la route ne se refait pas. */
+    public static final AttachmentType<Boolean> ROUTE_FINIE = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("route_finie"));
     /** Fin choisie avec Élias : vrai s'il a été pardonné. */
     public static final AttachmentType<Boolean> PARDON = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("pardon"));
@@ -215,6 +218,7 @@ public class Guetteur implements ModInitializer {
         Rituel.initialiser();
         Quetes.initialiser();
         Finale.initialiser();
+        Assaut.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
         EntitySleepEvents.ALLOW_SLEEPING.register((dormeur, lit) ->
                 dormeur instanceof ServerPlayer joueur && Histoire.troublerSommeil(joueur) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
@@ -278,7 +282,7 @@ public class Guetteur implements ModInitializer {
                             jouerFin(c.getSource().getPlayerOrException());
                             return 1;
                         })))
-                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.JOYEUX_NOEL))
+                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.DERNIERE_LETTRE))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
                                     Histoire.atteindre(c.getSource().getPlayerOrException(), chapitre);

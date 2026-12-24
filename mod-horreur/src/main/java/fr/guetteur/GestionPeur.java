@@ -27,7 +27,7 @@ public final class GestionPeur {
     private static final int LUMIERE_SURE = 8;
 
     /** Secondes de survie nécessaires pour atteindre les phases 1, 2 et 3. */
-    private static final int[] SEUILS_PHASE = {20 * 60, 60 * 60, 150 * 60};
+    private static final int[] SEUILS_PHASE = {8 * 60, 35 * 60, 100 * 60};
     /** Réglée par commande : null laisse la brume se lever d'elle-même. */
     static Boolean brumeForcee;
 
@@ -120,13 +120,13 @@ public final class GestionPeur {
         }
 
         RandomSource hasard = joueur.getRandom();
-        // La nuit, la créature attendue par l'histoire vient d'elle-même, en une minute et demie environ.
+        // La nuit, la créature attendue par l'histoire vient d'elle-même, en une dizaine de secondes.
         Creature attendue = Histoire.attendue(joueur);
-        if (attendue != null && monde.isNight() && hasard.nextInt(90) == 0 && Histoire.indice(joueur) == null) {
+        if (attendue != null && monde.isNight() && hasard.nextInt(10) == 0 && Histoire.indice(joueur) == null) {
             envoyerAttendue(joueur, attendue);
         }
-        // De toutes les 15 minutes (phase 0) à toutes les 4 minutes (phase 3), deux fois moins de jour.
-        int rarete = 900 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
+        // De toutes les 10 minutes (phase 0) à toutes les 2 min 30 (phase 3), deux fois moins de jour.
+        int rarete = 600 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
         if (hasard.nextInt(rarete) == 0) {
             Evenements.auHasard(monde, joueur, phase);
         }
@@ -142,9 +142,12 @@ public final class GestionPeur {
         if (peur >= 80 && hasard.nextInt(20) == 0) {
             joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false));
         }
-        // À 100 de peur, une apparition toutes les 50 secondes en moyenne.
-        if (peur >= 30 && hasard.nextInt(5000) < peur) {
-            faireApparaitre(joueur, Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL)), 12, 26, 7, phase);
+        // À 100 de peur, une apparition toutes les 25 secondes en moyenne ; la nuit, toutes les 90 secondes même sans avoir peur.
+        if (peur >= 30 && hasard.nextInt(2500) < peur || monde.isNight() && hasard.nextInt(90) == 0) {
+            // Celle que l'histoire attend passe toujours en premier.
+            if (attendue == null || !monde.isNight()) {
+                faireApparaitre(joueur, Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL)), 12, 26, 7, phase);
+            }
         }
     }
 

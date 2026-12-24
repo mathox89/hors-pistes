@@ -279,7 +279,7 @@ public abstract class RodeurEntity extends Monster {
     /** L'histoire a besoin de lui : le talisman ne doit pas le chasser avant qu'il ait joué son rôle. */
     protected boolean attenduePar(ServerPlayer joueur) {
         Creature attendue = Histoire.attendue(joueur);
-        return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur);
+        return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur) || Assaut.enCours(joueur);
     }
 
     /** 1 = le joueur regarde droit vers lui, -1 = il lui tourne le dos. */
