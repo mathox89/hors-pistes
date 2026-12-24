@@ -24,7 +24,7 @@ final class Grotte {
     /** Au-dessus, on est remonté dans la galerie : elle abandonne. */
     static final int SORTIE = 122;
     /** Endroits où elle peut sortir de l'eau : le nid, puis les quatre coins de la salle. */
-    private static final int[][] SOURCES = {{-41, 5}, {-14, 0}, {0, -14}, {12, 0}, {0, 13}, {4, 2}};
+    private static final int[][] SOURCES = {{41, -14}, {-14, 0}, {0, -14}, {12, 0}, {0, 13}, {4, 2}};
     private static final int REPOS = 40;
     private static final int REPOS_MORT = 60 * 10;
 
@@ -77,7 +77,7 @@ final class Grotte {
         // Une seule par grotte, quel que soit le nombre de joueurs.
         if (repos > 0) {
             repos--;
-        } else if (secondes > 4) {
+        } else if (secondes > 4 && Sommet.annaPerdue(joueur)) {
             apparaitre(monde, joueur);
         }
         return true;

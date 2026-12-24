@@ -151,6 +151,9 @@ public class Guetteur implements ModInitializer {
     /** Vrai quand le facteur a été ramené au village : la route ne se refait pas. */
     public static final AttachmentType<Boolean> ROUTE_FINIE = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("route_finie"));
+    /** Vrai quand le géant a été vaincu : il ne marche plus dans la forêt. */
+    public static final AttachmentType<Boolean> SOMMET_FINI = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("sommet_fini"));
     /** Fin choisie avec Élias : vrai s'il a été pardonné. */
     public static final AttachmentType<Boolean> PARDON = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("pardon"));
@@ -247,6 +250,7 @@ public class Guetteur implements ModInitializer {
         Quetes.initialiser();
         Finale.initialiser();
         Assaut.initialiser();
+        Geant.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
         EntitySleepEvents.ALLOW_SLEEPING.register((dormeur, lit) ->
                 dormeur instanceof ServerPlayer joueur && Histoire.troublerSommeil(joueur) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
@@ -317,7 +321,7 @@ public class Guetteur implements ModInitializer {
                             jouerFin(c.getSource().getPlayerOrException());
                             return 1;
                         })))
-                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.DERNIERE_LETTRE))
+                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.VRAI_NOEL))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
                                     Histoire.atteindre(c.getSource().getPlayerOrException(), chapitre);

@@ -138,6 +138,10 @@ final class Finale {
             prevenir(joueur, "route"); // Y revenir maintenant effacerait ce qui a été fait sur la route.
             return false;
         }
+        if (chapitre > Histoire.DERNIERE_LETTRE && chapitre < Histoire.VRAI_NOEL) {
+            prevenir(joueur, "sommet");
+            return false;
+        }
         ServerLevel monde = joueur.serverLevel();
         Block sapin = Decorations.BLOCS.get("sapin_noel");
         BlockPos place = null;

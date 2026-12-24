@@ -38,6 +38,21 @@ public class PereNoelGeantModel extends RodeurModel<PereNoelEntity> {
         this.brasDroit.haut().zRot = 0.35F;
         this.brasGauche.plier(-0.42F - pas * 0.4F, -0.2F, 0.1F);
         this.brasGauche.haut().zRot = -0.12F;
+        if (e.gardien()) {
+            combattre(e, pas, age);
+        }
+    }
+
+    /** Les deux mains libres ; quand il va frapper le sol, il se redresse et lève les poings au-dessus de lui. */
+    private void combattre(PereNoelEntity e, float pas, float age) {
+        float l = e.leve(age - (int) age);
+        this.torse.xRot -= 0.5F * l;
+        this.tete.xRot += 0.35F * l;
+        this.machoire.xRot = 0.35F + Mth.sin(age * 0.5F) * 0.08F + 0.35F * l;
+        this.brasDroit.plier(Mth.lerp(l, -1.1F + pas * 0.35F, -2.7F), -0.5F, 0.1F);
+        this.brasGauche.plier(Mth.lerp(l, -1.1F - pas * 0.35F, -2.7F), -0.5F, 0.1F);
+        this.brasDroit.haut().zRot = 0.15F;
+        this.brasGauche.haut().zRot = -0.15F;
     }
 
     @Override

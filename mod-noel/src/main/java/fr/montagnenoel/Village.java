@@ -48,20 +48,20 @@ import net.minecraft.world.level.storage.loot.LootTable;
 final class Village {
     private static final int S = Relief.SOL_VILLAGE;
     private static final ResourceKey<LootTable> CADEAUX = ResourceKey.create(Registries.LOOT_TABLE, MontagneNoel.id("chests/cadeaux"));
-    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-    private static final BlockState LANTERNE = Blocks.LANTERN.defaultBlockState();
-    private static final BlockState SUSPENDUE = LANTERNE.setValue(LanternBlock.HANGING, true);
-    private static final BlockState AIGUILLES = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+    static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    static final BlockState LANTERNE = Blocks.LANTERN.defaultBlockState();
+    static final BlockState SUSPENDUE = LANTERNE.setValue(LanternBlock.HANGING, true);
+    static final BlockState AIGUILLES = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
 
     /** Un style de chalet : soubassement, poutres, murs, toit et boiseries. */
-    private record Style(Block base, Block poutre, Block mur, Block toit, Block bordure, Block porte, Block volet, Block barriere) {
+    record Style(Block base, Block poutre, Block mur, Block toit, Block bordure, Block porte, Block volet, Block barriere) {
     }
 
-    private static final Style CLAIR = new Style(Blocks.COBBLESTONE, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.WHITE_TERRACOTTA,
+    static final Style CLAIR = new Style(Blocks.COBBLESTONE, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.WHITE_TERRACOTTA,
             Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.DARK_OAK_FENCE);
-    private static final Style BOIS = new Style(Blocks.STONE_BRICKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS,
+    static final Style BOIS = new Style(Blocks.STONE_BRICKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS,
             Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.SPRUCE_FENCE);
-    private static final Style PIERRE = new Style(Blocks.STONE_BRICKS, Blocks.DARK_OAK_LOG, Blocks.STONE_BRICKS,
+    static final Style PIERRE = new Style(Blocks.STONE_BRICKS, Blocks.DARK_OAK_LOG, Blocks.STONE_BRICKS,
             Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.DARK_OAK_FENCE);
 
     private static Map<Long, Map<BlockPos, BlockState>> parChunk;
@@ -76,7 +76,9 @@ final class Village {
     // Repère local du bâtiment en cours : u vers la droite, v vers le fond, façade tournée vers « face ».
     private int ox;
     private int oz;
-    private Direction face = Direction.SOUTH;
+    Direction face = Direction.SOUTH;
+    /** Bloc de sol du quartier en cours. */
+    int sol = S;
 
     static void poser(WorldGenLevel monde, ChunkAccess chunk) {
         ChunkPos cp = chunk.getPos();
@@ -166,57 +168,63 @@ final class Village {
             hote(-23 + i % 2 * 2, 1, 2 + i / 2 * 3, "guetteur:renne");
         }
         sapinsVillage();
+        new Sommet(this).dessiner();
     }
 
     // ---- Outils ----
 
-    private void set(int x, int y, int z, BlockState etat) {
+    void set(int x, int y, int z, BlockState etat) {
         blocs.put(new BlockPos(x, y, z), etat);
     }
 
-    private void set(int x, int y, int z, Block bloc) {
+    void set(int x, int y, int z, Block bloc) {
         set(x, y, z, bloc.defaultBlockState());
     }
 
-    private void repere(int x, int z, Direction versRue) {
+    void repere(int x, int z, Direction versRue) {
         ox = x;
         oz = z;
         face = versRue;
     }
 
-    private Direction droite() {
+    Direction droite() {
         return face.getCounterClockWise();
     }
 
-    private void l(int u, int y, int v, BlockState etat) {
+    BlockPos position(int u, int y, int v) {
         Direction d = droite();
-        set(ox + d.getStepX() * u - face.getStepX() * v, S + y, oz + d.getStepZ() * u - face.getStepZ() * v, etat);
+        return new BlockPos(ox + d.getStepX() * u - face.getStepX() * v, sol + y, oz + d.getStepZ() * u - face.getStepZ() * v);
     }
 
-    private void l(int u, int y, int v, Block bloc) {
+    void l(int u, int y, int v, BlockState etat) {
+        Direction d = droite();
+        set(ox + d.getStepX() * u - face.getStepX() * v, sol + y, oz + d.getStepZ() * u - face.getStepZ() * v, etat);
+    }
+
+    void l(int u, int y, int v, Block bloc) {
         l(u, y, v, bloc.defaultBlockState());
     }
 
-    private static BlockState oriente(Block bloc, Direction d) {
+    static BlockState oriente(Block bloc, Direction d) {
         return bloc.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, d);
     }
 
-    private static BlockState marche(Block bloc, Direction d, boolean inverse) {
+    static BlockState marche(Block bloc, Direction d, boolean inverse) {
         return bloc.defaultBlockState().setValue(StairBlock.FACING, d).setValue(StairBlock.HALF, inverse ? Half.TOP : Half.BOTTOM);
     }
 
-    private static BlockState poutre(Block bloc, Direction.Axis axe) {
+    static BlockState poutre(Block bloc, Direction.Axis axe) {
         return bloc.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axe);
     }
 
     /** Décoration sculptée du mod « guetteur », ou null s'il n'est pas installé. */
-    private static BlockState decor(String nom, Direction regard) {
+    static BlockState decor(String nom, Direction regard) {
         return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("guetteur", nom))
                 .map(b -> b.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, regard)).orElse(null);
     }
 
     /** Pose une décoration sculptée, ou rien. */
-    private void orner(int u, int y, int v, String nom, Direction regard) {
+    void orner(int u, int y, int v, String nom, Direction regard) {
         BlockState etat = decor(nom, regard);
         if (etat != null) {
             l(u, y, v, etat);
@@ -224,19 +232,19 @@ final class Village {
     }
 
     /** Être placé en coordonnées du monde, y compté depuis le sol du village. */
-    private void hote(int x, int y, int z, String type) {
-        BlockPos pos = new BlockPos(x, S + y, z);
+    void hote(int x, int y, int z, String type) {
+        BlockPos pos = new BlockPos(x, sol + y, z);
         HOTES.computeIfAbsent(ChunkPos.asLong(pos), k -> new ArrayList<>()).add(new Hote(pos, type));
     }
 
-    private void hoteLocal(int u, int y, int v, String type) {
+    void hoteLocal(int u, int y, int v, String type) {
         Direction d = droite();
         hote(ox + d.getStepX() * u - face.getStepX() * v, y, oz + d.getStepZ() * u - face.getStepZ() * v, type);
     }
 
     // ---- Rues ----
 
-    private static double distanceSegment(double x, double z, double ax, double az, double bx, double bz) {
+    static double distanceSegment(double x, double z, double ax, double az, double bx, double bz) {
         double t = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
         t = Math.max(0, Math.min(1, t));
         return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az));
@@ -246,7 +254,8 @@ final class Village {
         double[][] segments = {{0, 0, 0, 70}, {-19, -25, -19, -29}, {19, -25, 19, -29}, {0, -20, 0, -31}, {-20, 0, -30, 0}, {20, 0, 30, 0},
             {-25, 19, -31, 19}, {25, 19, 31, 19}, {-25, -19, -31, -19}, {25, -19, 31, -19}, {-14, 24, -14, 29}, {14, 24, 14, 29},
             {-19, -25, 19, -25}, {-25, -19, -25, 19}, {25, -19, 25, 19}, {-14, 24, 14, 24}, {-19, -25, -25, -19}, {19, -25, 25, -19},
-            {-25, 19, -14, 24}, {-25, 11, -56, 11}, {-56, 11, -70, 5}, {-70, 5, -84, 2}, {-76, 3, -84, -15}, {25, 19, 14, 24}, {22, 24, 30, 36}};
+            {-25, 19, -14, 24}, {-25, 11, -56, 11}, {-56, 11, -70, 5}, {-70, 5, -84, 2}, {-76, 3, -84, -15}, {25, 19, 14, 24}, {22, 24, 30, 36},
+            {25, -22, 28, -36}, {28, -36, 30, -52}, {-25, -22, -28, -36}, {-28, -36, -30, -52}};
         for (int x = -90; x <= 70; x++) {
             for (int z = -70; z <= 70; z++) {
                 double bord = Bruit.alea(x, 301, z) * 0.9;
@@ -271,7 +280,7 @@ final class Village {
      *
      * @param a demi-largeur, @param p profondeur, @param m hauteur des murs
      */
-    private void coque(int a, int p, int m, Style s) {
+    void coque(int a, int p, int m, Style s) {
         for (int u = -a - 1; u <= a + 1; u++) {
             for (int v = -1; v <= p + 1; v++) {
                 for (int y = 1; y <= m + a + 3; y++) {
@@ -379,7 +388,7 @@ final class Village {
         return s.volet.defaultBlockState().setValue(TrapDoorBlock.FACING, dehors).setValue(TrapDoorBlock.OPEN, true);
     }
 
-    private void cheminee(int u, int v, int m, int a) {
+    void cheminee(int u, int v, int m, int a) {
         // Foyer à l'intérieur, conduit qui dépasse du toit, fumée de feu de camp.
         int sommet = m + a + 2;
         for (int y = 0; y <= sommet; y++) {
@@ -403,7 +412,7 @@ final class Village {
         }
     }
 
-    private void poutresPlafond(int a, int p, int m, Style s) {
+    void poutresPlafond(int a, int p, int m, Style s) {
         for (int v = 2; v < p; v += 3) {
             for (int u = -a + 1; u < a; u++) {
                 l(u, m, v, poutre(s.poutre, droite().getAxis()));
@@ -412,7 +421,7 @@ final class Village {
         }
     }
 
-    private void chalet(int x, int z, Direction versRue, int a, int p, int m, Style s, int variante) {
+    void chalet(int x, int z, Direction versRue, int a, int p, int m, Style s, int variante) {
         repere(x, z, versRue);
         coque(a, p, m, s);
         poutresPlafond(a, p, m, s);
@@ -455,7 +464,7 @@ final class Village {
         }
     }
 
-    private void cadeau(int u, int v, int variante) {
+    void cadeau(int u, int v, int variante) {
         String[] sculptes = {"cadeau_rouge", "cadeau_vert", "cadeau_bleu", "cadeau_or", "pile_cadeaux"};
         BlockState sculpte = decor(sculptes[variante % 5], Direction.from2DDataValue(variante * 7 + u + v));
         if (sculpte != null) {
@@ -910,7 +919,7 @@ final class Village {
             double angle = i * Math.PI / 360;
             int x = (int) Math.round(Math.cos(angle) * 56);
             int z = (int) Math.round(Math.sin(angle) * 56);
-            if ((z < 0 || Math.abs(x) > 4) && Math.hypot(x - Relief.TERRASSE_X, z - Relief.TERRASSE_Z) > 41) {
+            if ((z < 0 || Math.abs(x) > 4) && Sommet.distanceChemin(x + 0.5, z + 0.5) > 5 && Math.hypot(x - Relief.TERRASSE_X, z - Relief.TERRASSE_Z) > 41) {
                 set(x, S + 1, z, Blocks.SPRUCE_FENCE);
                 if (i % 40 == 0) {
                     set(x, S + 2, z, LANTERNE);
@@ -1023,54 +1032,54 @@ final class Village {
         l(1, 1, 2, Blocks.BARREL);
     }
 
-    private void lampadaire(int x, int z) {
+    void lampadaire(int x, int z) {
         if (occupe(x, z)) {
             return;
         }
-        set(x, S, z, Blocks.STONE_BRICKS);
-        set(x, S + 1, z, Blocks.STONE_BRICK_WALL);
-        set(x, S + 2, z, Blocks.DARK_OAK_FENCE);
-        set(x, S + 3, z, Blocks.DARK_OAK_FENCE);
-        set(x, S + 4, z, Blocks.DARK_OAK_FENCE);
-        set(x, S + 5, z, Blocks.DARK_OAK_PLANKS);
-        set(x, S + 6, z, GenerateurMontagne.neige(2));
+        set(x, sol, z, Blocks.STONE_BRICKS);
+        set(x, sol + 1, z, Blocks.STONE_BRICK_WALL);
+        set(x, sol + 2, z, Blocks.DARK_OAK_FENCE);
+        set(x, sol + 3, z, Blocks.DARK_OAK_FENCE);
+        set(x, sol + 4, z, Blocks.DARK_OAK_FENCE);
+        set(x, sol + 5, z, Blocks.DARK_OAK_PLANKS);
+        set(x, sol + 6, z, GenerateurMontagne.neige(2));
         for (int cote = -1; cote <= 1; cote += 2) {
-            set(x + cote, S + 5, z, Blocks.DARK_OAK_SLAB);
-            set(x + cote, S + 4, z, SUSPENDUE);
+            set(x + cote, sol + 5, z, Blocks.DARK_OAK_SLAB);
+            set(x + cote, sol + 4, z, SUSPENDUE);
         }
     }
 
-    private void bonhomme(int x, int z, Direction regard) {
+    void bonhomme(int x, int z, Direction regard) {
         BlockState sculpte = decor("bonhomme_neige", regard);
         if (sculpte != null) {
-            set(x, S + 1, z, sculpte);
+            set(x, sol + 1, z, sculpte);
             return;
         }
-        set(x, S + 1, z, Blocks.SNOW_BLOCK);
-        set(x, S + 2, z, Blocks.SNOW_BLOCK);
-        set(x, S + 3, z, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, regard));
-        set(x, S + 4, z, Blocks.RED_CARPET);
+        set(x, sol + 1, z, Blocks.SNOW_BLOCK);
+        set(x, sol + 2, z, Blocks.SNOW_BLOCK);
+        set(x, sol + 3, z, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, regard));
+        set(x, sol + 4, z, Blocks.RED_CARPET);
     }
 
-    private void traineau(int x, int z) {
+    void traineau(int x, int z) {
         for (int dz = 0; dz < 5; dz++) {
             for (int dx = -1; dx <= 1; dx++) {
-                set(x + dx, S + 1, z + dz, dx == 0 ? AIR : Blocks.DARK_OAK_FENCE.defaultBlockState());
-                set(x + dx, S + 2, z + dz, dx == 0 ? Blocks.SPRUCE_PLANKS : Blocks.RED_CONCRETE);
+                set(x + dx, sol + 1, z + dz, dx == 0 ? AIR : Blocks.DARK_OAK_FENCE.defaultBlockState());
+                set(x + dx, sol + 2, z + dz, dx == 0 ? Blocks.SPRUCE_PLANKS : Blocks.RED_CONCRETE);
             }
         }
         for (int dx = -1; dx <= 1; dx++) {
-            set(x + dx, S + 3, z + 4, Blocks.RED_CONCRETE);
+            set(x + dx, sol + 3, z + 4, Blocks.RED_CONCRETE);
         }
-        set(x, S + 3, z + 3, marche(Blocks.CRIMSON_STAIRS, Direction.SOUTH, false));
-        set(x, S + 3, z + 1, Blocks.GREEN_WOOL);
-        set(x, S + 4, z + 1, Blocks.RED_CARPET);
-        set(x, S + 3, z, LANTERNE);
+        set(x, sol + 3, z + 3, marche(Blocks.CRIMSON_STAIRS, Direction.SOUTH, false));
+        set(x, sol + 3, z + 1, Blocks.GREEN_WOOL);
+        set(x, sol + 4, z + 1, Blocks.RED_CARPET);
+        set(x, sol + 3, z, LANTERNE);
     }
 
     private boolean occupe(int x, int z) {
         for (int y = 2; y < 9; y++) {
-            BlockState etat = blocs.get(new BlockPos(x, S + y, z));
+            BlockState etat = blocs.get(new BlockPos(x, sol + y, z));
             if (etat != null) {
                 return true;
             }
@@ -1102,9 +1111,9 @@ final class Village {
         }
     }
 
-    private void petitSapin(int x, int z, int taille) {
+    void petitSapin(int x, int z, int taille) {
         for (int y = 1; y <= taille; y++) {
-            set(x, S + y, z, Blocks.SPRUCE_LOG);
+            set(x, sol + y, z, Blocks.SPRUCE_LOG);
         }
         for (int y = 2; y <= taille + 2; y++) {
             int depuisCime = taille + 2 - y;
@@ -1112,7 +1121,7 @@ final class Village {
             int max = (int) Math.ceil(rayon);
             for (int dx = -max; dx <= max; dx++) {
                 for (int dz = -max; dz <= max; dz++) {
-                    BlockPos pos = new BlockPos(x + dx, S + y, z + dz);
+                    BlockPos pos = new BlockPos(x + dx, sol + y, z + dz);
                     BlockState actuel = blocs.get(pos);
                     if (Math.hypot(dx, dz) <= rayon + 0.3 && (actuel == null || actuel.is(Blocks.SNOW))) {
                         blocs.put(pos, AIGUILLES);

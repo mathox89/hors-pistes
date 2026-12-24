@@ -33,6 +33,7 @@ final class Assaut {
         {new Venue(3, Creature.KRAMPUS), new Venue(14, Creature.MERE_NOEL)},
         {new Venue(3, Creature.GUETTEUR), new Venue(12, Creature.KRAMPUS), new Venue(22, Creature.LUTIN)},
     };
+    static final Venue[] MINE = {new Venue(2, Creature.LUTIN), new Venue(6, Creature.LUTIN), new Venue(14, Creature.LUTIN), new Venue(22, Creature.KRAMPUS)};
     private static final int RAYON = 26;
     private static final int REPIT = 20 * 4;
     private static final Map<UUID, Assaut> EN_COURS = new HashMap<>();

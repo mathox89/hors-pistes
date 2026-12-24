@@ -148,6 +148,7 @@ public class GenerateurMontagne extends ChunkGenerator {
             }
         }
         GrotteGlace.sculpter(x, z, c, MIN_Y);
+        Sommet.sculpter(x, z, c, MIN_Y);
         return c;
     }
 
@@ -156,7 +157,7 @@ public class GenerateurMontagne extends ChunkGenerator {
     }
 
     /** Strates légèrement inclinées, pour que les falaises ne soient pas d'un gris uniforme. */
-    private static BlockState roche(int x, int y, int z) {
+    static BlockState roche(int x, int y, int z) {
         if (y < Math.floorMod(Bruit.hash(x, y, z), 8) - 4) {
             return ARDOISE;
         }
@@ -178,6 +179,7 @@ public class GenerateurMontagne extends ChunkGenerator {
         Foret.planter(monde, chunk);
         Village.poser(monde, chunk);
         GrotteGlace.decorer(monde, chunk.getPos());
+        Sommet.ecrire(monde, chunk.getPos());
     }
 
     @Override

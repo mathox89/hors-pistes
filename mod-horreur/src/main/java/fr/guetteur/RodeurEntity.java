@@ -242,6 +242,10 @@ public abstract class RodeurEntity extends Monster {
         this.getNavigation().stop();
     }
 
+    boolean estGele() {
+        return this.gel > 0;
+    }
+
     @Override
     protected boolean isImmobile() {
         return super.isImmobile() || this.gel > 0;
@@ -324,7 +328,8 @@ public abstract class RodeurEntity extends Monster {
     /** L'histoire a besoin de lui : le talisman ne doit pas le chasser avant qu'il ait joué son rôle. */
     protected boolean attenduePar(ServerPlayer joueur) {
         Creature attendue = Histoire.attendue(joueur);
-        return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur) || Assaut.enCours(joueur);
+        return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur) || Assaut.enCours(joueur)
+                || Geant.enCours(joueur);
     }
 
     void defiler(Vec3 cap, RodeurEntity meneur, double retard) {

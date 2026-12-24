@@ -238,7 +238,7 @@ final class GrotteGlace {
         return couloir(new double[][] {{a[0], a[1], 0}, {b[0], b[1], 0}}, x, z, 0)[0];
     }
 
-    private static double[] couloir(double[][] points, double x, double z, double largeur) {
+    static double[] couloir(double[][] points, double x, double z, double largeur) {
         double meilleur = Double.MAX_VALUE;
         double sol = 0;
         for (int i = 0; i + 1 < points.length; i++) {
@@ -287,7 +287,7 @@ final class GrotteGlace {
         }
     }
 
-    private static boolean porteNeige(BlockState dessous) {
+    static boolean porteNeige(BlockState dessous) {
         return !dessous.isAir() && !dessous.is(Blocks.LIGHT) && !dessous.is(Blocks.SNOW);
     }
 
@@ -425,7 +425,7 @@ final class GrotteGlace {
         monde.addFreshEntity(corps);
     }
 
-    private static ItemStack teint(net.minecraft.world.item.Item objet, int couleur) {
+    static ItemStack teint(net.minecraft.world.item.Item objet, int couleur) {
         ItemStack pile = new ItemStack(objet);
         pile.set(DataComponents.DYED_COLOR, new DyedItemColor(couleur, false));
         return pile;

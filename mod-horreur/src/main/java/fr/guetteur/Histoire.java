@@ -64,6 +64,12 @@ public final class Histoire {
     static final int CLOCHE = 18;
     static final int RETOUR = 19;
     static final int DERNIERE_LETTRE = 20;
+    // La montagne derrière le village : voir Sommet et Geant.
+    static final int SOUS_LE_LAC = 21;
+    static final int TOMBE = 22;
+    static final int MINE = 23;
+    static final int TANIERE = 24;
+    static final int VRAI_NOEL = 25;
 
     /** Secondes de survie avant que le journal n'apparaisse. */
     private static final int DELAI_DEBUT = 5;
@@ -126,7 +132,7 @@ public final class Histoire {
 
     /** Une épreuve chronométrée est en cours : elle a sa propre mise en scène. */
     static boolean epreuve(ServerPlayer joueur) {
-        return Rituel.enCours(joueur) || Finale.enCours(joueur) || Assaut.enCours(joueur);
+        return Rituel.enCours(joueur) || Finale.enCours(joueur) || Assaut.enCours(joueur) || Geant.enCours(joueur);
     }
 
     static void atteindre(ServerPlayer joueur, int chapitre) {
@@ -200,7 +206,7 @@ public final class Histoire {
             conseil = "pause.paisible";
         } else if (joueur.isCreative() || joueur.isSpectator()) {
             conseil = "pause.creatif";
-        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre != JOYEUX_NOEL && chapitre != DERNIERE_LETTRE) {
+        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre != JOYEUX_NOEL && chapitre != DERNIERE_LETTRE && chapitre != VRAI_NOEL) {
             conseil = "pause.dimension";
         } else if (indice != null) {
             conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : indice.getItem().is(Guetteur.CLE) ? "ramasse.cle" : "ramasse.page";
@@ -213,6 +219,10 @@ public final class Histoire {
         } else if (Assaut.enCours(joueur)) {
             conseil = "assaut.conseil";
             cible = Quetes.lieu(joueur);
+        } else if (Geant.enCours(joueur)) {
+            conseil = "geant.conseil";
+        } else if (Sommet.estChapitre(chapitre)) {
+            cible = Sommet.cible(joueur);
         } else if (chapitre == RETOUR) {
             cible = monde.getSharedSpawnPos();
         } else if (Quetes.aUnLieu(chapitre)) {

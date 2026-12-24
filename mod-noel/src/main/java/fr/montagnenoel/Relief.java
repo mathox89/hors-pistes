@@ -67,7 +67,7 @@ final class Relief {
 
     /** Distance à la route ou au sentier du lac. */
     static double distanceChemin(double x, double z) {
-        return Math.min(distanceRoute(x, z), distanceSentier(x, z));
+        return Math.min(Math.min(distanceRoute(x, z), distanceSentier(x, z)), Sommet.distanceChemin(x, z));
     }
 
     /**
@@ -131,7 +131,7 @@ final class Relief {
             }
         }
         double bord = Bruit.rampe(RAYON_PLATEAU - 8, RAYON_PLATEAU + 5, r + (Bruit.b2(5, x / 14, z / 14) * 4 - 16 * Math.max(0, Bruit.fractal(7, x / 38, z / 38, 3) + 0.2)) * Bruit.rampe(4, 20, route));
-        return plateau(x, z) + (h - plateau(x, z)) * bord;
+        return Sommet.amenager(x, z, plateau(x, z) + (h - plateau(x, z)) * bord);
     }
 
     private static double plateau(double x, double z) {

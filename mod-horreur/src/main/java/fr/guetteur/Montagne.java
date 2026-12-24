@@ -71,6 +71,9 @@ final class Montagne {
 
     /** De temps en temps, le père Noël et deux lutins traversent la forêt. */
     static void guetterCortege(ServerLevel monde, ServerPlayer joueur, boolean recherche) {
+        if (joueur.getAttachedOrElse(Guetteur.SOMMET_FINI, false)) {
+            return; // Il est mort : la forêt est vide.
+        }
         int attente = CORTEGES.computeIfAbsent(joueur.getUUID(), u -> recherche ? PREMIER_CORTEGE : ENTRE_CORTEGES) - 1;
         CORTEGES.put(joueur.getUUID(), attente);
         // La première fois, presque aussitôt ; ensuite, au hasard.

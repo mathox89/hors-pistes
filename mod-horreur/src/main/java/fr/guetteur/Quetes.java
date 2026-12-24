@@ -79,7 +79,7 @@ public final class Quetes {
             return false;
         }
         int dy = pos.getY() - lieu.getY();
-        return chapitre == Histoire.VEILLEUSES ? dy >= -2 && dy <= 0 : chapitre == Histoire.REPAIRE ? dy == 0 || dy == 1 : dy == 0;
+        return chapitre == Histoire.VEILLEUSES ? dy >= -2 && dy <= 0 : chapitre == Histoire.TOMBE ? dy >= 0 && dy <= 2 : chapitre == Histoire.REPAIRE ? dy == 0 || dy == 1 : dy == 0;
     }
 
     static BlockPos lieu(ServerPlayer joueur) {
@@ -95,7 +95,7 @@ public final class Quetes {
         return switch (chapitre) {
             case Histoire.VEILLEUSES, Histoire.ROUTE -> 4;
             case Histoire.JOUETS -> 5;
-            case Histoire.LUTINS, Histoire.CLOCHE -> 3;
+            case Histoire.LUTINS, Histoire.CLOCHE, Histoire.MINE -> 3;
             default -> 0;
         };
     }
@@ -127,7 +127,9 @@ public final class Quetes {
             if (progres(joueur) == DELAI_FIN) {
                 Guetteur.jouerFin(joueur);
             } else if (progres(joueur) >= (monde.getServer().isSingleplayer() ? DELAI_ROUTE : DELAI_ROUTE_SERVEUR)) {
-                if (joueur.getAttachedOrElse(Guetteur.ROUTE_FINIE, false)) {
+                if (joueur.getAttachedOrElse(Guetteur.SOMMET_FINI, false)) {
+                    Histoire.atteindre(joueur, Histoire.VRAI_NOEL);
+                } else if (joueur.getAttachedOrElse(Guetteur.ROUTE_FINIE, false)) {
                     Histoire.atteindre(joueur, Histoire.DERNIERE_LETTRE);
                 } else {
                     GestionPeur.son(joueur, SoundEvents.BELL_BLOCK, joueur.position(), 2F, 0.5F);
@@ -137,6 +139,10 @@ public final class Quetes {
             return;
         }
         if (monde.dimension() != Level.OVERWORLD) {
+            return;
+        }
+        if (chapitre >= Histoire.DERNIERE_LETTRE) {
+            Sommet.chaqueSeconde(monde, joueur);
             return;
         }
         if (chapitre >= Histoire.ROUTE) {
@@ -175,7 +181,8 @@ public final class Quetes {
 
     static boolean aUnLieu(int chapitre) {
         return chapitre == Histoire.VEILLEUSES || chapitre == Histoire.JOUETS || chapitre == Histoire.REPAIRE
-                || chapitre >= Histoire.ROUTE && chapitre <= Histoire.CLOCHE;
+                || chapitre >= Histoire.ROUTE && chapitre <= Histoire.CLOCHE
+                || chapitre == Histoire.TOMBE || chapitre == Histoire.MINE;
     }
 
     static boolean intact(int chapitre, BlockState etat) {
@@ -185,6 +192,8 @@ public final class Quetes {
             case Histoire.ROUTE -> etat.is(Blocks.BARREL);
             case Histoire.RELAIS -> etat.is(Blocks.CAMPFIRE);
             case Histoire.CLOCHE -> etat.is(Blocks.BELL);
+            case Histoire.TOMBE -> etat.is(Blocks.CHISELED_STONE_BRICKS);
+            case Histoire.MINE -> etat.is(Blocks.LECTERN);
             default -> etat.is(Blocks.IRON_DOOR);
         };
     }
@@ -226,6 +235,10 @@ public final class Quetes {
         }
         if (chapitre == Histoire.DERNIER_NOEL) {
             Finale.commencer(joueur, pos);
+            return true;
+        }
+        if (chapitre >= Histoire.DERNIERE_LETTRE) {
+            Sommet.utiliser(joueur, lieu);
             return true;
         }
         if (chapitre >= Histoire.ROUTE) {
