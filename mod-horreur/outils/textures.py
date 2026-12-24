@@ -73,3 +73,15 @@ pixels(["....bb....bb....", "...b........b...", "...b........b...", "....b......
         ".....gyyyyg.....", "....gyooooyg....", "...gyowwwwoyg...", "...gowwaawwog...", "...gowwaawwog...", "...gyowwwwoyg...",
         "....gyooooyg....", ".....gyyyyg.....", "......gggg......", "................"],
        {"b": (84, 60, 40), "g": (140, 92, 20), "y": (246, 204, 70), "o": (190, 134, 34), "w": (214, 190, 245), "a": (88, 40, 140)}, "talisman")
+pixels(["................", "...bbbbbbbbb....", "..bllllllllbp...", "..blddddddlbp...", "..bldwllwdlbp...", "..bldlwwldlbp...",
+        "..bldlrrldlbp...", "..bldlwwldlbp...", "..bldwllwdlbp...", "..blddddddlbp...", "..bllllllllbp...", "..bllllllllbp...",
+        "..bbbbbbbbbbp...", "...pppppppppp...", "....bbbbbbbbb...", "................"],
+       {"b": (34, 20, 14), "l": (78, 46, 30), "d": (56, 32, 22), "w": (190, 180, 150), "r": (150, 16, 18), "p": (196, 184, 150)}, "journal")
+pixels(["................", "....ppppp.......", "...pppppppp.....", "...pkkkkpppp....", "...ppppppkpp....", "...pkkpkkkpp....",
+        "...pppppppppp...", "...pkkkkpkkpp...", "....pppppppp....", "....pkkpkkrp....", "....ppppprrr....", "....pkkkprrp....",
+        ".....ppppppp....", ".....pp.ppp.....", "................", "................"],
+       {"p": (206, 194, 160), "k": (70, 54, 44), "r": (134, 16, 18)}, "page_journal")
+pixels(["......ii........", ".....i..i.......", ".....i..i.......", "....iiiiii......", "...iiddddii.....", "...idbbbbdi.....",
+        "...ibcwwcbi.....", "...ibcwwcbi.....", "...ibccccbi.....", "...idbccbdi.....", "...iiddddii.....", "....iiiiii......",
+        "........i.......", ".........i......", "........i.......", "................"],
+       {"i": (92, 88, 92), "d": (48, 44, 50), "b": (30, 96, 120), "c": (80, 190, 210), "w": (222, 250, 250)}, "lanterne")

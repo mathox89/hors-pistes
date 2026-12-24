@@ -86,8 +86,8 @@ public class PereNoelEntity extends RodeurEntity {
 
     /** De plus en plus rapprochés quand il charge. */
     private void grelots() {
-        if (this.tickCount % (enChasse() ? 12 : 30) < 6 && this.tickCount % 3 == 0) {
-            this.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.6F, 1.6F + this.random.nextFloat() * 0.3F);
+        if (this.tickCount % (enChasse() ? 11 : 28) == 0) {
+            this.playSound(Sons.GRELOTS, 1.6F, 0.8F + this.random.nextFloat() * 0.15F);
         }
     }
 
@@ -108,6 +108,9 @@ public class PereNoelEntity extends RodeurEntity {
                 cible.discard();
             }
             this.repas = DUREE_REPAS;
+            if (this.level().getNearestPlayer(this, 32) instanceof ServerPlayer joueur) {
+                Histoire.laisserIndice(this, joueur, Histoire.ANSELME);
+            }
         } else {
             this.getNavigation().moveTo(cible, 1);
         }
@@ -132,6 +135,11 @@ public class PereNoelEntity extends RodeurEntity {
     protected void crier() {
         // Un « ho ho ho » qui tourne mal.
         this.playSound(SoundEvents.RAVAGER_ROAR, 2F, 0.6F);
+    }
+
+    @Override
+    protected SoundEvent musique() {
+        return Sons.MUSIQUE_NOEL;
     }
 
     @Override

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" E ", "ELE", " E "],
+  "key": {
+    "E": { "item": "guetteur:eclat_ombre" },
+    "L": { "item": "minecraft:soul_lantern" }
+  },
+  "result": { "id": "guetteur:lanterne", "count": 1 }
+}

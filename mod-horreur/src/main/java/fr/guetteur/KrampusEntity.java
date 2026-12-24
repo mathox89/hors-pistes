@@ -79,6 +79,9 @@ public class KrampusEntity extends RodeurEntity {
 
     private void reculer(Player joueur) {
         this.playSound(SoundEvents.GOAT_SCREAMING_HURT, 1.5F, 0.5F);
+        if (joueur instanceof ServerPlayer sp) {
+            Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
+        }
         if (++this.reculs > RECULS_MAX) {
             disparaitre();
             return;
@@ -99,7 +102,7 @@ public class KrampusEntity extends RodeurEntity {
 
     private void chaines(int intervalle) {
         if (this.tickCount % intervalle == 0) {
-            this.playSound(SoundEvents.CHAIN_STEP, 1.3F, 0.6F + this.random.nextFloat() * 0.2F);
+            this.playSound(Sons.CHAINES, 1.3F, 0.75F + this.random.nextFloat() * 0.2F);
         }
     }
 
@@ -124,6 +127,11 @@ public class KrampusEntity extends RodeurEntity {
     @Override
     protected void crier() {
         this.playSound(SoundEvents.GOAT_SCREAMING_PREPARE_RAM, 2F, 0.5F);
+    }
+
+    @Override
+    protected SoundEvent musique() {
+        return Sons.MUSIQUE_NOEL;
     }
 
     @Override

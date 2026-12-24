@@ -1,0 +1,38 @@
+{
+  "musique_noel": {
+    "sounds": [
+      {
+        "name": "guetteur:musique_noel",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.guetteur.musique_noel"
+  },
+  "rituel": {
+    "sounds": [
+      {
+        "name": "guetteur:rituel",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.guetteur.rituel"
+  },
+  "chaines": {
+    "sounds": [
+      "guetteur:chaines0",
+      "guetteur:chaines1",
+      "guetteur:chaines2",
+      "guetteur:chaines3"
+    ],
+    "subtitle": "subtitles.guetteur.chaines"
+  },
+  "grelots": {
+    "sounds": [
+      "guetteur:grelots0",
+      "guetteur:grelots1",
+      "guetteur:grelots2",
+      "guetteur:grelots3"
+    ],
+    "subtitle": "subtitles.guetteur.grelots"
+  }
+}

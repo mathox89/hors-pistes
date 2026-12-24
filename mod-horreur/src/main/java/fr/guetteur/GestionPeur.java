@@ -112,7 +112,17 @@ public final class GestionPeur {
         definir(joueur, peur);
         peur = lire(joueur);
 
+        Histoire.chaqueSeconde(monde, joueur);
+        if (Rituel.enCours(joueur)) {
+            return; // Le rituel a sa propre mise en scène.
+        }
+
         RandomSource hasard = joueur.getRandom();
+        // La nuit, la créature attendue par l'histoire vient d'elle-même, en quatre minutes environ.
+        Creature attendue = Histoire.attendue(joueur);
+        if (attendue != null && monde.isNight() && hasard.nextInt(240) == 0) {
+            faireApparaitre(joueur, attendue, 14, 26, 7, Math.max(1, phase));
+        }
         // De toutes les 15 minutes (phase 0) à toutes les 4 minutes (phase 3), deux fois moins de jour.
         int rarete = 900 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
         if (hasard.nextInt(rarete) == 0) {
@@ -202,10 +212,12 @@ public final class GestionPeur {
     }
 
     private static boolean faireApparaitre(ServerPlayer joueur, Creature creature, int min, int max, int lumiereMax, int phase) {
+        return !dejaPresent(joueur) && placer(joueur, creature, min, max, lumiereMax, phase) != null;
+    }
+
+    /** Renvoie la créature ajoutée au monde, ou null si aucun endroit ne convient. */
+    static RodeurEntity placer(ServerPlayer joueur, Creature creature, int min, int max, int lumiereMax, int phase) {
         ServerLevel monde = joueur.serverLevel();
-        if (dejaPresent(joueur)) {
-            return false;
-        }
         RandomSource hasard = joueur.getRandom();
         for (int essai = 0; essai < 60; essai++) {
             double angle = hasard.nextDouble() * Math.PI * 2;
@@ -219,10 +231,10 @@ public final class GestionPeur {
                 BlockPos pos = colonne.below(dy);
                 if (monde.getMaxLocalRawBrightness(pos) <= lumiereMax && placeLibre(monde, pos)) {
                     RodeurEntity rodeur = creature.type().create(monde);
-                    return rodeur != null && monde.addFreshEntity(creer(rodeur, joueur, pos, phase));
+                    return rodeur != null && monde.addFreshEntity(creer(rodeur, joueur, pos, phase)) ? rodeur : null;
                 }
             }
         }
-        return false;
+        return null;
     }
 }

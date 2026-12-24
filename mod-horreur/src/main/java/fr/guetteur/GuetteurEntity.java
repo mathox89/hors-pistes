@@ -1,8 +1,12 @@
 package fr.guetteur;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +28,8 @@ public class GuetteurEntity extends RodeurEntity {
     /** Silhouette lointaine : visible même de jour, s'évanouit dès qu'on la fixe ou l'approche. */
     private boolean lointain;
     private int ticksFixe;
+    /** Dernier chapitre : le joueur qui doit décider de son sort. */
+    private ServerPlayer juge;
 
     public GuetteurEntity(EntityType<? extends GuetteurEntity> type, Level monde) {
         super(type, monde);
@@ -51,14 +57,60 @@ public class GuetteurEntity extends RodeurEntity {
         this.lointain = true;
     }
 
+    /** Il redevient Élias : immobile, il attend qu'on lui tende la main ou qu'on le frappe. */
+    void devenirElias(ServerPlayer juge) {
+        this.juge = juge;
+        this.setCustomName(Component.literal("Élias"));
+    }
+
     @Override
     protected boolean intouchable() {
-        return this.lointain;
+        return this.lointain || this.juge != null;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player joueur, InteractionHand main) {
+        if (this.juge != null && joueur == this.juge && main == InteractionHand.MAIN_HAND) {
+            Rituel.conclure(this.juge, this, true);
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(joueur, main);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float degats) {
+        if (this.juge != null) {
+            if (source.getEntity() == this.juge) {
+                Rituel.conclure(this.juge, this, false);
+            }
+            return false;
+        }
+        return super.hurt(source, degats);
+    }
+
+    @Override
+    protected void disparaitre() {
+        if (!intouchable() && this.level().getNearestPlayer(this, 40) instanceof ServerPlayer joueur) {
+            Histoire.laisserIndice(this, joueur, Histoire.RENCONTRE);
+        }
+        super.disparaitre();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (source.getEntity() instanceof ServerPlayer joueur) {
+            Histoire.laisserIndice(this, joueur, Histoire.RENCONTRE);
+        }
     }
 
     @Override
     protected void observer(Player joueur) {
         this.getLookControl().setLookAt(joueur, 90, 90);
+        if (this.juge != null) {
+            this.setYBodyRot(this.getYHeadRot());
+            return;
+        }
         if (this.lointain) {
             hanter(joueur);
             return;

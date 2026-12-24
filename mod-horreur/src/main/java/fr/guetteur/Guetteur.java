@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -57,12 +58,27 @@ public class Guetteur implements ModInitializer {
     public static final Item OEUF_PERE_NOEL = item("pere_noel_spawn_egg", new SpawnEggItem(PERE_NOEL, 0xA01418, 0xF2F2F2, new Item.Properties()));
     public static final Item OEUF_KRAMPUS = item("krampus_spawn_egg", new SpawnEggItem(KRAMPUS, 0x1C1614, 0xB01010, new Item.Properties()));
 
+    public static final Item JOURNAL = item("journal", new JournalItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item PAGE = item("page_journal", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
     public static final AttachmentType<Integer> PEUR = AttachmentRegistry.createPersistent(id("peur"), Codec.INT);
 
     /** Secondes de jeu passées en survie avec le mod : fait avancer les phases. Conservé à la mort. */
     public static final AttachmentType<Integer> TENSION = AttachmentRegistry.<Integer>builder()
             .persistent(Codec.INT).copyOnDeath().buildAndRegister(id("tension"));
+
+    /** Chapitre de {@link Histoire} atteint par le joueur. */
+    public static final AttachmentType<Integer> CHAPITRE = AttachmentRegistry.<Integer>builder()
+            .persistent(Codec.INT).copyOnDeath().buildAndRegister(id("chapitre"));
+
+    /** Tonneau du campement d'Élias, une fois dressé. */
+    public static final AttachmentType<BlockPos> CAMP = AttachmentRegistry.<BlockPos>builder()
+            .persistent(BlockPos.CODEC).copyOnDeath().buildAndRegister(id("camp"));
+
+    public static final GameRules.Key<GameRules.BooleanValue> HISTOIRE = GameRuleRegistry.register(
+            "guetteurHistoire", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
     public static final GameRules.Key<GameRules.BooleanValue> JUMPSCARES = GameRuleRegistry.register(
             "guetteurJumpscares", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
@@ -81,10 +97,16 @@ public class Guetteur implements ModInitializer {
 
         ServerTickEvents.END_WORLD_TICK.register(GestionPeur::tick);
 
+        Sons.initialiser();
         Evenements.initialiser();
+        Rituel.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
 
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> e.accept(TALISMAN));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
+            e.accept(TALISMAN);
+            e.accept(JOURNAL);
+            e.accept(LANTERNE);
+        });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(e -> e.accept(ECLAT));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(e -> {
             e.accept(OEUF);
@@ -120,6 +142,13 @@ public class Guetteur implements ModInitializer {
                                     return niveau;
                                 })))
                         .then(evenement)
+                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, 8))
+                                .executes(c -> {
+                                    int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
+                                    Histoire.atteindre(c.getSource().getPlayerOrException(), chapitre);
+                                    c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.histoire", chapitre), false);
+                                    return 1;
+                                })))
                         .then(Commands.literal("phase").then(Commands.argument("phase", IntegerArgumentType.integer(0, 3))
                                 .executes(c -> {
                                     int phase = IntegerArgumentType.getInteger(c, "phase");

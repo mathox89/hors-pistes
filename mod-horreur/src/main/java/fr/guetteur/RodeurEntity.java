@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -32,11 +33,14 @@ public abstract class RodeurEntity extends Monster {
             SynchedEntityData.defineId(RodeurEntity.class, EntityDataSerializers.BOOLEAN);
     private static final TargetingConditions CIBLE = TargetingConditions.forCombat().range(80).ignoreLineOfSight();
     private static final double DISTANCE_TALISMAN = 8;
+    private static final int DUREE_MUSIQUE = 20 * 54;
     private static final int DELAI_JUMPSCARE = 200;
 
     /** Phase 0 : il observe seulement. 1 : il attaque. 2 : il force portes et vitres. 3 : il est plus rapide. */
     protected int phase = 1;
     protected int ticksEtat;
+    /** L'histoire ne fait tomber qu'un indice par créature. */
+    boolean indiceLaisse;
     private int prochainJumpscare;
     /** Côté client : 0 debout, 1 plié sous un plafond bas. */
     private float courbure;
@@ -65,6 +69,11 @@ public abstract class RodeurEntity extends Monster {
 
     /** Numéro du visage affiché en plein écran chez la victime. */
     protected abstract int visage();
+
+    /** Boîte à musique qui accompagne la créature et se tait avec elle ; null pour aucune. */
+    protected SoundEvent musique() {
+        return null;
+    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -122,6 +131,10 @@ public abstract class RodeurEntity extends Monster {
     protected void customServerAiStep() {
         super.customServerAiStep();
         this.ticksEtat++;
+        // Quelques ticks de retard : le client doit déjà connaître la créature pour attacher le son.
+        if (musique() != null && this.tickCount % DUREE_MUSIQUE == 10) {
+            this.level().playSound(null, this, musique(), SoundSource.HOSTILE, 3F, 1F);
+        }
 
         if (!intouchable() && this.level().isDay() && this.level().canSeeSky(this.blockPosition())) {
             disparaitre();

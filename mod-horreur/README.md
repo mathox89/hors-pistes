@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-1.2.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-1.3.0.jar`.
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 
@@ -38,6 +38,21 @@ s'use. Il se répare à l'enclume avec des éclats d'ombre.
 
 Toutes disparaissent à la lumière du jour et craignent le talisman. Elles se courbent pour passer les portes et les tunnels.
 
+## L'histoire d'Élias
+
+Après une minute de survie, tu reçois le **journal d'Élias**, le veilleur qui a laissé s'éteindre la lanterne de son village.
+Ouvre-le (clic droit) : la dernière page dit toujours quoi faire. Chaque joueur avance à son rythme.
+
+1. Trouver le campement d'Élias, en suivant la fumée
+2. Survivre au Guetteur et ramasser la page qu'il laisse
+3. Fabriquer le talisman du veilleur
+4. Offrir un biscuit au Père Noël
+5. Reprendre la lanterne à Krampus, grâce à la lumière
+6. Rallumer la lanterne et tenir 70 secondes près d'elle, la nuit, à ciel ouvert
+7. Choisir le sort du Guetteur : il y a deux fins
+
+Journal perdu : un livre et du charbon de bois. Lanterne perdue : une lanterne des âmes entourée de quatre éclats d'ombre.
+
 ## La montée en tension
 
 Les phases avancent avec le temps passé en survie. Elles sont conservées à la mort.
@@ -56,6 +71,8 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur peur <0-100>` : règle ta peur
 - `/guetteur invoquer [guetteur|pere_noel|krampus]` : fait apparaître une créature près de toi, la nuit ou dans le noir
 - `/guetteur phase <0-3>` : règle la phase
+- `/guetteur histoire <0-8>` : va à un chapitre (0 recommence, 7 et 8 sont les deux fins)
+- `/gamerule guetteurHistoire false` : désactive l'histoire
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
 - `/gamerule guetteurCreaturesDeNoel false` : ne garde que le Guetteur
@@ -67,3 +84,5 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/libs/`.
 Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
 Les autres textures sont générées par `python3 outils/textures.py`.
+Les sons (boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy et ffmpeg).
+La mélodie est « Douce nuit » (Franz Xaver Gruber, 1818), dans le domaine public.
