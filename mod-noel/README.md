@@ -6,7 +6,7 @@ au sommet.
 ## Installation
 
 1. Installer Fabric Loader pour Minecraft 1.21.1.
-2. Mettre `montagne-noel-1.3.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
+2. Mettre `montagne-noel-1.4.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
 3. Solo > Créer un nouveau monde > onglet **Monde** > **Type : Montagne de Noël**.
 
 Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properties`, avant la création du monde.
@@ -22,6 +22,9 @@ Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properti
   Une fois le village trouvé, c'est là qu'on réapparaît.
 - **La grotte de glace**, sous le lac : une crevasse sur la rive, à droite du sentier, descend jusqu'à une grande salle et à un nid où
   attend un coffre. Avec le Guetteur 2.12, la Noyée y rôde.
+- **Le quartier haut** (34, 219, -97), au nord : quatre chalets, une fontaine gelée et l'école abandonnée.
+- **Le cimetière** (-42, 214, -106) et sa chapelle, puis, au fond, l'entrée de **la mine des lutins**. Une galerie monte jusqu'à
+  **la tanière du géant**, sous le sommet.
 - **La neige** tombe en permanence.
 - **La route** part de la porte sud et fait le tour de la montagne jusqu'à la vallée, balisée par des lanternes.
 - **La forêt** : sapins de toutes tailles, arbres morts, troncs tombés, rochers. Elle s'éclaircit avec l'altitude.
@@ -33,7 +36,7 @@ Avec le mod **Guetteur** 2.0 (facultatif), lutins, mère Noël, rennes et décor
 ces bâtiments sont décorés avec des blocs du jeu et restent vides.
 
 Le relief a changé en 1.1 (fabrique) et en 1.2 (lac de départ) : créer un nouveau monde pour les voir.
-La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2.
+La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2. Le quartier haut, le cimetière et la mine (1.4) demandent un nouveau monde.
 
 ## Code
 
@@ -41,3 +44,4 @@ La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2.
 - `GenerateurMontagne` : roche, neige, lacs, grottes
 - `Foret` : sapins et sous-bois
 - `Village` : plan et bâtiments
+- `Sommet` : quartier haut, cimetière, mine et tanière

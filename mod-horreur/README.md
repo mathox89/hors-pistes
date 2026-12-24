@@ -5,9 +5,9 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.12.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.14.0.jar`.
 
-Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.3.0.jar` (dossier `mod-noel`).
+Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.4.0.jar` (dossier `mod-noel`).
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 
@@ -128,6 +128,15 @@ Après la fête, l'histoire continue sur la route qui sort du village par la por
 15. Rallumer le foyer du relais, à mi-chemin, et tenir une minute face aux monstres
 16. Descendre jusqu'à la chapelle de la vallée et sonner la cloche 3 fois, en survivant après chaque coup
 17. Sonner encore pour rentrer au village avec Baptiste, et lire la dernière lettre
+
+Enfin, une minute après la dernière lettre, la montagne au nord du village (il faut un monde créé avec la Montagne de Noël 1.4) :
+
+18. Retrouver le cœur d'Anna dans la grotte de glace, sous le lac
+19. Le lui rendre sur sa tombe, au cimetière : clic droit
+20. Lire les 3 registres de la mine, et survivre aux lutins après le deuxième
+21. Vaincre le géant dans sa tanière. Bras levés, il va frapper le sol : reculer ou sauter. Gelé par le Cœur de glace, il prend deux fois
+    plus de dégâts. Il garde ses blessures si l'on meurt ou si l'on s'enfuit
+22. Sortir par la brèche, au lever du jour
 
 En cas de mort au relais ou à la chapelle, on revient sur place et l'épreuve reprend. Sans le mod Montagne de Noël, ces lieux
 apparaissent autour du joueur.
