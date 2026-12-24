@@ -9,25 +9,30 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
 
-/** Épée faite de cadeaux : un peu mieux que le diamant, et presque deux fois plus forte contre les créatures du mod. */
+/** Épées faites de cadeaux, une par couleur et de plus en plus fortes, surtout contre les créatures du mod. */
 class EpeeNoelItem extends SwordItem {
-    private static final float BONUS = 0.75F;
+    private final int degats;
+    private final int contreMonstres;
 
-    EpeeNoelItem() {
-        super(Tiers.DIAMOND, new Item.Properties().rarity(Rarity.EPIC).fireResistant()
-                .attributes(SwordItem.createAttributes(Tiers.DIAMOND, 4, -2.4F)));
+    /** @param degats coup normal, à comparer aux 6 d'une épée en fer ; {@code contreMonstres} contre les créatures du mod */
+    EpeeNoelItem(Tier matiere, Rarity rarete, int degats, int contreMonstres) {
+        super(matiere, new Item.Properties().rarity(rarete).fireResistant()
+                .attributes(SwordItem.createAttributes(matiere, degats - 1 - (int) matiere.getAttackDamageBonus(), -2.4F)));
+        this.degats = degats;
+        this.contreMonstres = contreMonstres;
     }
 
     @Override
     public float getAttackDamageBonus(Entity cible, float degats, DamageSource source) {
-        return cible instanceof RodeurEntity ? degats * BONUS : 0;
+        return cible instanceof RodeurEntity ? degats * (this.contreMonstres / (float) this.degats - 1) : 0;
     }
 
     @Override
     public void appendHoverText(ItemStack pile, TooltipContext contexte, List<Component> lignes, TooltipFlag options) {
-        lignes.add(Component.translatable("item.guetteur.epee_noel.info").withStyle(ChatFormatting.GOLD));
+        lignes.add(Component.translatable("item.guetteur.epee_noel.info", this.contreMonstres).withStyle(ChatFormatting.GOLD));
     }
 }

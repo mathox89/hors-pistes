@@ -1,17 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "type": "guetteur:epee",
   "pattern": [
     " C ",
-    "CCC",
-    " B "
+    "CEC",
+    " C "
   ],
   "key": {
     "C": {
-      "tag": "guetteur:cadeaux"
+      "item": "guetteur:cadeau_rouge"
     },
-    "B": {
-      "item": "minecraft:stick"
+    "E": {
+      "item": "guetteur:epee_noel_verte"
     }
   },
   "result": {

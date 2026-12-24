@@ -11,7 +11,7 @@ Tout en haut de la montagne, une lanterne magique protégeait un village où l'o
 - **Un système de peur** : rester dans le noir attire les monstres
 - **Un boss final en 3 phases** : l'Ombre disparaît, puis se cache parmi ses doubles
 - **Une suite après la fin** : une route hantée, un refuge à défendre et une chapelle en ruine dans la vallée
-- **L'Épée de Noël**, le talisman et des décorations à fabriquer, avec un guide des crafts en jeu (touche G)
+- **Quatre Épées de Noël** de plus en plus fortes, le talisman et des décorations à fabriquer, avec un guide des crafts en jeu (touche G)
 
 ## Installation
 1. Installe Fabric Loader pour Minecraft **1.21.1**.

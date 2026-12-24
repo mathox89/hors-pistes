@@ -44,6 +44,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -104,7 +105,11 @@ public class Guetteur implements ModInitializer {
     public static final Item JOURNAL = item("journal", new JournalItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final Item PAGE = item("page_journal", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item CLE = item("cle", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
-    public static final Item EPEE = item("epee_noel", new EpeeNoelItem());
+    /** De la plus faible à la plus forte. La rouge est la première à avoir existé, d'où son nom. */
+    public static final Item EPEE_VERTE = item("epee_noel_verte", new EpeeNoelItem(Tiers.IRON, Rarity.UNCOMMON, 7, 10));
+    public static final Item EPEE = item("epee_noel", new EpeeNoelItem(Tiers.DIAMOND, Rarity.RARE, 8, 14));
+    public static final Item EPEE_BLEUE = item("epee_noel_bleue", new EpeeNoelItem(Tiers.DIAMOND, Rarity.EPIC, 9, 17));
+    public static final Item EPEE_OR = item("epee_noel_or", new EpeeNoelItem(Tiers.NETHERITE, Rarity.EPIC, 11, 20));
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
@@ -209,6 +214,7 @@ public class Guetteur implements ModInitializer {
 
         Sons.initialiser();
         Decorations.initialiser();
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("epee"), RecetteEpee.TYPE);
         Evenements.initialiser();
         ServerLifecycleEvents.SERVER_STARTED.register(serveur -> {
             if (serveur.getGameRules().getBoolean(GARDER_INVENTAIRE)) {
@@ -228,7 +234,12 @@ public class Guetteur implements ModInitializer {
             e.accept(JOURNAL);
             e.accept(LANTERNE);
         });
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> e.accept(EPEE));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> {
+            e.accept(EPEE_VERTE);
+            e.accept(EPEE);
+            e.accept(EPEE_BLEUE);
+            e.accept(EPEE_OR);
+        });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(e -> e.accept(ECLAT));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(e -> {
             e.accept(OEUF);
@@ -257,11 +268,11 @@ public class Guetteur implements ModInitializer {
         // En solo, marche même quand les commandes sont désactivées dans le monde.
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("epee").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
-                        .executes(c -> {
-                            Histoire.donner(c.getSource().getPlayerOrException(), new ItemStack(EPEE));
-                            c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.epee"), false);
-                            return 1;
-                        })));
+                        .executes(c -> donnerEpee(c.getSource(), EPEE))
+                        .then(Commands.literal("verte").executes(c -> donnerEpee(c.getSource(), EPEE_VERTE)))
+                        .then(Commands.literal("rouge").executes(c -> donnerEpee(c.getSource(), EPEE)))
+                        .then(Commands.literal("bleue").executes(c -> donnerEpee(c.getSource(), EPEE_BLEUE)))
+                        .then(Commands.literal("or").executes(c -> donnerEpee(c.getSource(), EPEE_OR)))));
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("ombre").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
                         .executes(c -> Finale.provoquer(c.getSource().getPlayerOrException()) ? 1 : 0)));
@@ -303,6 +314,12 @@ public class Guetteur implements ModInitializer {
                                     return 1;
                                 })))
                         .then(invoquer)));
+    }
+
+    private static int donnerEpee(CommandSourceStack source, Item epee) throws CommandSyntaxException {
+        Histoire.donner(source.getPlayerOrException(), new ItemStack(epee));
+        source.sendSuccess(() -> Component.translatable("commands.guetteur.epee", epee.getDescription()), false);
+        return 1;
     }
 
     static void jouerFin(ServerPlayer joueur) {

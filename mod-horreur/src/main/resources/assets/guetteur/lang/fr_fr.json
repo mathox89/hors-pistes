@@ -275,10 +275,10 @@
   "cinematique.guetteur.fin.titre": "Fin",
   "cinematique.guetteur.fin.merci": "Joyeux Noël, et merci d'avoir joué !",
   "histoire.guetteur.finale.reprise": "Tu reviens près du sapin. Il ne reste que l'Ombre, et elle garde ses blessures. Finis-en !",
-  "item.guetteur.epee_noel": "Épée de Noël",
-  "item.guetteur.epee_noel.info": "Presque deux fois plus forte contre les monstres du village",
-  "commands.guetteur.epee": "Voilà l'Épée de Noël !",
-  "guide.guetteur.epee_noel": "4 cadeaux de n'importe quelle couleur, ramassés dans le village. Très forte contre l'Ombre et les autres monstres.",
+  "item.guetteur.epee_noel": "Épée de Noël rouge",
+  "item.guetteur.epee_noel.info": "%s de dégâts contre les monstres du village",
+  "commands.guetteur.epee": "Voilà : %s !",
+  "guide.guetteur.epee_noel": "Améliore l'épée verte. Garde ses enchantements.",
   "histoire.guetteur.finale.etape2": "Elle éteint toutes les lumières et disparaît… Surveille ton dos !",
   "histoire.guetteur.finale.etape3": "Elle se cache parmi ses doubles. Un seul saigne : c'est la vraie !",
   "histoire.guetteur.finale.creatif": "L'Ombre ne vient qu'en mode survie.",
@@ -329,5 +329,11 @@
   "histoire.guetteur.assaut.reviens": "Ne t'éloigne pas, reviens !",
   "histoire.guetteur.derniere_lettre.0": "Cher %s,\n\nBaptiste a retrouvé nos lettres au fond de son sac. On les avait écrites au père Noël, avant la nuit.\n\nOn demandait tous la même chose : que quelqu'un vienne nous chercher.",
   "histoire.guetteur.derniere_lettre.1": "Tu es venu.\n\nAlors cette année, on n'a rien demandé.\n\nJoyeux Noël.\n\nLila, Tom et Nino",
-  "histoire.guetteur.finale.route": "L'Ombre ne reviendra que lorsque Baptiste sera rentré. Finis d'abord la route."
+  "histoire.guetteur.finale.route": "L'Ombre ne reviendra que lorsque Baptiste sera rentré. Finis d'abord la route.",
+  "item.guetteur.epee_noel_verte": "Épée de Noël verte",
+  "item.guetteur.epee_noel_bleue": "Épée de Noël bleue",
+  "item.guetteur.epee_noel_or": "Épée de Noël en or",
+  "guide.guetteur.epee_noel_verte": "La première : un peu plus forte qu'une épée en fer.",
+  "guide.guetteur.epee_noel_bleue": "Améliore l'épée rouge. Garde ses enchantements.",
+  "guide.guetteur.epee_noel_or": "La plus forte ! Améliore l'épée bleue et garde ses enchantements."
 }

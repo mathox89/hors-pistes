@@ -1,0 +1,20 @@
+{
+  "type": "guetteur:epee",
+  "pattern": [
+    " C ",
+    "CEC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "guetteur:cadeau_or"
+    },
+    "E": {
+      "item": "guetteur:epee_noel_bleue"
+    }
+  },
+  "result": {
+    "id": "guetteur:epee_noel_or",
+    "count": 1
+  }
+}

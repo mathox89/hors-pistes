@@ -732,6 +732,13 @@ def acier(p, s, t):
     return c, -grave * 0.35 + raies * 0.05
 
 
+def acier_teinte(teinte):
+    def m(p, s, t):
+        c, relief = acier(p, s, t)
+        return c * np.array(teinte), relief
+    return m
+
+
 def dorure(p, s, t):
     """Or poli : bandes de reflets sombres et claires, patine dans les creux."""
     u = (s * 2 + 0.05 * np.sin(t * 7)) % 1
@@ -744,21 +751,34 @@ def dorure(p, s, t):
     return c + 12 * raies[..., None], n * 0.3
 
 
-def poignee(p, s, t):
-    """Lanière de cuir rouge enroulée, bordée d'un cordon ivoire."""
+def poignee(cuir):
+    """Lanière de cuir teint enroulée, bordée d'un cordon ivoire."""
+    return lambda p, s, t: laniere(p, s, t, cuir)
+
+
+def laniere(p, s, t, cuir):
     tour = (t * 9 + s) % 1
     cuir_ = fbm(p, 2.4, 520, 4)
     creux = np.minimum(tour, 1 - tour)
-    c = uni(p, (120, 16, 22)) * (0.55 + 0.6 * np.sin(np.pi * tour) ** 0.7)[..., None] + cuir_[..., None] * 24
-    c = meler(c, (44, 10, 10), rampe(0.1, 0.6, fbm(p, 0.9, 523, 3)) * 0.5)
+    c = uni(p, cuir) * (0.55 + 0.6 * np.sin(np.pi * tour) ** 0.7)[..., None] + cuir_[..., None] * 24
+    c = meler(c, tuple(v * 0.4 for v in cuir), rampe(0.1, 0.6, fbm(p, 0.9, 523, 3)) * 0.5)
     cordon = 1 - rampe(0.07, 0.11, creux)
     torsade = 0.78 + 0.22 * np.sin((s * 26 + t * 40) * 2 * np.pi)
     c = meler(c, (224, 212, 186), cordon * 0.95) * (1 - cordon[..., None] * (1 - torsade[..., None]))
     return c, cuir_ * 0.5 + np.sin(np.pi * tour) * 1.2 + cordon * 1.2
 
 
-def epee():
-    c = Decor("epee_noel", 60, 1024)
+# Une épée par couleur de cadeau : pierres, cuir de la poignée et teinte de l'acier
+EPEES = [
+    ("epee_noel_verte", (14, 140, 50), (18, 84, 38), (0.8, 1.0, 0.82)),
+    ("epee_noel", (178, 10, 22), (120, 16, 22), (1, 1, 1)),
+    ("epee_noel_bleue", (18, 84, 215), (20, 46, 124), (0.66, 0.9, 1.18)),
+    ("epee_noel_or", (250, 176, 30), (150, 104, 28), (1.12, 0.88, 0.42)),
+]
+
+
+def epee(nom, gemme, cuir, teinte):
+    c = Decor(nom, 60, 1024)
     # Lame : pointe en haut (y négatif), section à gorge
     rangs, centres = [], []
     for t in np.concatenate([np.linspace(0, 0.84, 22), np.linspace(0.87, 1, 9)]):
@@ -771,23 +791,23 @@ def epee():
         tour_ = demi + [(-x, -z) for x, z in demi[1:]]
         rangs.append([(x, -t * FIN_LAME, z) for x, z in tour_])
         centres.append([(0, -t * FIN_LAME, 0)] * len(tour_))
-    c.surface("d", np.array(rangs, float), np.array(centres, float), acier)
+    c.surface("d", np.array(rangs, float), np.array(centres, float), acier_teinte(teinte))
     # Garde : quillons courbés vers la lame, écusson et rubis
     c.tube("d", [(-3.3, -1.15, 0), (-2.9, -0.55, 0), (-1.6, -0.1, 0), (0, 0.05, 0), (1.6, -0.1, 0), (2.9, -0.55, 0), (3.3, -1.15, 0)],
            [(0.22, 0.24), (0.23, 0.25), (0.29, 0.32), (0.46, 0.46), (0.29, 0.32), (0.23, 0.25), (0.22, 0.24)], dorure, 14, 5, relief=0.03, finesse=1.3)
     for k in (-1, 1):
         c.boule("d", (k * 3.32, -1.3, 0), (0.38, 0.38, 0.38), dorure, 14, 10, partage="bouton", finesse=1.3)
         c.boule("d", (k * 1.75, -0.13, 0), (0.13, 0.43, 0.45), dorure, 16, 10, partage="bague")
-        c.boule("d", (0, 0.02, k * 0.5), (0.42, 0.42, 0.24), verre((178, 10, 22)), 14, 10, partage="rubis", finesse=1.6)
+        c.boule("d", (0, 0.02, k * 0.5), (0.42, 0.42, 0.24), verre(gemme), 14, 10, partage="rubis", finesse=1.6)
         c.tube("d", [(math.sin(a) * 0.45, 0.02 + math.cos(a) * 0.45, k * 0.53) for a in np.linspace(0, 2 * math.pi, 17)], [0.075] * 17, dorure, 6, 1, partage="serti")
     c.boule("d", (0, -0.1, 0), (1.32, 0.62, 0.5), dorure, 18, 12, relief=0.04, finesse=1.3)
     # Poignée renflée, viroles et pommeau
-    c.tube("d", [(0, 0.45, 0), (0, 1.6, 0), (0, 2.8, 0), (0, 3.9, 0)], [(0.44, 0.38), (0.52, 0.45), (0.46, 0.4), (0.38, 0.34)], poignee, 18, 6, finesse=1.4)
+    c.tube("d", [(0, 0.45, 0), (0, 1.6, 0), (0, 2.8, 0), (0, 3.9, 0)], [(0.44, 0.38), (0.52, 0.45), (0.46, 0.4), (0.38, 0.34)], poignee(cuir), 18, 6, finesse=1.4)
     for y, r in ((0.55, 0.5), (3.85, 0.45)):
         c.boule("d", (0, y, 0), (r + 0.1, 0.15, r + 0.04), dorure, 18, 10, partage="virole")
     c.boule("d", (0, 4.5, 0), (0.76, 0.72, 0.44), dorure, 18, 12, relief=0.03, finesse=1.3)
     for k in (-1, 1):
-        c.boule("d", (0, 4.5, k * 0.38), (0.34, 0.34, 0.18), verre((178, 10, 22)), 14, 10, partage="rubis2", finesse=1.6)
+        c.boule("d", (0, 4.5, k * 0.38), (0.34, 0.34, 0.18), verre(gemme), 14, 10, partage="rubis2", finesse=1.6)
     c.boule("d", (0, 5.22, 0), (0.2, 0.17, 0.2), dorure, 10, 8)
     # Couchée en diagonale comme une épée du jeu, centrée sur la case.
     milieu = (5.4 - FIN_LAME) / 2
@@ -804,4 +824,5 @@ if __name__ == "__main__":
         mere_noel(h)
     accessoires()
     decorations()
-    epee()
+    for epee_ in EPEES:
+        epee(*epee_)

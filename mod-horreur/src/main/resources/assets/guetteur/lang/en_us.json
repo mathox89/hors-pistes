@@ -275,10 +275,10 @@
   "cinematique.guetteur.fin.titre": "The End",
   "cinematique.guetteur.fin.merci": "Merry Christmas, and thank you for playing!",
   "histoire.guetteur.finale.reprise": "You are back by the tree. Only the Shadow is left, and its wounds remain. Finish it!",
-  "item.guetteur.epee_noel": "Christmas Sword",
-  "item.guetteur.epee_noel.info": "Almost twice as strong against the village's monsters",
-  "commands.guetteur.epee": "Here is the Christmas Sword!",
-  "guide.guetteur.epee_noel": "4 gifts of any colour, picked up in the village. Very strong against the Shadow and the other monsters.",
+  "item.guetteur.epee_noel": "Red Christmas Sword",
+  "item.guetteur.epee_noel.info": "%s damage against the village's monsters",
+  "commands.guetteur.epee": "Here it is: %s!",
+  "guide.guetteur.epee_noel": "Upgrades the green sword. Keeps its enchantments.",
   "histoire.guetteur.finale.etape2": "She puts out every light and vanishes… Watch your back!",
   "histoire.guetteur.finale.etape3": "She hides among her doubles. Only one is bleeding: the real one!",
   "histoire.guetteur.finale.creatif": "The Shadow only comes in survival mode.",
@@ -329,5 +329,11 @@
   "histoire.guetteur.assaut.reviens": "Do not wander off, come back!",
   "histoire.guetteur.derniere_lettre.0": "Dear %s,\n\nBaptiste found our letters at the bottom of his bag. We wrote them to Santa, before the dark.\n\nWe all asked for the same thing: for someone to come and find us.",
   "histoire.guetteur.derniere_lettre.1": "You came.\n\nSo this year, we asked for nothing.\n\nMerry Christmas.\n\nLila, Tom and Nino",
-  "histoire.guetteur.finale.route": "The Shadow will only return once Baptiste is home. Finish the road first."
+  "histoire.guetteur.finale.route": "The Shadow will only return once Baptiste is home. Finish the road first.",
+  "item.guetteur.epee_noel_verte": "Green Christmas Sword",
+  "item.guetteur.epee_noel_bleue": "Blue Christmas Sword",
+  "item.guetteur.epee_noel_or": "Golden Christmas Sword",
+  "guide.guetteur.epee_noel_verte": "The first one: slightly stronger than an iron sword.",
+  "guide.guetteur.epee_noel_bleue": "Upgrades the red sword. Keeps its enchantments.",
+  "guide.guetteur.epee_noel_or": "The strongest! Upgrades the blue sword and keeps its enchantments."
 }

@@ -82,7 +82,7 @@ record DecorModel(String nom) implements UnbakedModel {
                     min.min(p);
                     max.max(p);
                     q.pos(s, p);
-                    if (this.nom.equals("epee_noel")) {
+                    if (this.nom.startsWith("epee_noel")) {
                         // Ses reflets sont peints : on l'éclaire dans l'axe de la lame pour que le jeu ne ternisse pas l'acier.
                         q.normal(s, 0.7071F, 0.7071F, 0);
                     }
@@ -95,7 +95,7 @@ record DecorModel(String nom) implements UnbakedModel {
         } catch (IOException e) {
             throw new UncheckedIOException("Décoration illisible : " + this.nom, e);
         }
-        return new Cuit(chantier.build(), peinture, this.nom.equals("epee_noel") ? tenueEnMain() : transformations(min, max));
+        return new Cuit(chantier.build(), peinture, this.nom.startsWith("epee_noel") ? tenueEnMain() : transformations(min, max));
     }
 
     /** L'épée est couchée en diagonale comme celles du jeu : elle reprend les mêmes positions. */
