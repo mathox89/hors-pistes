@@ -26,7 +26,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 /** Guide des fabrications : à gauche les objets du mod, à droite comment les poser sur l'établi. */
 class GuideScreen extends Screen {
     /** Objets utiles à l'histoire, dans l'ordre où elle les demande. Les autres recettes sont des décorations. */
-    private static final List<String> HISTOIRE = List.of("talisman", "lanterne", "sucre_orge", "boule_neige", "petit_sapin", "sapin_noel", "journal");
+    private static final List<String> HISTOIRE = List.of("talisman", "lanterne", "sucre_orge", "boule_neige", "petit_sapin", "sapin_noel", "epee_noel", "journal");
     private static final int LARGEUR = 312;
     private static final int HAUTEUR = 196;
     private static final int CASE = 22;

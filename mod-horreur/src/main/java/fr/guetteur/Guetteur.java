@@ -39,6 +39,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
@@ -100,6 +101,7 @@ public class Guetteur implements ModInitializer {
     public static final Item JOURNAL = item("journal", new JournalItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final Item PAGE = item("page_journal", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item CLE = item("cle", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final Item EPEE = item("epee_noel", new EpeeNoelItem());
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
@@ -192,6 +194,7 @@ public class Guetteur implements ModInitializer {
             e.accept(JOURNAL);
             e.accept(LANTERNE);
         });
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> e.accept(EPEE));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(e -> e.accept(ECLAT));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(e -> {
             e.accept(OEUF);
@@ -217,6 +220,14 @@ public class Guetteur implements ModInitializer {
         }
         invoquer.executes(c -> invoquer(c.getSource(), Creature.GUETTEUR));
 
+        // En solo, marche même quand les commandes sont désactivées dans le monde.
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
+                Commands.literal("epee").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
+                        .executes(c -> {
+                            Histoire.donner(c.getSource().getPlayerOrException(), new ItemStack(EPEE));
+                            c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.epee"), false);
+                            return 1;
+                        })));
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("guetteur").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("peur").then(Commands.argument("niveau", IntegerArgumentType.integer(0, 100))

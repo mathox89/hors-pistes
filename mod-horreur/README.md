@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.5.1.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.6.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -26,6 +26,9 @@ Rester dans le noir fait monter ta **peur** (0 à 100). La lumière la fait rede
 
 **Le Guetteur** reste figé quand tu le regardes et avance dès que tu détournes les yeux. Si tu le fixes trop
 longtemps, il disparaît... ou te prend en chasse. La lumière du jour le chasse. Il lâche des éclats d'ombre.
+
+**L'Épée de Noël** (4 cadeaux de n'importe quelle couleur et un bâton, ou la commande `/epee`) frappe à 8, et à 14 contre les
+créatures du mod, l'Ombre comprise.
 
 **Le Talisman du veilleur** (4 lingots d'or autour d'un éclat d'améthyste ou d'ombre) te protège tant qu'il est sur toi, mais il
 s'use. Il se répare à l'enclume avec des éclats d'ombre.

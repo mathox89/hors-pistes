@@ -207,7 +207,7 @@
   "histoire.guetteur.objectif.14": "Vaincs l'Ombre",
   "histoire.guetteur.conseil.14": "Pose un grand sapin de Noël dehors. La nuit, fais clic droit dessus. Le coffre du repaire contient de quoi le fabriquer.",
   "histoire.guetteur.recit.14": "Les enfants sont libres ! L'Ombre viendra les reprendre cette nuit. Dresse un grand sapin : sa lumière l'attirera, et te soignera.",
-  "histoire.guetteur.page.14": "L'ombre déteste les sapins de Noël.\n\nDresses-en un, le plus beau. Elle viendra l'éteindre elle-même.\n\nCe jour-là, frappe. Prends une épée et une armure.",
+  "histoire.guetteur.page.14": "L'ombre déteste les sapins de Noël.\n\nDresses-en un, le plus beau. Elle viendra l'éteindre elle-même.\n\nCe jour-là, frappe. Prends l'épée de Noël et une armure.",
   "histoire.guetteur.titre.15": "XIV. Joyeux Noël",
   "histoire.guetteur.objectif.15": "Bravo, l'histoire est terminée !",
   "histoire.guetteur.conseil.15": "Profite de ton monde. Quelques monstres rôdent encore la nuit.",
@@ -275,5 +275,9 @@
   "cinematique.guetteur.fin.5.ombre": "Élias n'a pas vu ce matin-là. Chaque soir, quelqu'un allume une lanterne sur sa tombe.",
   "cinematique.guetteur.fin.titre": "Fin",
   "cinematique.guetteur.fin.merci": "Joyeux Noël, et merci d'avoir joué !",
-  "histoire.guetteur.finale.reprise": "Tu reviens près du sapin. Il ne reste que l'Ombre, et elle garde ses blessures. Finis-en !"
+  "histoire.guetteur.finale.reprise": "Tu reviens près du sapin. Il ne reste que l'Ombre, et elle garde ses blessures. Finis-en !",
+  "item.guetteur.epee_noel": "Épée de Noël",
+  "item.guetteur.epee_noel.info": "Presque deux fois plus forte contre les monstres du village",
+  "commands.guetteur.epee": "Voilà l'Épée de Noël !",
+  "guide.guetteur.epee_noel": "4 cadeaux de n'importe quelle couleur, ramassés dans le village. Très forte contre l'Ombre et les autres monstres."
 }

@@ -207,7 +207,7 @@
   "histoire.guetteur.objectif.14": "Defeat the Shadow",
   "histoire.guetteur.conseil.14": "Place a large Christmas tree outside. At night, right click it. The chest in the lair holds what you need to craft it.",
   "histoire.guetteur.recit.14": "The children are free! The Shadow will come for them tonight. Raise a large tree: its light will lure it, and heal you.",
-  "histoire.guetteur.page.14": "The shadow hates Christmas trees.\n\nRaise the finest one. It will come to put it out itself.\n\nThen strike. Bring a sword and armour.",
+  "histoire.guetteur.page.14": "The shadow hates Christmas trees.\n\nRaise the finest one. It will come to put it out itself.\n\nThen strike. Bring the Christmas Sword and armour.",
   "histoire.guetteur.titre.15": "XIV. Merry Christmas",
   "histoire.guetteur.objectif.15": "Well done, the story is over!",
   "histoire.guetteur.conseil.15": "Enjoy your world. A few monsters still roam at night.",
@@ -275,5 +275,9 @@
   "cinematique.guetteur.fin.5.ombre": "Elias never saw that morning. Every evening, someone lights a lantern on his grave.",
   "cinematique.guetteur.fin.titre": "The End",
   "cinematique.guetteur.fin.merci": "Merry Christmas, and thank you for playing!",
-  "histoire.guetteur.finale.reprise": "You are back by the tree. Only the Shadow is left, and its wounds remain. Finish it!"
+  "histoire.guetteur.finale.reprise": "You are back by the tree. Only the Shadow is left, and its wounds remain. Finish it!",
+  "item.guetteur.epee_noel": "Christmas Sword",
+  "item.guetteur.epee_noel.info": "Almost twice as strong against the village's monsters",
+  "commands.guetteur.epee": "Here is the Christmas Sword!",
+  "guide.guetteur.epee_noel": "4 gifts of any colour, picked up in the village. Very strong against the Shadow and the other monsters."
 }
