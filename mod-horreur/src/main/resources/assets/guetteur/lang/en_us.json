@@ -238,7 +238,7 @@
   "histoire.guetteur.finale.ombre": "Everything falls silent. Something huge rises.",
   "histoire.guetteur.finale.renforts": "The Shadow calls its elves!",
   "histoire.guetteur.finale.refus": "The tree must be outside, and you must wait for night.",
-  "histoire.guetteur.finale.echec": "The Shadow put out the tree. Recover, then right click it again at night.",
+  "histoire.guetteur.finale.echec": "The Shadow put out the tree. Right click it again at night: its wounds remain.",
   "histoire.guetteur.finale.reviens": "Get back to the tree!",
   "histoire.guetteur.finale.conseil": "Stay near the tree: it heals you. Attack anything that comes close.",
   "item.guetteur.cle": "Rusty Key",
@@ -274,5 +274,6 @@
   "cinematique.guetteur.fin.6": "That evening, the whole village celebrated Christmas. And there was a seat left for you, watchman.",
   "cinematique.guetteur.fin.5.ombre": "Elias never saw that morning. Every evening, someone lights a lantern on his grave.",
   "cinematique.guetteur.fin.titre": "The End",
-  "cinematique.guetteur.fin.merci": "Merry Christmas, and thank you for playing!"
+  "cinematique.guetteur.fin.merci": "Merry Christmas, and thank you for playing!",
+  "histoire.guetteur.finale.reprise": "You are back by the tree. Only the Shadow is left, and its wounds remain. Finish it!"
 }

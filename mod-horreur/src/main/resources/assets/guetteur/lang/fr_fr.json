@@ -238,7 +238,7 @@
   "histoire.guetteur.finale.ombre": "Tout se tait. Quelque chose d'immense se lève.",
   "histoire.guetteur.finale.renforts": "L'Ombre appelle ses lutins !",
   "histoire.guetteur.finale.refus": "Le sapin doit être dehors, et il faut attendre la nuit.",
-  "histoire.guetteur.finale.echec": "L'Ombre a éteint le sapin. Reprends des forces, puis refais clic droit dessus la nuit.",
+  "histoire.guetteur.finale.echec": "L'Ombre a éteint le sapin. Refais clic droit dessus la nuit : elle garde ses blessures.",
   "histoire.guetteur.finale.reviens": "Reviens près du sapin !",
   "histoire.guetteur.finale.conseil": "Reste près du sapin : il te soigne. Attaque tout ce qui approche.",
   "item.guetteur.cle": "Clé rouillée",
@@ -274,5 +274,6 @@
   "cinematique.guetteur.fin.6": "Ce soir-là, tout le village a fêté Noël. Et il restait une place pour toi, veilleur.",
   "cinematique.guetteur.fin.5.ombre": "Élias n'a pas vu ce matin-là. Chaque soir, quelqu'un allume une lanterne sur sa tombe.",
   "cinematique.guetteur.fin.titre": "Fin",
-  "cinematique.guetteur.fin.merci": "Joyeux Noël, et merci d'avoir joué !"
+  "cinematique.guetteur.fin.merci": "Joyeux Noël, et merci d'avoir joué !",
+  "histoire.guetteur.finale.reprise": "Tu reviens près du sapin. Il ne reste que l'Ombre, et elle garde ses blessures. Finis-en !"
 }

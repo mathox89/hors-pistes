@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.5.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.5.1.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -104,7 +104,8 @@ Puis vient la suite, la même pour les deux choix :
 12. Entrer dans le repaire de Krampus, lui prendre la clé et délivrer Lila, Tom et Nino
 13. Dresser un grand sapin dehors, clic droit dessus la nuit, repousser les vagues et vaincre l'Ombre
 
-Pour l'Ombre, prévoir une épée et une armure en fer. Rester près du sapin soigne.
+Pour l'Ombre, prévoir une épée et une armure en fer. Rester près du sapin soigne. En cas de mort, on revient près du sapin avec ses objets,
+face à l'Ombre seule, qui garde ses blessures.
 
 Si une créature est attendue, essayer de dormir la fait venir.
 
