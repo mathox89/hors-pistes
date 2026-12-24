@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -109,16 +110,31 @@ public class GuetteurEntity extends RodeurEntity {
     boolean rejoindre(ServerPlayer joueur, float angle, double distance) {
         for (double d = distance; d >= 3; d -= 1) {
             Vec3 lieu = joueur.position().add(Vec3.directionFromRotation(0, angle).scale(d));
-            for (int dy = 1; dy <= 3; dy++) {
-                if (this.randomTeleport(lieu.x, lieu.y + dy, lieu.z, false)) {
-                    this.lookAt(joueur, 360, 360);
-                    this.setYHeadRot(this.getYRot());
-                    this.setYBodyRot(this.getYRot());
-                    return true;
-                }
+            double y = sol(lieu);
+            if (!Double.isNaN(y)) {
+                this.getNavigation().stop();
+                this.teleportTo(lieu.x, y, lieu.z);
+                this.lookAt(joueur, 360, 360);
+                this.setYHeadRot(this.getYRot());
+                this.setYBodyRot(this.getYRot());
+                return true;
             }
         }
         return false;
+    }
+
+    /** Hauteur où elle tient debout près de ce point, couches de neige et dalles comprises ; NaN s'il n'y en a pas. */
+    private double sol(Vec3 lieu) {
+        boolean libre = false;
+        for (double y = Math.floor(lieu.y) + 3; y >= lieu.y - 4; y -= 0.125) {
+            AABB corps = this.getDimensions(this.getPose()).makeBoundingBox(lieu.x, y, lieu.z);
+            boolean passe = this.level().noCollision(this, corps);
+            if (libre && !passe) {
+                return this.level().containsAnyLiquid(corps) ? Double.NaN : y + 0.125;
+            }
+            libre = passe;
+        }
+        return Double.NaN;
     }
 
     /** Invisible, elle ne bouge plus, n'attaque plus et ne craint aucun coup. */

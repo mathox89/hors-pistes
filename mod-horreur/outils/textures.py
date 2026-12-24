@@ -54,7 +54,7 @@ for y in range(256):
         n = random.randint(-14, 14); r, g, b = px[x, y]
         if r + g + b > 24:
             px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
-im.resize((128, 128), Image.LANCZOS).save(A / "icon.png")
+# icon.png vient maintenant de publication/logo.png
 
 def pixels(lignes, palette, nom):
     im = Image.new("RGBA", (16, 16))

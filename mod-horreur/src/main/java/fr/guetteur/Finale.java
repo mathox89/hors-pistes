@@ -338,9 +338,9 @@ final class Finale {
             GuetteurEntity double_ = Guetteur.ENTITE.create(this.monde);
             if (double_ != null) {
                 double_.moveTo(this.joueur.position());
+                double_.devenirLeurre(this.ombre.getHealth());
                 if (double_.rejoindre(this.joueur, angle, 8)) {
                     double_.definirPhase(1);
-                    double_.devenirLeurre(this.ombre.getHealth());
                     double_.ralentir();
                     this.monde.addFreshEntity(double_);
                 }
