@@ -142,6 +142,11 @@ final class Rituel {
         return EN_COURS.containsKey(joueur.getUUID());
     }
 
+    static boolean eliasPresent(ServerPlayer joueur) {
+        Rituel r = EN_COURS.get(joueur.getUUID());
+        return r != null && r.elias != null;
+    }
+
     private void envoyer(Creature creature) {
         RodeurEntity venu = GestionPeur.placer(this.joueur, creature, 12, 24, 15, 2);
         if (venu != null) {

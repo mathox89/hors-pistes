@@ -1,10 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "pattern": [" G ", "GAG", " G "],
+  "pattern": [
+    " G ",
+    "GAG",
+    " G "
+  ],
   "key": {
-    "G": { "item": "minecraft:gold_ingot" },
-    "A": { "item": "minecraft:amethyst_shard" }
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": [
+      {
+        "item": "minecraft:amethyst_shard"
+      },
+      {
+        "item": "guetteur:eclat_ombre"
+      }
+    ]
   },
-  "result": { "id": "guetteur:talisman", "count": 1 }
+  "result": {
+    "id": "guetteur:talisman",
+    "count": 1
+  }
 }

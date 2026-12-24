@@ -216,7 +216,7 @@ public abstract class RodeurEntity extends Monster {
             return;
         }
         if (!intouchable() && this.distanceTo(joueur) < DISTANCE_TALISMAN
-                && joueur instanceof ServerPlayer sp && TalismanItem.proteger(sp, usureTalisman())) {
+                && joueur instanceof ServerPlayer sp && !attenduePar(sp) && TalismanItem.proteger(sp, usureTalisman())) {
             disparaitre();
             return;
         }
@@ -233,6 +233,12 @@ public abstract class RodeurEntity extends Monster {
             forcerPassage(joueur);
         }
         poursuivre(joueur);
+    }
+
+    /** L'histoire a besoin de lui : le talisman ne doit pas le chasser avant qu'il ait joué son rôle. */
+    protected boolean attenduePar(ServerPlayer joueur) {
+        Creature attendue = Histoire.attendue(joueur);
+        return attendue != null && attendue.type() == this.getType();
     }
 
     /** 1 = le joueur regarde droit vers lui, -1 = il lui tourne le dos. */

@@ -98,6 +98,7 @@ public final class GestionPeur {
     private static void chaqueSeconde(ServerLevel monde, ServerPlayer joueur) {
         if (joueur.isCreative() || joueur.isSpectator() || monde.getDifficulty() == Difficulty.PEACEFUL) {
             definir(joueur, 0);
+            Histoire.montrerObjectif(joueur);
             return;
         }
         joueur.setAttached(Guetteur.TENSION, joueur.getAttachedOrElse(Guetteur.TENSION, 0) + 1);
@@ -113,15 +114,16 @@ public final class GestionPeur {
         peur = lire(joueur);
 
         Histoire.chaqueSeconde(monde, joueur);
+        Histoire.montrerObjectif(joueur);
         if (Rituel.enCours(joueur)) {
             return; // Le rituel a sa propre mise en scène.
         }
 
         RandomSource hasard = joueur.getRandom();
-        // La nuit, la créature attendue par l'histoire vient d'elle-même, en quatre minutes environ.
+        // La nuit, la créature attendue par l'histoire vient d'elle-même, en une minute et demie environ.
         Creature attendue = Histoire.attendue(joueur);
-        if (attendue != null && monde.isNight() && hasard.nextInt(240) == 0) {
-            faireApparaitre(joueur, attendue, 14, 26, 7, Math.max(1, phase));
+        if (attendue != null && monde.isNight() && hasard.nextInt(90) == 0 && Histoire.indice(joueur) == null) {
+            envoyerAttendue(joueur, attendue);
         }
         // De toutes les 15 minutes (phase 0) à toutes les 4 minutes (phase 3), deux fois moins de jour.
         int rarete = 900 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
@@ -209,6 +211,12 @@ public final class GestionPeur {
     /** Invocation par commande : toujours capable d'attaquer. */
     static boolean invoquer(ServerPlayer joueur, Creature creature) {
         return faireApparaitre(joueur, creature, 12, 26, 7, Math.max(1, phase(joueur)));
+    }
+
+    /** Fait venir la créature attendue par l'histoire ; dans un village éclairé, elle ose la lumière. */
+    static boolean envoyerAttendue(ServerPlayer joueur, Creature creature) {
+        int phase = Math.max(1, phase(joueur));
+        return faireApparaitre(joueur, creature, 14, 26, 7, phase) || faireApparaitre(joueur, creature, 10, 26, 15, phase);
     }
 
     private static boolean faireApparaitre(ServerPlayer joueur, Creature creature, int min, int max, int lumiereMax, int phase) {

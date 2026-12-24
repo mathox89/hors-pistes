@@ -35,6 +35,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -143,8 +144,11 @@ public class Guetteur implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(PeurPayload.TYPE, PeurPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CinematiquePayload.TYPE, CinematiquePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ObjectifPayload.TYPE, ObjectifPayload.CODEC);
+        ServerPlayConnectionEvents.DISCONNECT.register((connexion, serveur) -> Histoire.oublier(connexion.player));
         ServerPlayConnectionEvents.JOIN.register((connexion, envoi, serveur) -> {
             ServerPlayer joueur = connexion.player;
+            Histoire.oublier(joueur);
             if (!joueur.getAttachedOrElse(CINEMATIQUE, false) && joueur.serverLevel().getGameRules().getBoolean(HISTOIRE)) {
                 jouerCinematique(joueur);
             }
@@ -157,6 +161,8 @@ public class Guetteur implements ModInitializer {
         Evenements.initialiser();
         Rituel.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
+        EntitySleepEvents.ALLOW_SLEEPING.register((dormeur, lit) ->
+                dormeur instanceof ServerPlayer joueur && Histoire.troublerSommeil(joueur) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
             e.accept(TALISMAN);

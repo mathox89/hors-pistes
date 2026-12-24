@@ -1,5 +1,6 @@
 package fr.guetteur;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -90,8 +91,15 @@ public class GuetteurEntity extends RodeurEntity {
 
     @Override
     protected void disparaitre() {
-        if (!intouchable() && this.level().getNearestPlayer(this, 40) instanceof ServerPlayer joueur) {
-            Histoire.laisserIndice(this, joueur, Histoire.RENCONTRE);
+        // Une silhouette aperçue compte aussi comme une rencontre ; passée inaperçue, non.
+        boolean vu = !intouchable() || this.lointain && this.ticksFixe > 0;
+        if (vu && this.level().getNearestPlayer(this, 64) instanceof ServerPlayer joueur && !joueur.isCreative()) {
+            if (Histoire.chapitre(joueur) == Histoire.RENCONTRE) {
+                Histoire.laisserIndice(this, joueur, Histoire.RENCONTRE);
+            } else if (!Rituel.enCours(joueur)) {
+                joueur.sendSystemMessage(Component.translatable("histoire.guetteur.parti").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                Histoire.rappeler(joueur);
+            }
         }
         super.disparaitre();
     }

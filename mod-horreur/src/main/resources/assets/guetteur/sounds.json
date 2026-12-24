@@ -36,5 +36,23 @@
       "guetteur:grelots3"
     ],
     "subtitle": "subtitles.guetteur.grelots"
+  },
+  "ambiance_jour": {
+    "sounds": [
+      {
+        "name": "guetteur:ambiance_jour",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "ambiance_nuit": {
+    "sounds": [
+      {
+        "name": "guetteur:ambiance_nuit",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
   }
 }

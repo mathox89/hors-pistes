@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.0.1.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.1.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -27,7 +27,7 @@ Rester dans le noir fait monter ta **peur** (0 à 100). La lumière la fait rede
 **Le Guetteur** reste figé quand tu le regardes et avance dès que tu détournes les yeux. Si tu le fixes trop
 longtemps, il disparaît... ou te prend en chasse. La lumière du jour le chasse. Il lâche des éclats d'ombre.
 
-**Le Talisman du veilleur** (4 lingots d'or autour d'un éclat d'améthyste) te protège tant qu'il est sur toi, mais il
+**Le Talisman du veilleur** (4 lingots d'or autour d'un éclat d'améthyste ou d'ombre) te protège tant qu'il est sur toi, mais il
 s'use. Il se répare à l'enclume avec des éclats d'ombre.
 
 ## Les créatures
@@ -76,18 +76,29 @@ Les guirlandes, la couronne et les chaussettes s'accrochent aux murs. Le grand s
 Une cinématique raconte le début de l'histoire à la première entrée dans un monde (Échap pour la passer). On peut la
 revoir depuis l'écran d'accueil.
 
-Après une minute de survie, tu reçois le **journal d'Élias**, le veilleur qui a laissé s'éteindre la lanterne de son village.
-Ouvre-le (clic droit) : la dernière page dit toujours quoi faire. Chaque joueur avance à son rythme.
+Élias gardait la lanterne qui protégeait le village. Une nuit, il s'est endormi : elle s'est éteinte, et une ombre a changé
+les villageois en monstres. Tu reçois son **journal** au début de la partie : à toi de retrouver ses pages et de rallumer
+la lanterne.
 
-1. Trouver le campement d'Élias, en suivant la fumée
-2. Survivre au Guetteur et ramasser la page qu'il laisse
+La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Le journal
+raconte l'histoire en détail. Chaque joueur avance à son rythme, en survie et hors difficulté Paisible.
+
+1. Trouver le campement d'Élias, marqué sur la carte, et ouvrir le tonneau
+2. Rencontrer le Guetteur, la nuit, et ramasser la page qu'il laisse en partant
 3. Fabriquer le talisman du veilleur
-4. Offrir un biscuit au Père Noël
-5. Reprendre la lanterne à Krampus, grâce à la lumière
+4. Jeter un biscuit au Père Noël, que le talisman arrête à quelques pas
+5. Poser des torches pour que Krampus lâche la lanterne
 6. Rallumer la lanterne et tenir 70 secondes près d'elle, la nuit, à ciel ouvert
 7. Choisir le sort du Guetteur : il y a deux fins
 
+Si une créature est attendue, essayer de dormir la fait venir.
+
 Journal perdu : un livre et du charbon de bois. Lanterne perdue : une lanterne des âmes entourée de quatre éclats d'ombre.
+
+## La musique
+
+Un air de Noël joue pendant la partie, plus sombre la nuit. Il se tait quand une créature te chasse. Volume : Options >
+Musique et sons > Musique.
 
 ## La montée en tension
 
@@ -123,5 +134,6 @@ Les créatures (maillages et textures) sont sculptées par `python3 outils/creat
 Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.py`.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
 Les autres textures sont générées par `python3 outils/textures.py`.
-Les sons (boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy et ffmpeg).
-La mélodie est « Douce nuit » (Franz Xaver Gruber, 1818), dans le domaine public.
+Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy et ffmpeg).
+Les mélodies sont dans le domaine public : « Douce nuit » (Franz Xaver Gruber, 1818), « Mon beau sapin » (traditionnel) et
+« Vive le vent » (James Pierpont, 1857).

@@ -20,14 +20,14 @@ public class CinematiqueScreen extends Screen {
     }
 
     private static final List<Plan> PLANS = List.of(
-            new Plan("village", 7, 1.05F, -0.6F, 0, 1.25F, 0.3F, -0.2F, SoundEvents.BELL_BLOCK, 0.6F),
+            new Plan("village", 7.5F, 1.05F, -0.6F, 0, 1.25F, 0.3F, -0.2F, SoundEvents.BELL_BLOCK, 0.6F),
             new Plan("lanterne", 7, 1.3F, 0, 0.3F, 1.08F, 0, 0, SoundEvents.LANTERN_PLACE, 0.7F),
-            new Plan("vide", 7, 1.08F, 0.5F, 0, 1.22F, -0.4F, 0.2F, SoundEvents.FIRE_EXTINGUISH, 0.6F),
+            new Plan("vide", 7.5F, 1.08F, 0.5F, 0, 1.22F, -0.4F, 0.2F, SoundEvents.FIRE_EXTINGUISH, 0.6F),
             new Plan("guetteur", 7, 1.02F, 0, 0, 1.45F, 0, 0, SoundEvents.WARDEN_HEARTBEAT, 0.8F),
-            new Plan("pere_noel", 6.5F, 1.18F, 0.4F, -2.3F, 1.12F, -0.1F, -2.3F, Sons.GRELOTS, 0.7F),
-            new Plan("krampus", 6.5F, 1.25F, 0, 0.4F, 1.1F, 0, -0.2F, Sons.CHAINES, 0.8F),
-            new Plan("fabrique", 7, 1.05F, -0.5F, 0, 1.2F, 0.4F, 0, SoundEvents.WITCH_CELEBRATE, 1.8F),
-            new Plan("fin", 7.5F, 1.35F, 0, 0, 1.04F, 0, 0, SoundEvents.WOODEN_DOOR_CLOSE, 0.5F));
+            new Plan("pere_noel", 7.5F, 1.18F, 0.4F, -2.3F, 1.12F, -0.1F, -2.3F, Sons.GRELOTS, 0.7F),
+            new Plan("krampus", 7, 1.25F, 0, 0.4F, 1.1F, 0, -0.2F, Sons.CHAINES, 0.8F),
+            new Plan("fabrique", 7.5F, 1.05F, -0.5F, 0, 1.2F, 0.4F, 0, SoundEvents.WITCH_CELEBRATE, 1.8F),
+            new Plan("fin", 8, 1.35F, 0, 0, 1.04F, 0, 0, SoundEvents.WOODEN_DOOR_CLOSE, 0.5F));
     private static final float FONDU = 1.1F;
 
     private final Screen retour;

@@ -136,6 +136,59 @@ def rituel():
     return reverberer(x, 3, 0.4) * np.minimum(1, np.minimum(t / 3, (36 - t) / 3))
 
 
+# Chants traditionnels, tous dans le domaine public : note, durée en noires.
+CHANTS = {
+    "douce_nuit": (3, "G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 d2 d1 B3 c2 c1 G3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 "
+                      "A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 d2 d1 f1.5 d.5 B1 c3 e3 c1.5 G.5 E1 G1.5 F.5 D1 C3"),
+    "mon_beau_sapin": (3, "r2.5 G.5 c.75 c.25 c1.5 d.5 e.75 e.25 e1.5 e.5 d.5 e.5 f1 B1 d1 c1 r.5 G.5 c.75 c.25 c1.5 d.5 e.75 e.25 e1.5 e.5 "
+                          "d.5 e.5 f1 B1 d1 c1 r.5 g.5 g.5 e.5 a1.5 g.5 g.5 f.5 f1.5 f.5 f.5 d.5 g1.5 f.5 f.5 e.5 e1.5 "
+                          "G.5 c.75 c.25 c1.5 d.5 e.75 e.25 e1.5 e.5 d.5 e.5 f1 B1 d1 c2"),
+    "vive_le_vent": (4, "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 "
+                        "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4"),
+}
+
+
+def ambiance(nuit):
+    """Fond musical : boîte à musique feutrée sur nappe. De nuit, en mineur, plus grave et plus lent."""
+    gamme = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11, c=12, d=14, e=16, f=17, g=19, a=21)
+    if nuit:
+        gamme.update(E=3, A=8, e=15, a=20)
+    tierce = 3 if nuit else 4
+    accords = ((0, tierce, 7), (5, 5 + tierce, 12), (7, 11, 14))
+    base = 523.25 * 2 ** ((-5 if nuit else 0) / 12)
+    noire = 0.98 if nuit else 0.72
+    ordre = ("douce_nuit", "vive_le_vent", "mon_beau_sapin") if nuit else ("mon_beau_sapin", "douce_nuit", "vive_le_vent")
+    x = np.zeros(int(400 * F))
+    quand = 1.5
+    for nom in ordre:
+        mesure, chant = CHANTS[nom]
+        joue = 0.0
+        mesures = {}
+        for mot in chant.split():
+            note, duree = mot[0], float(mot[1:])
+            if note != "r":
+                n = gamme[note]
+                poser(x, lame(base * 2 ** (n / 12), rng.uniform(0.55, 0.8)), quand + joue * noire + rng.normal(0, 0.008))
+                poids = mesures.setdefault(int(joue // mesure), np.zeros(12))
+                poids[n % 12] += min(duree, mesure - joue % mesure) * (1.5 if joue % mesure == 0 else 1)
+            joue += duree
+        for m, poids in mesures.items():
+            accord = max(accords, key=lambda a: sum(poids[n % 12] for n in a) + 0.1 * (a[0] == 0))
+            t = temps(mesure * noire + 1.6)
+            enveloppe = np.minimum(1, t / 0.9) * np.minimum(1, (t[-1] - t) / 1.5)
+            nappe = sum(np.sin(2 * np.pi * base / 4 * 2 ** (n / 12) * f * t) for n in accord for f in (1, 1.003, 0.997))
+            poser(x, nappe * enveloppe * (0.075 if nuit else 0.05), quand + m * mesure * noire)
+            for k in range(0 if nuit else mesure):  # arpège discret
+                poser(x, lame(base / 2 * 2 ** (accord[k % 3] / 12), 0.16), quand + (m * mesure + k) * noire)
+        quand += joue * noire + (7 if nuit else 4)
+    x = reverberer(x[:int(quand * F)], 3.2 if nuit else 2.2, 0.7 if nuit else 0.4)
+    if nuit:
+        t = np.arange(len(x)) / F
+        vent = filtre(rng.normal(size=len(x)), 200, 700)
+        x += vent / vent.std() * 0.05 * (1 + 0.7 * np.sin(2 * np.pi * t / 13))
+    return x
+
+
 if __name__ == "__main__":
     ecrire("musique_noel", boite_a_musique())
     ecrire("rituel", rituel())
@@ -145,6 +198,11 @@ if __name__ == "__main__":
         for i in range(4):
             ecrire(f"{nom}{i}", fabrique(), 0.7)
         declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(4)]}
+    for nom, nuit in (("ambiance_jour", False), ("ambiance_nuit", True)):
+        ecrire(nom, ambiance(nuit), 0.7)
+        declares[nom] = {"sounds": [{"name": f"guetteur:{nom}", "stream": True, "volume": 0.3}]}
     for nom, son in declares.items():
+        if nom.startswith("ambiance"):
+            continue
         son["subtitle"] = f"subtitles.guetteur.{nom}"
     (SORTIE / "sounds.json").write_text(json.dumps(declares, indent=2) + "\n")

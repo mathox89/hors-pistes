@@ -8,6 +8,7 @@ import fr.guetteur.CinematiquePayload;
 import fr.guetteur.Decorations;
 import fr.guetteur.Guetteur;
 import fr.guetteur.JumpscarePayload;
+import fr.guetteur.ObjectifPayload;
 import fr.guetteur.PeurPayload;
 import fr.guetteur.RodeurEntity;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,7 +19,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -29,6 +32,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
 
 public class GuetteurClient implements ClientModInitializer {
     private static final ResourceLocation VIGNETTE = Guetteur.id("textures/gui/vignette.png");
@@ -69,6 +73,8 @@ public class GuetteurClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = true);
 
+        KeyMapping touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
+        ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();
             brume = payload.brume();
@@ -86,6 +92,7 @@ public class GuetteurClient implements ClientModInitializer {
             brumeAffichee = 0;
             jumpscare = 0;
             cinematiqueEnAttente = false;
+            client.execute(Carte::vider);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Attend la fin du chargement du terrain.
@@ -93,9 +100,14 @@ public class GuetteurClient implements ClientModInitializer {
                 cinematiqueEnAttente = false;
                 client.setScreen(new CinematiqueScreen(null));
             }
+            Ambiance.tickClient(client);
             if (client.isPaused()) {
                 return;
             }
+            while (touche.consumeClick()) {
+                Carte.basculer();
+            }
+            Carte.tick(client);
             peurAffichee += (peur - peurAffichee) * 0.08F;
             // La brume met une dizaine de secondes à se lever.
             brumeAffichee = Mth.approach(brumeAffichee, brume ? 1 : 0, 0.005F);
@@ -122,6 +134,8 @@ public class GuetteurClient implements ClientModInitializer {
             g.blit(VIGNETTE, 0, 0, largeur, hauteur, 0, 0, 256, 256, 256, 256);
             g.setColor(1, 1, 1, 1);
         }
+
+        Carte.dessiner(g, delta.getGameTimeDeltaPartialTick(false));
 
         if (jumpscare > 0) {
             jumpscare(g, DUREE_JUMPSCARE - jumpscare + delta.getGameTimeDeltaPartialTick(false));

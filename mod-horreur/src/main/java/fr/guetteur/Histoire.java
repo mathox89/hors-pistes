@@ -1,7 +1,12 @@
 package fr.guetteur;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -16,11 +21,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -28,6 +34,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * L'histoire d'Élias, le veilleur qui a laissé s'éteindre la lanterne du village.
@@ -45,7 +52,14 @@ public final class Histoire {
     static final int FIN_OMBRE = 8;
 
     /** Secondes de survie avant que le journal n'apparaisse. */
-    private static final int DELAI_DEBUT = 60;
+    private static final int DELAI_DEBUT = 5;
+    /** Au-delà, l'indice tombe aux pieds du joueur plutôt que sous la créature. */
+    private static final double PORTEE_INDICE = 12;
+
+    /** Dernier objectif envoyé à chaque joueur, pour n'envoyer que les changements. */
+    private static final Map<UUID, ObjectifPayload> ENVOYES = new HashMap<>();
+    /** Dernière nuit où le sommeil a été troublé : une seule fois par nuit. */
+    private static final Map<UUID, Long> NUITS_TROUBLEES = new HashMap<>();
 
     private Histoire() {
     }
@@ -102,11 +116,115 @@ public final class Histoire {
         if (chapitre == DEBUT) {
             return;
         }
-        titre(joueur, Component.translatable("histoire.guetteur.titre." + chapitre).withStyle(ChatFormatting.DARK_RED),
-                Component.translatable("histoire.guetteur.objectif." + chapitre).withStyle(ChatFormatting.GRAY));
-        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.page_ajoutee").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        // En petit : le grand titre recouvrirait la carte, qui dit déjà quoi faire.
+        titre(joueur, Component.empty(), Component.translatable("histoire.guetteur.titre." + chapitre).withStyle(ChatFormatting.RED));
+        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.recit." + chapitre).withStyle(ChatFormatting.GOLD));
         GestionPeur.son(joueur, SoundEvents.BOOK_PAGE_TURN, joueur.position(), 1.5F, 0.6F);
         GestionPeur.son(joueur, SoundEvents.AMBIENT_CAVE.value(), joueur.position(), 1F, 0.7F);
+    }
+
+    /** Redit dans le chat quoi faire maintenant. */
+    static void rappeler(ServerPlayer joueur) {
+        int chapitre = chapitre(joueur);
+        if (chapitre == DEBUT || !active(joueur)) {
+            return;
+        }
+        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.rappel",
+                Component.translatable("histoire.guetteur.objectif." + chapitre).withStyle(ChatFormatting.WHITE),
+                Component.translatable("histoire.guetteur.conseil." + chapitre).withStyle(ChatFormatting.GRAY)).withStyle(ChatFormatting.RED));
+    }
+
+    // ------------------------------------------------------------ Carte
+
+    static void oublier(ServerPlayer joueur) {
+        ENVOYES.remove(joueur.getUUID());
+        NUITS_TROUBLEES.remove(joueur.getUUID());
+    }
+
+    /** Tient à jour la carte du joueur. */
+    static void montrerObjectif(ServerPlayer joueur) {
+        if (!ServerPlayNetworking.canSend(joueur, ObjectifPayload.TYPE)) {
+            return;
+        }
+        ObjectifPayload objectif = objectif(joueur);
+        if (!objectif.equals(ENVOYES.put(joueur.getUUID(), objectif))) {
+            ServerPlayNetworking.send(joueur, objectif);
+        }
+    }
+
+    private static ObjectifPayload objectif(ServerPlayer joueur) {
+        ServerLevel monde = joueur.serverLevel();
+        if (!active(joueur)) {
+            return new ObjectifPayload(Component.empty(), Component.empty(), Component.empty(), Optional.empty(), false);
+        }
+        int chapitre = chapitre(joueur);
+        String conseil = "conseil." + chapitre;
+        Object[] details = {};
+        BlockPos cible = null;
+        ItemEntity indice = indice(joueur);
+        if (monde.getDifficulty() == Difficulty.PEACEFUL) {
+            conseil = "pause.paisible";
+        } else if (joueur.isCreative() || joueur.isSpectator()) {
+            conseil = "pause.creatif";
+        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre < FIN_PARDON) {
+            conseil = "pause.dimension";
+        } else if (indice != null) {
+            conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : "ramasse.page";
+            cible = indice.blockPosition();
+        } else if (Rituel.enCours(joueur)) {
+            conseil = Rituel.eliasPresent(joueur) ? "choix" : "tiens_bon";
+        } else if (chapitre == CAMPEMENT) {
+            cible = joueur.getAttached(Guetteur.CAMP);
+            if (cible == null) {
+                conseil = "camp_absent";
+            }
+        } else if (chapitre == TALISMAN) {
+            details = new Object[] {Math.min(4, joueur.getInventory().countItem(Items.GOLD_INGOT)),
+                    Math.min(1, joueur.getInventory().countItem(Items.AMETHYST_SHARD) + joueur.getInventory().countItem(Guetteur.ECLAT))};
+            conseil = "ingredients";
+        } else if (chapitre == LANTERNE && !joueur.getInventory().contains(pile -> pile.is(Guetteur.LANTERNE))) {
+            conseil = "lanterne_perdue";
+        } else if ((attendue(joueur) != null || chapitre == LANTERNE) && !monde.isNight()) {
+            conseil = "attends_nuit";
+            // Un jour dure 20 minutes ; la nuit tombe à 13000.
+            details = new Object[] {1 + Math.floorMod(13000 - monde.getDayTime(), 24000L) / 1200};
+        }
+        return new ObjectifPayload(Component.translatable("histoire.guetteur.titre." + chapitre),
+                Component.translatable("histoire.guetteur.objectif." + chapitre),
+                Component.translatable("histoire.guetteur." + conseil, details), Optional.ofNullable(cible), Rituel.enCours(joueur));
+    }
+
+    /** L'objet laissé par une créature et pas encore ramassé, ou null. */
+    static ItemEntity indice(ServerPlayer joueur) {
+        Item attendu = switch (chapitre(joueur)) {
+            case RENCONTRE, ANSELME -> Guetteur.PAGE;
+            case KRAMPUS -> Guetteur.LANTERNE;
+            default -> null;
+        };
+        if (attendu == null) {
+            return null;
+        }
+        return joueur.serverLevel().getEntitiesOfClass(ItemEntity.class, joueur.getBoundingBox().inflate(80), o -> o.getItem().is(attendu))
+                .stream().min(java.util.Comparator.comparingDouble(o -> o.distanceToSqr(joueur))).orElse(null);
+    }
+
+    /**
+     * Dormir ferait sauter la nuit, et la rencontre avec elle : une fois par nuit, la créature attendue vient au chevet.
+     * Renvoie true si le joueur est empêché de dormir.
+     */
+    static boolean troublerSommeil(ServerPlayer joueur) {
+        Creature creature = attendue(joueur);
+        ServerLevel monde = joueur.serverLevel();
+        if (creature == null || joueur.isCreative() || !monde.isNight() || monde.getDifficulty() == Difficulty.PEACEFUL || indice(joueur) != null) {
+            return false;
+        }
+        long nuit = monde.getDayTime() / 24000;
+        if (Long.valueOf(nuit).equals(NUITS_TROUBLEES.get(joueur.getUUID())) || !GestionPeur.envoyerAttendue(joueur, creature)) {
+            return false;
+        }
+        NUITS_TROUBLEES.put(joueur.getUUID(), nuit);
+        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.sommeil").withStyle(ChatFormatting.RED));
+        return true;
     }
 
     static void titre(ServerPlayer joueur, Component titre, Component sousTitre) {
@@ -136,14 +254,19 @@ public final class Histoire {
         }
         source.indiceLaisse = true;
         Item indice = chapitre == KRAMPUS ? Guetteur.LANTERNE : Guetteur.PAGE;
-        ItemEntity objet = new ItemEntity(source.level(), source.getX(), source.getY() + 0.5, source.getZ(), new ItemStack(indice));
+        Vec3 lieu = source.distanceTo(joueur) > PORTEE_INDICE ? joueur.position() : source.position();
+        ItemEntity objet = new ItemEntity(source.level(), lieu.x, lieu.y + 0.5, lieu.z, new ItemStack(indice), 0, 0.1, 0);
         objet.setGlowingTag(true);
         objet.setUnlimitedLifetime();
+        objet.setInvulnerable(true);
+        // Le temps de voir de quoi il s'agit avant qu'il ne rejoigne l'inventaire.
+        objet.setPickUpDelay(40);
         source.level().addFreshEntity(objet);
         if (chapitre == RENCONTRE) {
-            source.spawnAtLocation(new ItemStack(Guetteur.ECLAT, 2));
+            donner(joueur, new ItemStack(Guetteur.ECLAT, 2));
         }
-        joueur.displayClientMessage(Component.translatable("histoire.guetteur.indice"), true);
+        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.indice." + chapitre).withStyle(ChatFormatting.GOLD));
+        GestionPeur.son(joueur, SoundEvents.BOOK_PAGE_TURN, joueur.position(), 1.5F, 0.6F);
     }
 
     /** La créature que l'histoire attend, ou null. */
@@ -164,6 +287,11 @@ public final class Histoire {
     static void ecrireJournal(ServerPlayer joueur, ItemStack journal) {
         int chapitre = Math.max(CAMPEMENT, chapitre(joueur));
         List<Filterable<Component>> pages = new ArrayList<>();
+        for (String resume : new String[] {"passe", "present"}) {
+            pages.add(Filterable.passThrough(Component.empty()
+                    .append(Component.translatable("histoire.guetteur.resume." + resume + ".titre").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
+                    .append("\n\n").append(Component.translatable("histoire.guetteur.resume." + resume))));
+        }
         for (int i = CAMPEMENT; i <= chapitre; i++) {
             if (i == FIN_PARDON && chapitre == FIN_OMBRE) {
                 continue;
@@ -201,24 +329,15 @@ public final class Histoire {
             }
             joueur.setAttached(Guetteur.CAMP, camp);
         }
-        double dx = camp.getX() + 0.5 - joueur.getX();
-        double dz = camp.getZ() + 0.5 - joueur.getZ();
-        int distance = (int) Math.sqrt(dx * dx + dz * dz);
         if (monde.isLoaded(camp)) {
             monde.sendParticles(joueur, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, camp.getX() + 1.5, camp.getY() + 0.6, camp.getZ() + 0.5, 2, 0.1, 0.2, 0.1, 0.01);
-        }
-        if (distance > 6 && monde.getGameTime() % 200 < 20) {
-            // 0 = sud, puis sens horaire vu du ciel, comme les angles du jeu.
-            int secteur = Mth.floor(Math.toDegrees(Math.atan2(-dx, dz)) / 45 + 0.5) & 7;
-            joueur.displayClientMessage(Component.translatable("histoire.guetteur.fumee",
-                    Component.translatable("histoire.guetteur.direction." + secteur), distance).withStyle(ChatFormatting.GRAY), true);
         }
     }
 
     /** Feu mort, bûche et tonneau, sur un sol naturel et plat à quelques dizaines de blocs. */
     private static BlockPos dresserCampement(ServerLevel monde, ServerPlayer joueur) {
         RandomSource hasard = joueur.getRandom();
-        for (int essai = 0; essai < 40; essai++) {
+        for (int essai = 0; essai < 120; essai++) {
             double angle = hasard.nextDouble() * Math.PI * 2;
             double distance = 35 + hasard.nextDouble() * 35;
             BlockPos colonne = BlockPos.containing(joueur.getX() + Math.cos(angle) * distance, 0, joueur.getZ() + Math.sin(angle) * distance);
@@ -228,6 +347,10 @@ public final class Histoire {
             BlockPos tonneau = surface(monde, colonne);
             BlockPos feu = tonneau.east();
             BlockPos buche = feu.east();
+            // D'abord à la même hauteur que le joueur : au sommet, pas au pied de la falaise.
+            if (essai < 90 && Math.abs(tonneau.getY() - joueur.getY()) > 10) {
+                continue;
+            }
             if (!constructible(monde, tonneau) || !constructible(monde, feu) || !constructible(monde, buche)) {
                 continue;
             }
@@ -236,8 +359,9 @@ public final class Histoire {
             monde.setBlockAndUpdate(buche, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
             if (monde.getBlockEntity(tonneau) instanceof BarrelBlockEntity contenu) {
                 contenu.setItem(13, new ItemStack(Guetteur.PAGE));
-                contenu.setItem(11, new ItemStack(net.minecraft.world.item.Items.COOKIE, 4));
-                contenu.setItem(15, new ItemStack(net.minecraft.world.item.Items.TORCH, 8));
+                contenu.setItem(11, new ItemStack(Items.COOKIE, 4));
+                contenu.setItem(15, new ItemStack(Items.TORCH, 8));
+                contenu.setItem(4, new ItemStack(Items.GOLD_INGOT, 2));
             }
             return tonneau;
         }

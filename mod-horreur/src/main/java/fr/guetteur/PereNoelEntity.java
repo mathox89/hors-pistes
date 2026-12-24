@@ -69,6 +69,13 @@ public class PereNoelEntity extends RodeurEntity {
         if (chercherGourmandise()) {
             return;
         }
+        if (tenuADistance(joueur)) {
+            this.getNavigation().stop();
+            if (this.ticksEtat > 20 * 60) {
+                disparaitre();
+            }
+            return;
+        }
         if (this.tickCount % 10 == 0) {
             this.getNavigation().moveTo(joueur, 0.75);
         }
@@ -81,7 +88,15 @@ public class PereNoelEntity extends RodeurEntity {
     @Override
     protected void poursuivre(Player joueur) {
         grelots();
-        chercherGourmandise();
+        if (!chercherGourmandise() && tenuADistance(joueur)) {
+            cesserChasse();
+        }
+    }
+
+    /** Pendant son chapitre, le talisman l'arrête à quelques pas : le temps de lui jeter un biscuit. */
+    private boolean tenuADistance(Player joueur) {
+        return joueur instanceof ServerPlayer sp && attenduePar(sp) && this.distanceTo(joueur) < 7
+                && sp.getInventory().contains(pile -> pile.is(Guetteur.TALISMAN));
     }
 
     /** De plus en plus rapprochés quand il charge. */
