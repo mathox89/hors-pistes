@@ -423,7 +423,8 @@ def cri(visage, t):
     return np.tanh(x * 2.8) * np.minimum(1, t / 0.02) * (1 - a) ** 0.55
 
 
-def sursaut(visage):
+def sursaut(visage, hurle=None, epilogue=None):
+    """{hurle} remplace le cri fabriqué ici ; {epilogue} remplace la boîte à musique de la fin."""
     x = np.zeros(int(7.2 * F))
     t = temps(IMPACT)
     a = t / IMPACT
@@ -436,8 +437,7 @@ def sursaut(visage):
     poser(x, fracas / fracas.std() * np.exp(-t * 9) * 0.4, IMPACT)
     piano = sum(np.sin(2 * np.pi * 55 * 2 ** (n / 12) * r * t) * np.exp(-t * (1.2 + r)) / r for n in (0, 1, 6, 11, 13, 18) for r in (1, 2.01, 3.03, 4.08))
     poser(x, piano * 0.13, IMPACT)
-    t = temps(2.0)
-    poser(x, cri(visage, t) * 0.95, IMPACT + 0.01)
+    poser(x, (cri(visage, temps(2.0)) if hurle is None else hurle) * 0.95, IMPACT + 0.01)
     # Coups d'archet stridents, de plus en plus serrés
     for i, quand in enumerate((0, 0.27, 0.52, 0.75, 0.96, 1.15)):
         t = temps(0.24)
@@ -449,7 +449,9 @@ def sursaut(visage):
     poser(x, grappe * bosse(t, 0, 5.4, 0.22) * 0.8, IMPACT + 1.1)
     bourdon = glisser(36.7 + 0 * t) + glisser(38.9 + 0 * t) + 0.6 * glisser(55 - 6 * a)
     poser(x, bourdon * bosse(t, 0, 5.4, 0.15) * 0.22, IMPACT + 1.1)
-    for i, n in enumerate((7, 8, 7, 3)):
+    if epilogue is not None:
+        poser(x, epilogue, IMPACT + 2.5)
+    for i, n in enumerate((7, 8, 7, 3) if epilogue is None else ()):
         poser(x, lame(1046.5 * 2 ** ((n - i * 0.35) / 12), 0.3), IMPACT + 2.5 + i * 0.62 + i * i * 0.05)
     fin = np.arange(len(x)) / F
     x = reverberer(np.tanh(x * 1.25), 2.4, 0.22, 4000)
@@ -473,7 +475,8 @@ def sursauts(declares):
     global rng
     rng = np.random.default_rng(88)
     for i in range(6):
-        ecrire(f"sursaut{i}", sursaut(i), 0.97)
+        if i != 1:  # celui du père Noël est fait par voix.py
+            ecrire(f"sursaut{i}", sursaut(i), 0.97)
         declares[f"sursaut{i}"] = {"sounds": [{"name": f"guetteur:sursaut{i}", "preload": True}]}
     ecrire("sursaut_bref", sursaut_bref(), 0.9)
     declares["sursaut_bref"] = {"sounds": [{"name": "guetteur:sursaut_bref", "preload": True}]}

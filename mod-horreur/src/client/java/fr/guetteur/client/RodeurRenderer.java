@@ -61,8 +61,8 @@ public class RodeurRenderer<T extends Mob> extends MobRenderer<T, RodeurModel<T>
                         .setLayeringState(new RenderStateShard.LayeringStateShard("guetteur_brouillard_repousse", () -> {
                             brouillard[0] = RenderSystem.getShaderFogStart();
                             brouillard[1] = RenderSystem.getShaderFogEnd();
-                            RenderSystem.setShaderFogStart(brouillard[0] * 1.5F);
-                            RenderSystem.setShaderFogEnd(brouillard[1] * 1.7F);
+                            RenderSystem.setShaderFogStart(Math.min(1E6F, brouillard[0] * 1.5F));
+                            RenderSystem.setShaderFogEnd(Math.min(1E6F, brouillard[1] * 1.7F));
                         }, () -> {
                             RenderSystem.setShaderFogStart(brouillard[0]);
                             RenderSystem.setShaderFogEnd(brouillard[1]);

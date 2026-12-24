@@ -83,7 +83,11 @@ final class Sursaut {
         pose.translate(0, 0, 4000);
         if (t < CHOC) {
             g.fill(0, 0, largeur, hauteur, alpha(t / 2.5F) << 24);
-            approche(g, t);
+            if (geant()) {
+                pencher(g, t);
+            } else {
+                approche(g, t);
+            }
         } else if (t < FIN_VISAGE) {
             visage(g, t);
         } else {
@@ -131,6 +135,46 @@ final class Sursaut {
         tete(g, x, g.guiHeight() * 0.5F, taille, 0.1F, saut % 2 == 0 ? 0.35F : -0.3F, clignote ? 0 : 0.05F + 0.03F * saut, 0xFFFFFFFF, !clignote);
     }
 
+    private static boolean geant() {
+        return GuetteurClient.RENDUS[visage].getModel() instanceof PereNoelGeantModel;
+    }
+
+    /** Le géant : deux braises tout en haut du noir, qui descendent d'un coup à chaque battement. Il se penche. */
+    private static void pencher(GuiGraphics g, float t) {
+        int saut = (int) (t / 2.6F);
+        int hauteur = g.guiHeight();
+        boolean clignote = t % 2.6F < 0.3F;
+        float x = g.guiWidth() * (0.5F + (saut % 2 == 0 ? 0.05F : -0.05F));
+        float taille = hauteur * (0.16F + 0.075F * saut * saut);
+        tete(g, x, hauteur * (0.1F + 0.11F * saut), taille, 0.15F, 0.5F - 0.2F * saut, clignote ? 0 : 0.05F + 0.06F * saut, 0xFFFFFFFF, !clignote);
+        if (saut >= 2) {
+            mains(g, t, (t - 5.2F) / 4.8F, clignote ? 0.05F : 0.4F);
+        }
+    }
+
+    /** Ses mains agrippent les deux bords de l'écran ; {@code prise} : de 0, dehors, à 1, refermées. */
+    private static void mains(GuiGraphics g, float t, float prise, float clarte) {
+        PereNoelGeantModel modele = (PereNoelGeantModel) GuetteurClient.RENDUS[visage].getModel();
+        float p = Mth.clamp(prise, 0, 1);
+        p = 1 - (1 - p) * (1 - p);
+        PoseStack pose = g.pose();
+        for (int k = -1; k <= 1; k += 2) {
+            g.flush();
+            pose.pushPose();
+            float taille = g.guiHeight() * 0.95F;
+            float tremble = Mth.sin(t * 8 + k) * g.guiHeight() * 0.006F;
+            pose.translate(g.guiWidth() / 2F + k * (g.guiWidth() / 2F + taille * (0.3F - 0.36F * p)), g.guiHeight() * (k < 0 ? 0.62F : 0.5F) + tremble, 3300);
+            pose.scale(taille, taille, taille);
+            pose.mulPose(Axis.ZP.rotation(k * (Mth.HALF_PI + 0.18F)));
+            pose.mulPose(Axis.YP.rotation(Mth.HALF_PI + k * 0.35F));
+            RenderSystem.setShaderLights(LUEUR_BASSE, LUEUR_COTE);
+            modele.dessinerMain(pose, g.bufferSource().getBuffer(GuetteurClient.RENDUS[visage].peau()), k < 0, p, gris(clarte));
+            g.flush();
+            Lighting.setupFor3DItems();
+            pose.popPose();
+        }
+    }
+
     private static void visage(GuiGraphics g, float t) {
         int largeur = g.guiWidth();
         int hauteur = g.guiHeight();
@@ -146,10 +190,17 @@ final class Sursaut {
         float secousse = hauteur * (0.05F * Math.max(0, 1 - e / 8) + 0.016F);
         float x = largeur / 2F + Mth.sin(t * 5.3F) * secousse;
         float y = hauteur / 2F + Mth.cos(t * 6.7F) * secousse;
+        if (geant()) {
+            // Il tombe d'en haut, et reste suspendu au-dessus du joueur.
+            y -= hauteur * (0.55F * (1 - elan) + 0.1F);
+        }
         // La tête tressaute trop vite pour un cou.
         float penche = Mth.sin(t * 2.6F) * 0.08F + (Mth.sin(t * 1.1F) > 0.55F ? Mth.sin(t * 9) * 0.28F : 0);
         float gueule = Math.min(1.5F, e / 2.2F) + Mth.sin(t * 4.1F) * 0.12F;
         float clarte = Mth.clamp((FIN_VISAGE - t) / 4, 0, 1);
+        if (geant() && !coupure) {
+            mains(g, t, 1, 0.9F * clarte);
+        }
         if (coupure) {
             // Une image de trop : renversée, énorme, presque éteinte.
             tete(g, x, y + hauteur * 0.05F, taille * 1.7F, gueule, Mth.PI + penche, 0.45F * clarte, 0xFFFF2020, true);

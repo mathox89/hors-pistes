@@ -212,19 +212,12 @@ def oeil_blanc(p, s, t):
 
 
 def oeil_braise(p, s, t):
-    return uni(p, (255, 196, 70)), s * 0
+    return uni(p, (205, 122, 22)), s * 0
 
 
-def halo_vif(p, s, t):
-    return uni(p, (120, 74, 14)), s * 0
-
-
-def halo_doux(p, s, t):
-    return uni(p, (56, 32, 6)), s * 0
-
-
-def halo_pale(p, s, t):
-    return uni(p, (26, 14, 2)), s * 0
+def halo(p, s, t):
+    """Lueur qui s'éteint du centre vers le bord du disque."""
+    return uni(p, (112, 58, 9)) * ((1 - t) ** 2.4)[..., None], s * 0
 
 
 def oeil_rouge(p, s, t):
@@ -279,7 +272,7 @@ def cheveu_mouille(p, s, t):
     return meler(uni(p, (13, 15, 19)), (92, 112, 124), rampe(0.72, 1, np.clip(t, 0, 1)) * 0.5), s * 0
 
 
-LUMINEUX = {oeil_braise, halo_vif, halo_doux, halo_pale, oeil_blanc, oeil_rouge, oeil_givre}
+LUMINEUX = {oeil_braise, halo, oeil_blanc, oeil_rouge, oeil_givre}
 
 
 # ---------------------------------------------------------------- Géométrie
@@ -800,10 +793,12 @@ def pere_noel_geant():
                                                  ((0.2, -24.0, 14.6), (6.2, 5.4, 4.6), (-0.2, 0.15, 0.08), (32, 62, 128), (214, 214, 220)),
                                                  ((0.8, -28.4, 8.6), (4.4, 4.4, 4.4), (0.12, 0.75, -0.1), (190, 142, 44), (150, 20, 26))):
         paquet(c, centre, taille, tour, couleur, ruban)
-    tete_noel(c, oeil_braise, 0.62, 1.9)
+    tete_noel(c, oeil_braise, 0.45, 1.9)
+    a, r = np.linspace(0, 2 * np.pi, 25)[None, :], np.linspace(0.02, 1, 8)[:, None] * 2.9
     for k in (-1, 1):  # halo : invisible sur la peau, additionné par la couche lumineuse
-        for r, mat in ((1.0, halo_vif), (1.7, halo_doux), (2.7, halo_pale)):
-            c.boule("tete", (k * 1.75, -5.95, -4.5), (r, r, r * 0.35), mat, 12, 8, alpha=lambda p, s, t: s * 0 + 8, partage=mat.__name__)
+        centre = np.array([k * 1.75, -5.95, -5.6])
+        disque = centre + np.stack([np.sin(a) * r, np.cos(a) * r, r * 0.12 * np.ones_like(a)], -1)
+        c.surface("tete", disque, np.broadcast_to(centre + (0, 0, 1), disque.shape), halo, alpha=lambda p, s, t: s * 0 + 8)
     for nom, k in (("droit", -1), ("gauche", 1)):
         c.boule("bras_" + nom, (0, 0.2, 0), (1.9, 1.9, 1.9), feutre, 16, 12, relief=0.35, freq=0.5)
         c.tube("bras_" + nom, [(0, -0.6, 0), (0, 5, 0), (0, 10, 0), (0, 15.3, 0)], [1.7, (1.35, 1.5), 1.15, 1.25], feutre, 15, 6, relief=0.5, freq=0.5)

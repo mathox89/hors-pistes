@@ -21,6 +21,11 @@ public class PereNoelRenderer extends RodeurRenderer<PereNoelEntity> {
         };
     }
 
+    /** C'est son visage à lui qui surgit à l'écran. */
+    RodeurRenderer<PereNoelEntity> geant() {
+        return this.geant;
+    }
+
     @Override
     public void render(PereNoelEntity e, float lacet, float delta, PoseStack pose, MultiBufferSource tampons, int lumiere) {
         if (e.geant()) {

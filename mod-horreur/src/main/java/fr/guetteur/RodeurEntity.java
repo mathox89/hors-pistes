@@ -365,7 +365,10 @@ public abstract class RodeurEntity extends Monster {
                 saluer(distance);
             }
             fixer(joueur);
-            if (this.salut > 105) {
+            if (this.salut > 100) {
+                if (joueur instanceof ServerPlayer sp && distance < 14) {
+                    sursauter(sp);
+                }
                 disparaitre();
             }
             return;
@@ -401,6 +404,13 @@ public abstract class RodeurEntity extends Monster {
             Vec3 but = this.position().add(this.cap.scale(12));
             int y = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(but.x), Mth.floor(but.z));
             this.getNavigation().moveTo(but.x, y, but.z, 0.8);
+        }
+    }
+
+    /** Son visage en plein écran, si la partie l'autorise. */
+    private void sursauter(ServerPlayer joueur) {
+        if (joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES) && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
+            ServerPlayNetworking.send(joueur, new JumpscarePayload(visage(), false));
         }
     }
 

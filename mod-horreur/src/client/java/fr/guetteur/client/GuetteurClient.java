@@ -58,7 +58,11 @@ public class GuetteurClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(Guetteur.ENTITE, c -> retenir(0, new RodeurRenderer<>(c, GuetteurModel::new, 0.4F, "guetteur")));
-        EntityRendererRegistry.register(Guetteur.PERE_NOEL, c -> retenir(1, new PereNoelRenderer(c)));
+        EntityRendererRegistry.register(Guetteur.PERE_NOEL, c -> {
+            PereNoelRenderer rendu = new PereNoelRenderer(c);
+            retenir(1, rendu.geant());
+            return rendu;
+        });
         EntityRendererRegistry.register(Guetteur.KRAMPUS, c -> retenir(2, new RodeurRenderer<>(c, KrampusModel::new, 0.5F, "krampus")));
         EntityRendererRegistry.register(Guetteur.LUTIN_HORREUR, c -> retenir(3, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.3F, 0.85F), 0.35F, "lutin_horreur")));
         EntityRendererRegistry.register(Guetteur.MERE_NOEL_HORREUR, c -> retenir(4, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.18F, 0.7F), 0.5F, "mere_noel_horreur")));
