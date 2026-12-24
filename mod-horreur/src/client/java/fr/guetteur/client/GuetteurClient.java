@@ -74,7 +74,7 @@ public class GuetteurClient implements ClientModInitializer {
         ModelLoadingPlugin.register(plugin -> plugin.resolveModel().register(c -> {
             String chemin = c.id().getPath();
             String nom = chemin.substring(chemin.lastIndexOf('/') + 1);
-            return c.id().getNamespace().equals(Guetteur.MOD_ID) && Decorations.BLOCS.containsKey(nom) ? new DecorModel(nom) : null;
+            return c.id().getNamespace().equals(Guetteur.MOD_ID) && (Decorations.BLOCS.containsKey(nom) || nom.equals("epee_noel")) ? new DecorModel(nom) : null;
         }));
 
         ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = payload.film());

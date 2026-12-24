@@ -389,6 +389,7 @@ class Decor(Creature):
         super().__init__(nom, graine)
         self.cote = cote
         self.ampoules = []
+        self.tour, self.origine = np.eye(3), np.zeros(3)
         self.os("d", None, (0, 0, 0))
 
     def ampoule(self, centre, r, couleur, allonge=1.35):
@@ -412,6 +413,7 @@ class Decor(Creature):
 
         def ajouter(P, N, U, V, mat, double):
             a, b = P.shape[:2]
+            P, N = P @ self.tour.T + self.origine, N @ self.tour.T
             P = P * [1 / 16, -1 / 16, 1 / 16] + [0.5, 1.5, 0.5]
             N = N * [1, -1, 1]
             ombre = 0.74 + 0.26 * N[..., 1] + 0.08 * np.abs(N[..., 2]) - 0.04 * np.abs(N[..., 0])
@@ -686,6 +688,115 @@ def sucre(p, s, t):
     return meler(c + n[..., None] * 8, (255, 255, 255), eclat), n * 0.15
 
 
+# ---------------------------------------------------------------- Épée de Noël
+
+# Demi-section de la lame, du fil gauche au fil droit : (largeur, épaisseur) relatives.
+LAME = [(-1, 0), (-0.56, 0.86), (-0.32, 1), (-0.22, 0.55), (0, 0.38), (0.22, 0.55), (0.32, 1), (0.56, 0.86), (1, 0)]
+GORGE = 0.66   # la gorge s'arrête aux deux tiers de la lame
+FIN_LAME = 15.6
+
+
+def acier(p, s, t):
+    """Acier poli : biseaux, gorge gravée d'or, rayures d'affûtage et reflets peints."""
+    u = (s * 2) % 1                       # position sur la face, d'un fil à l'autre
+    face = np.where(s < 0.5, 0.0, 0.37)
+    k = u * 8
+    y = t * FIN_LAME
+    gorge = 1 - rampe(GORGE - 0.03, GORGE, t)
+    # Ton de chaque facette, comme un métal qui reflète un ciel sombre et un sol neigeux
+    tons = np.interp(k, [0, 0.12, 0.2, 0.95, 1.05, 1.95, 2.05, 3, 4, 5, 5.95, 6.05, 6.95, 7.05, 7.8, 7.88, 8],
+                     [250, 250, 200, 168, 134, 150, 70, 92, 118, 196, 214, 150, 128, 96, 122, 240, 250])
+    plein = np.interp(k, [0, 0.12, 0.2, 0.95, 1.05, 4, 4.05, 6.95, 7.05, 7.8, 7.88, 8],
+                      [250, 250, 200, 168, 146, 168, 118, 108, 92, 122, 240, 250])
+    ton = tons * gorge + plein * (1 - gorge)
+    # Grands reflets obliques et grain du polissage
+    ton = ton * (1 + 0.2 * np.sin(y * 0.75 + u * 2.2 + face * 9) + 0.12 * np.sin(y * 1.9 - u * 3 + face * 20))
+    ton = ton + 9 * bruit(np.stack([u * 70, y * 0.8, s * 0 + face], -1), 501) + 10 * fbm(np.stack([u * 2, y * 0.6, s * 0 + face], -1), 1.0, 502, 3)
+    raies = bruit(np.stack([u * 9 + y * 5, u * 9 - y * 0.6, s * 0 + face], -1), 503)
+    ton = ton + 40 * np.clip(raies - 0.55, 0, 1)
+    # Acier bruni près de la garde
+    ton = ton * (0.62 + 0.38 * rampe(0.0, 0.09, t))
+    ton = 255 * np.clip(ton / 255, 0, 1) ** 0.72
+    c = np.stack([ton * 0.95, ton * 0.985, ton * 1.04], -1)
+    # Gravure dorée dans la gorge : flocons reliés par un filet
+    x, v = (u - 0.5) * 2.6, ((y - 0.9) / 1.5) % 1 - 0.5
+    v = v * 1.5
+    a, d = np.arctan2(v, x), np.hypot(x, v)
+    secteur = np.abs((a / (np.pi / 3)) % 1 - 0.5) * (np.pi / 3)
+    bras = d * np.sin(np.pi / 6 - secteur)
+    long_ = d * np.cos(np.pi / 6 - secteur)
+    flocon = ((bras < 0.036) & (d < 0.4)) | ((np.abs(long_ - 0.23 - bras * 0.6) < 0.032) & (bras < 0.13))
+    filet = (np.abs(x) < 0.028) & (np.abs(v) > 0.5)
+    grave = 1.0 * (flocon | filet) * (gorge > 0.9) * (t > 0.05) * (t < GORGE - 0.05)
+    c = meler(c, (236, 178, 66), grave * 0.95)
+    return c, -grave * 0.35 + raies * 0.05
+
+
+def dorure(p, s, t):
+    """Or poli : bandes de reflets sombres et claires, patine dans les creux."""
+    u = (s * 2 + 0.05 * np.sin(t * 7)) % 1
+    ton = np.interp(u, [0, 0.1, 0.17, 0.24, 0.36, 0.5, 0.6, 0.68, 0.8, 0.9, 1], [0.62, 0.8, 1.5, 1.0, 0.55, 0.3, 0.42, 1.05, 0.8, 0.45, 0.62])
+    n = fbm(p, 1.8, 510, 4)
+    c = uni(p, (236, 172, 64)) * (ton * (1 + 0.16 * n))[..., None]
+    c = meler(c, (255, 240, 190), np.clip(ton - 1.05, 0, 1) * 1.3)
+    c = meler(c, (46, 26, 12), rampe(0.25, 0.75, fbm(p, 1.1, 512, 4)) * 0.45)
+    raies = bruit(p * 9, 514)
+    return c + 12 * raies[..., None], n * 0.3
+
+
+def poignee(p, s, t):
+    """Lanière de cuir rouge enroulée, bordée d'un cordon ivoire."""
+    tour = (t * 9 + s) % 1
+    cuir_ = fbm(p, 2.4, 520, 4)
+    creux = np.minimum(tour, 1 - tour)
+    c = uni(p, (120, 16, 22)) * (0.55 + 0.6 * np.sin(np.pi * tour) ** 0.7)[..., None] + cuir_[..., None] * 24
+    c = meler(c, (44, 10, 10), rampe(0.1, 0.6, fbm(p, 0.9, 523, 3)) * 0.5)
+    cordon = 1 - rampe(0.07, 0.11, creux)
+    torsade = 0.78 + 0.22 * np.sin((s * 26 + t * 40) * 2 * np.pi)
+    c = meler(c, (224, 212, 186), cordon * 0.95) * (1 - cordon[..., None] * (1 - torsade[..., None]))
+    return c, cuir_ * 0.5 + np.sin(np.pi * tour) * 1.2 + cordon * 1.2
+
+
+def epee():
+    c = Decor("epee_noel", 60, 1024)
+    # Lame : pointe en haut (y négatif), section à gorge
+    rangs, centres = [], []
+    for t in np.concatenate([np.linspace(0, 0.84, 22), np.linspace(0.87, 1, 9)]):
+        l = 1.2 - 0.28 * t
+        if t > 0.84:
+            l *= max(0.0, 1 - ((t - 0.84) / 0.16) ** 1.7)
+        e = 0.3 * (1 - 0.45 * t) * (1 if t < 0.84 else max(0.02, 1 - ((t - 0.84) / 0.16) ** 2.2))
+        g = 1.0 if t < GORGE - 0.03 else max(0.0, (GORGE + 0.02 - t) / 0.05)
+        demi = [(x * l, z * e if abs(x) > 0.3 or z == 0 else (z * g + (1.06 - 0.04 * abs(x)) * (1 - g)) * e) for x, z in LAME]
+        tour_ = demi + [(-x, -z) for x, z in demi[1:]]
+        rangs.append([(x, -t * FIN_LAME, z) for x, z in tour_])
+        centres.append([(0, -t * FIN_LAME, 0)] * len(tour_))
+    c.surface("d", np.array(rangs, float), np.array(centres, float), acier)
+    # Garde : quillons courbés vers la lame, écusson et rubis
+    c.tube("d", [(-3.3, -1.15, 0), (-2.9, -0.55, 0), (-1.6, -0.1, 0), (0, 0.05, 0), (1.6, -0.1, 0), (2.9, -0.55, 0), (3.3, -1.15, 0)],
+           [(0.22, 0.24), (0.23, 0.25), (0.29, 0.32), (0.46, 0.46), (0.29, 0.32), (0.23, 0.25), (0.22, 0.24)], dorure, 14, 5, relief=0.03, finesse=1.3)
+    for k in (-1, 1):
+        c.boule("d", (k * 3.32, -1.3, 0), (0.38, 0.38, 0.38), dorure, 14, 10, partage="bouton", finesse=1.3)
+        c.boule("d", (k * 1.75, -0.13, 0), (0.13, 0.43, 0.45), dorure, 16, 10, partage="bague")
+        c.boule("d", (0, 0.02, k * 0.5), (0.42, 0.42, 0.24), verre((178, 10, 22)), 14, 10, partage="rubis", finesse=1.6)
+        c.tube("d", [(math.sin(a) * 0.45, 0.02 + math.cos(a) * 0.45, k * 0.53) for a in np.linspace(0, 2 * math.pi, 17)], [0.075] * 17, dorure, 6, 1, partage="serti")
+    c.boule("d", (0, -0.1, 0), (1.32, 0.62, 0.5), dorure, 18, 12, relief=0.04, finesse=1.3)
+    # Poignée renflée, viroles et pommeau
+    c.tube("d", [(0, 0.45, 0), (0, 1.6, 0), (0, 2.8, 0), (0, 3.9, 0)], [(0.44, 0.38), (0.52, 0.45), (0.46, 0.4), (0.38, 0.34)], poignee, 18, 6, finesse=1.4)
+    for y, r in ((0.55, 0.5), (3.85, 0.45)):
+        c.boule("d", (0, y, 0), (r + 0.1, 0.15, r + 0.04), dorure, 18, 10, partage="virole")
+    c.boule("d", (0, 4.5, 0), (0.76, 0.72, 0.44), dorure, 18, 12, relief=0.03, finesse=1.3)
+    for k in (-1, 1):
+        c.boule("d", (0, 4.5, k * 0.38), (0.34, 0.34, 0.18), verre((178, 10, 22)), 14, 10, partage="rubis2", finesse=1.6)
+    c.boule("d", (0, 5.22, 0), (0.2, 0.17, 0.2), dorure, 10, 8)
+    # Couchée en diagonale comme une épée du jeu, centrée sur la case.
+    milieu = (5.4 - FIN_LAME) / 2
+    a = math.pi / 4
+    c.tour = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+    c.origine = np.array([0, 16, 0]) - c.tour @ np.array([0, milieu, 0])
+    c.exporter_decor()
+
+
 if __name__ == "__main__":
     renne()
     for h in (False, True):
@@ -693,3 +804,4 @@ if __name__ == "__main__":
         mere_noel(h)
     accessoires()
     decorations()
+    epee()

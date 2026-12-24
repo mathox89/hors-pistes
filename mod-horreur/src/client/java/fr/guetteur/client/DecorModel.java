@@ -82,6 +82,10 @@ record DecorModel(String nom) implements UnbakedModel {
                     min.min(p);
                     max.max(p);
                     q.pos(s, p);
+                    if (this.nom.equals("epee_noel")) {
+                        // Ses reflets sont peints : on l'éclaire dans l'axe de la lame pour que le jeu ne ternisse pas l'acier.
+                        q.normal(s, 0.7071F, 0.7071F, 0);
+                    }
                     q.uv(s, image.getU(f.readFloat()), image.getV(f.readFloat()));
                     int gris = (int) (f.readFloat() * 255);
                     q.color(s, brille ? -1 : 0xFF000000 | gris << 16 | gris << 8 | gris);
@@ -91,7 +95,20 @@ record DecorModel(String nom) implements UnbakedModel {
         } catch (IOException e) {
             throw new UncheckedIOException("Décoration illisible : " + this.nom, e);
         }
-        return new Cuit(chantier.build(), peinture, transformations(min, max));
+        return new Cuit(chantier.build(), peinture, this.nom.equals("epee_noel") ? tenueEnMain() : transformations(min, max));
+    }
+
+    /** L'épée est couchée en diagonale comme celles du jeu : elle reprend les mêmes positions. */
+    private static ItemTransforms tenueEnMain() {
+        return new ItemTransforms(
+                pose(0, 90, -55, 0, 4, 0.5F, 0.85F), pose(0, -90, 55, 0, 4, 0.5F, 0.85F),
+                pose(0, 90, -25, 1.13F, 3.2F, 1.13F, 0.68F), pose(0, -90, 25, 1.13F, 3.2F, 1.13F, 0.68F),
+                pose(0, 180, 0, 0, 13, 7, 1), pose(0, 0, 0, 0, 0, 0, 1.08F),
+                pose(0, 0, 0, 0, 2, 0, 0.6F), pose(0, 180, 0, 0, 0, 0, 1));
+    }
+
+    private static ItemTransform pose(float rx, float ry, float rz, float x, float y, float z, float echelle) {
+        return new ItemTransform(new Vector3f(rx, ry, rz), new Vector3f(x, y, z).div(16), new Vector3f(echelle));
     }
 
     /** Cadre l'objet dans l'inventaire et la main d'après son encombrement réel. */
