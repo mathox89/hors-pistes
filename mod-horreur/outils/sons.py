@@ -194,7 +194,8 @@ def ambiance(nuit):
 def voix(hauteur, voyelle, souffle, rauque=0.5):
     """Voix de gorge : bourdon grave et irrégulier passé dans les résonances d'une bouche. {hauteur} et {souffle} varient dans le temps."""
     n = len(hauteur)
-    tremble = np.interp(np.arange(n), np.arange(0, n + 900, 900), rng.normal(0, 0.035, n // 900 + 2))
+    reperes = np.arange(0, n + 900, 900)
+    tremble = np.interp(np.arange(n), reperes, rng.normal(0, 0.035, len(reperes)))
     phase = np.cumsum(hauteur * (1 + tremble)) / F
     dent = 1 - 2 * (phase % 1)
     # Une impulsion sur deux plus faible, et une seconde gorge une octave plus bas : rien d'humain.
@@ -312,6 +313,235 @@ def pere_noel(declares):
     declares["theme_pere_noel"] = {"sounds": [{"name": "guetteur:theme_pere_noel", "stream": True, "volume": 0.6, "attenuation_distance": 48}]}
 
 
+# ---------------------------------------------------------------- La montagne, la nuit
+
+def glisser(hauteur):
+    """Sinus dont la hauteur (en Hz) varie dans le temps."""
+    return np.sin(2 * np.pi * np.cumsum(hauteur) / F)
+
+
+def bosse(t, debut, fin, montee=0.3):
+    """Enveloppe douce entre deux instants."""
+    a = np.clip((t - debut) / (fin - debut), 0, 1)
+    return np.minimum(1, a / montee) ** 1.5 * np.minimum(1, (1 - a) / (1 - montee)) ** 1.5
+
+
+def vent_hurlant():
+    """Une rafale siffle dans les rochers ; on croirait qu'elle murmure."""
+    t = temps(9)
+    x = np.zeros(len(t))
+    souffle_ = rng.normal(size=len(t))
+    for f, v in ((420, 0.21), (640, 0.33), (980, 0.27)):
+        bande = filtre(souffle_, f * 0.93, f * 1.07)
+        x += bande / bande.std() * (0.5 + 0.5 * np.sin(2 * np.pi * v * t + f)) ** 2
+    x += 0.35 * glisser(520 + 180 * np.sin(2 * np.pi * 0.13 * t) + 9 * np.sin(2 * np.pi * 5 * t)) * bosse(t, 1.5, 8)
+    grondement = filtre(souffle_, 60, 260)
+    x += grondement / grondement.std() * 0.5
+    for _ in range(9):  # syllabes chuchotées
+        u = temps(rng.uniform(0.18, 0.4))
+        c = rng.uniform(1300, 2800)
+        syllabe = filtre(rng.normal(size=len(u)), c * 0.8, c * 1.25) * np.sin(np.pi * u / u[-1]) ** 2
+        poser(x, syllabe / syllabe.std() * 0.45, rng.uniform(2.5, 6.5))
+    return reverberer(x * bosse(t, 0, 9, 0.45), 2.5, 0.4)
+
+
+def hurlement_lointain():
+    """Un loup, d'abord. Puis la note monte trop haut et se dédouble : ce n'en est pas un."""
+    t = temps(8)
+    a = np.clip(t / 5, 0, 1)
+    base = 230 + 260 * rampe_douce(0, 0.22, a) + 60 * rampe_douce(0.55, 0.75, a) - 260 * rampe_douce(0.8, 1, a)
+    vibre = 1 + 0.012 * np.sin(2 * np.pi * 5.3 * t) * a
+    x = sum(k * glisser(base * vibre * r) for r, k in ((1, 1), (2, 0.5), (3, 0.22), (4, 0.08)))
+    x += 0.7 * rampe_douce(0.45, 0.7, a) * sum(k * glisser(base * vibre * r) for r, k in ((1.07, 1), (0.53, 0.8), (2.14, 0.3)))
+    x = (x + filtre(rng.normal(size=len(t)), 300, 1500) * 0.5) * bosse(t, 0.05, 5, 0.2)
+    return reverberer(filtre(x, 150, 1500), 4, 1.3, 1600)
+
+
+def avalanche():
+    """Un craquement, puis toute une pente qui descend."""
+    t = temps(9)
+    b = rng.normal(size=len(t))
+    x = filtre(b, 28, 130) * 5 * bosse(t, 0.6, 8.8, 0.35) + filtre(b, 200, 900) * 0.5 * bosse(t, 1.5, 7.5, 0.4)
+    for _ in range(60):
+        u = temps(0.5)
+        f = rng.uniform(38, 110)
+        poser(x, np.sin(2 * np.pi * np.cumsum(f * (1 + np.exp(-u * 30))) / F) * np.exp(-u * 11) * rng.uniform(0.3, 1.4), rng.triangular(0.8, 3.6, 7.5))
+    u = temps(0.4)
+    poser(x, filtre(rng.normal(size=len(u)), 300, 3000) * np.exp(-u * 25) * 4, 0.3)
+    return reverberer(np.tanh(x * 0.6), 3, 0.5, 900)
+
+
+def glace():
+    """La glace d'un lac qui travaille : des coups de laser graves, dispersés par la surface gelée."""
+    x = np.zeros(int(7 * F))
+    for quand in np.sort(rng.uniform(0.1, 4, 5)):
+        u = temps(1.6)
+        haut, bas = rng.uniform(1500, 3600), rng.uniform(70, 130)
+        coup = glisser(bas + (haut - bas) * np.exp(-u * rng.uniform(16, 30))) * np.exp(-u * 4.5)
+        poser(x, coup * rng.uniform(0.4, 1), quand)
+        craque = filtre(rng.normal(size=len(u)), 900, 5000) * np.exp(-u * 60)
+        poser(x, craque * 1.2, quand)
+    t = np.arange(len(x)) / F
+    gemit = glisser(85 + 25 * np.sin(2 * np.pi * 0.4 * t) + 8 * np.sin(2 * np.pi * 3.1 * t)) + 0.5 * glisser(171 + 52 * np.sin(2 * np.pi * 0.4 * t))
+    return reverberer(x + gemit * 0.35 * bosse(t, 2.5, 6.5), 3.2, 0.8, 3000)
+
+
+def trompe():
+    """Un son énorme et grave venu de derrière les sommets, sans origine."""
+    t = temps(10)
+    f = 41 * (1 + 0.03 * np.sin(2 * np.pi * 0.17 * t)) * (1 - 0.12 * rampe_douce(0.6, 1, t / 8))
+    x = sum(np.sign(glisser(f * r)) * k for r, k in ((1, 1), (1.006, 0.8), (1.498, 0.5), (2.01, 0.4)))
+    x = filtre(x, 30, 420) * bosse(t, 0.1, 4, 0.3) + filtre(x, 30, 300) * bosse(t, 4.4, 8, 0.3) * 0.8
+    return reverberer(np.tanh(x * 1.2), 4.5, 0.9, 700)
+
+
+def comptine():
+    """Des enfants chantonnent quelque part dans la neige, tout près de l'accord juste."""
+    x = np.zeros(int(9 * F))
+    quand = 0.4
+    for n, d in ((7, 0.75), (8, 0.3), (7, 0.55), (3, 1.5), (7, 0.75), (8, 0.3), (7, 0.55), (2, 2.1)):
+        u = temps(d + 0.25)
+        for _ in range(3):
+            h = 440 * 2 ** (n / 12) * 2 ** (rng.normal(0, 28) / 1200) * (1 + 0.008 * np.sin(2 * np.pi * rng.uniform(4.5, 6) * u)) * (1 - 0.05 * rampe_douce(0.6, 1, u / u[-1]))
+            note = glisser(h) + 0.35 * glisser(h * 2) + 0.1 * glisser(h * 3) + filtre(rng.normal(size=len(u)), 900, 2500) * 0.12
+            poser(x, note * np.minimum(1, u / 0.09) * np.minimum(1, (u[-1] - u) / 0.2), quand + rng.uniform(0, 0.05))
+        quand += d
+    return reverberer(filtre(x, 250, 2200), 3, 0.55, 2200)
+
+
+def rampe_douce(a, b, x):
+    k = np.clip((x - a) / (b - a), 0, 1)
+    return k * k * (3 - 2 * k)
+
+
+MONTAGNE = {"montagne_vent": (vent_hurlant, 2), "montagne_hurlement": (hurlement_lointain, 2), "montagne_avalanche": (avalanche, 1),
+            "montagne_glace": (glace, 2), "montagne_trompe": (trompe, 1), "montagne_comptine": (comptine, 1)}
+
+
+def montagne(declares):
+    global rng
+    rng = np.random.default_rng(77)
+    for nom, (fabrique, nombre) in MONTAGNE.items():
+        for i in range(nombre):
+            ecrire(f"{nom}{i}", fabrique(), 0.85)
+        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
+
+
+# ---------------------------------------------------------------- Sursauts : un son par créature, calé sur l'image
+# 0 à 0,5 s : le souffle aspire tout. 0,5 s : le visage frappe. Ensuite : le cri, puis une musique qui se décompose.
+
+IMPACT = 0.5
+
+
+def cordes(notes, t, glisse, vibrato=6.0):
+    """Section de violons frottés trop fort, chacun avec son propre tremblement."""
+    x = np.zeros(len(t))
+    for n in notes:
+        f = 440 * 2 ** (n / 12) * (1 + glisse) * (1 + 0.012 * np.sin(2 * np.pi * rng.uniform(0.8, 1.2) * vibrato * t + rng.uniform(0, 6)))
+        x += 1 - 2 * ((np.cumsum(f) / F + rng.uniform()) % 1)
+    return x / len(notes)
+
+
+def cri(visage, t):
+    """La voix propre à chaque créature."""
+    a = t / t[-1]
+    arc = np.sin(np.pi * np.minimum(1, a * 1.1) ** 0.45)
+    if visage == 0:    # Guetteur : un cri de gorge déchirée, sans âge
+        h, bouche, r = 210 + 420 * arc + 40 * np.sin(2 * np.pi * 37 * t), GORGE_A, 0.5
+    elif visage == 1:  # Père Noël : un rugissement énorme
+        h, bouche, r = 80 + 230 * arc + 16 * np.sin(2 * np.pi * 24 * t), GORGE_A, 0.6
+    elif visage == 2:  # Krampus : un bouc qu'on égorge
+        h, bouche, r = (260 + 240 * arc) * (1 + 0.16 * np.sign(np.sin(2 * np.pi * 15 * t))), GORGE_A, 0.3
+    elif visage == 3:  # Lutin : un gosse qui rit en hurlant
+        h, bouche, r = (520 + 520 * arc) * (1 + 0.22 * np.sin(2 * np.pi * 8.5 * t)), ((800, 120, 1), (1500, 200, 0.9), (3100, 300, 0.5)), 0.2
+    else:              # Mère Noël : une plainte de femme qui monte jusqu'à se briser
+        h, bouche, r = (300 + 640 * rampe_douce(0, 0.45, a) - 300 * a ** 4) * (1 + 0.035 * np.sin(2 * np.pi * 7 * t)), ((700, 90, 1), (1250, 140, 0.8), (2900, 260, 0.5)), 0.15
+    x = sum(voix(h * e, bouche, 0.45, r) * k for e, k in ((1, 1), (1.059, 0.7), (1.5, 0.35), (0.5, 0.7)))
+    return np.tanh(x * 2.8) * np.minimum(1, t / 0.02) * (1 - a) ** 0.55
+
+
+def sursaut(visage):
+    x = np.zeros(int(7.2 * F))
+    t = temps(IMPACT)
+    a = t / IMPACT
+    aspire = filtre(rng.normal(size=len(t)), 400, 6000)
+    poser(x, (aspire / aspire.std() * 0.22 + 0.25 * cordes((14, 15, 20), t, 0.5 * a ** 2)) * a ** 3, 0)
+    # Le choc : grave, métal et piano écrasé
+    t = temps(2.2)
+    poser(x, glisser(30 + 110 * np.exp(-t * 14)) * np.exp(-t * 2.2) * 1.5, IMPACT)
+    fracas = filtre(rng.normal(size=len(t)), 500, 9000)
+    poser(x, fracas / fracas.std() * np.exp(-t * 9) * 0.4, IMPACT)
+    piano = sum(np.sin(2 * np.pi * 55 * 2 ** (n / 12) * r * t) * np.exp(-t * (1.2 + r)) / r for n in (0, 1, 6, 11, 13, 18) for r in (1, 2.01, 3.03, 4.08))
+    poser(x, piano * 0.13, IMPACT)
+    t = temps(2.0)
+    poser(x, cri(visage, t) * 0.95, IMPACT + 0.01)
+    # Coups d'archet stridents, de plus en plus serrés
+    for i, quand in enumerate((0, 0.27, 0.52, 0.75, 0.96, 1.15)):
+        t = temps(0.24)
+        poser(x, np.tanh(cordes((24, 25, 30, 31, 37), t, 0.05 * t) * 3) * np.exp(-t * 7) * np.minimum(1, t / 0.004) * (0.42 - 0.03 * i), IMPACT + quand)
+    # Puis la grappe de cordes s'effondre, sur un bourdon et une boîte à musique qui meurt
+    t = temps(5.4)
+    a = t / t[-1]
+    grappe = filtre(cordes((0, 1, 2, 5, 6, 7, 11, 12), t, -0.55 * a ** 1.6, 4), 120, 2600)
+    poser(x, grappe * bosse(t, 0, 5.4, 0.22) * 0.8, IMPACT + 1.1)
+    bourdon = glisser(36.7 + 0 * t) + glisser(38.9 + 0 * t) + 0.6 * glisser(55 - 6 * a)
+    poser(x, bourdon * bosse(t, 0, 5.4, 0.15) * 0.22, IMPACT + 1.1)
+    for i, n in enumerate((7, 8, 7, 3)):
+        poser(x, lame(1046.5 * 2 ** ((n - i * 0.35) / 12), 0.3), IMPACT + 2.5 + i * 0.62 + i * i * 0.05)
+    fin = np.arange(len(x)) / F
+    x = reverberer(np.tanh(x * 1.25), 2.4, 0.22, 4000)
+    return x * np.minimum(1, (fin[-1] - fin) / 1.2)
+
+
+def sursaut_bref():
+    """Quand un monstre arrive : un coup d'archet, un battement, et c'est fini."""
+    x = np.zeros(int(1.9 * F))
+    for quand, force in ((0.05, 0.75), (0.3, 1)):
+        t = temps(0.5)
+        poser(x, np.tanh(cordes((18, 19, 24, 25, 30), t, 0.08 * t) * 3) * np.exp(-t * 6) * np.minimum(1, t / 0.004) * 0.5 * force, quand)
+        poser(x, glisser(38 + 80 * np.exp(-t * 18)) * np.exp(-t * 5) * force, quand)
+    t = temps(0.8)
+    a = t / t[-1]
+    poser(x, np.tanh(voix(170 + 240 * np.sin(np.pi * a), GORGE_A, 1.6, 0.6) * 2) * np.sin(np.pi * a ** 0.6) * 0.45, 0.3)
+    return reverberer(np.tanh(x * 1.2), 1.3, 0.25, 4000)
+
+
+def joyeux_noel():
+    """« Ho, ho, ho... Merry Christmas » : voix de synthèse (espeak-ng) ralentie et doublée d'une gorge plus grave."""
+    dit = np.zeros(int(7 * F))
+    quand = 0.05
+    for texte, debit, hauteur, pause in (("Hoh!", 120, 22, 0.12), ("Hoh!", 120, 18, 0.12), ("Hoh!", 105, 12, 0.45), ("Merry", 118, 24, 0.0), ("Christmas!", 100, 16, 0)):
+        brut = subprocess.run(["espeak-ng", "-v", "en-us+m3", "-s", str(debit), "-p", str(hauteur), "-a", "170", "--stdout", texte], capture_output=True, check=True).stdout
+        son = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", "-f", "f32le", "-ac", "1", "-ar", str(F), "-"], input=brut, capture_output=True, check=True).stdout, "<f4")
+        actif = np.flatnonzero(np.abs(son) > 0.02)
+        son = son[actif[0]:actif[-1]]
+        # Bouche plus grande : tout descend d'un cran, un peu plus lentement.
+        n = int(len(son) / 0.8)
+        son = np.interp(np.arange(n) * 0.8, np.arange(len(son)), son)
+        poser(dit, son / np.abs(son).max(), quand)
+        quand += n / F + pause
+    dit = dit[:int((quand + 1.6) * F)]
+    n = len(dit)
+    t = np.arange(n) / F
+    grave = dit * np.sin(2 * np.pi * 41 * t)  # râle qui double chaque syllabe
+    air = filtre(rng.normal(size=n), 700, 4200)
+    force = np.sqrt(np.maximum(0, filtre(dit ** 2, 1, 14)))
+    x = np.tanh(dit * 1.6) + 0.55 * filtre(grave, 40, 1800) + air / air.std() * force * 0.12
+    return reverberer(x, 2.2, 0.22, 2600)
+
+
+def sursauts(declares):
+    global rng
+    rng = np.random.default_rng(88)
+    for i in range(5):
+        ecrire(f"sursaut{i}", sursaut(i), 0.97)
+        declares[f"sursaut{i}"] = {"sounds": [{"name": f"guetteur:sursaut{i}", "preload": True}]}
+    ecrire("sursaut_bref", sursaut_bref(), 0.9)
+    declares["sursaut_bref"] = {"sounds": [{"name": "guetteur:sursaut_bref", "preload": True}]}
+    ecrire("joyeux_noel", joyeux_noel(), 0.95)
+    declares["joyeux_noel"] = {"sounds": ["guetteur:joyeux_noel"]}
+
+
 if __name__ == "__main__":
     ecrire("musique_noel", boite_a_musique())
     ecrire("rituel", rituel())
@@ -325,8 +555,10 @@ if __name__ == "__main__":
         ecrire(nom, ambiance(nuit), 0.7)
         declares[nom] = {"sounds": [{"name": f"guetteur:{nom}", "stream": True, "volume": 0.3}]}
     pere_noel(declares)
+    montagne(declares)
+    sursauts(declares)
     for nom, son in declares.items():
-        if nom.startswith("ambiance"):
+        if nom.startswith(("ambiance", "sursaut")):
             continue
         son["subtitle"] = f"subtitles.guetteur.{nom}"
     (SORTIE / "sounds.json").write_text(json.dumps(declares, indent=2) + "\n")

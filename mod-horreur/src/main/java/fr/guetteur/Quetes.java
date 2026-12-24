@@ -295,7 +295,7 @@ public final class Quetes {
 
     static void effrayer(ServerPlayer joueur, int visage) {
         if (joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES) && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
-            ServerPlayNetworking.send(joueur, new JumpscarePayload(visage));
+            ServerPlayNetworking.send(joueur, new JumpscarePayload(visage, false));
         }
     }
 

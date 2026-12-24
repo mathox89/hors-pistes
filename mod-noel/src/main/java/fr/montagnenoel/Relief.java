@@ -18,7 +18,56 @@ final class Relief {
     static final int TERRASSE_Z = 2;
     private static final double RAYON_TERRASSE = 46;
 
+    /** Lac gelé où l'on arrive : au creux d'un replat, en contrebas de la route. */
+    private static final double LAC_AVANCEMENT = 0.44;
+    private static final double RIVE = 30;
+    static final double[] LAC = bordRoute(LAC_AVANCEMENT, 50);
+    static final int NIVEAU_LAC_ARRIVEE = (int) Math.floor(hauteurRoute(LAC[0], LAC[1])) - 13;
+    /** Le sentier monte de la rive à la route. */
+    private static final double[] SENTIER_HAUT = bordRoute(0.4, 0);
+    static final double[] SENTIER_BAS = versSentier(RIVE - 3);
+
     private Relief() {
+    }
+
+    /** Point à cette distance du centre du lac, dans la direction du sentier. */
+    static double[] versSentier(double distance) {
+        double dx = SENTIER_HAUT[0] - LAC[0];
+        double dz = SENTIER_HAUT[1] - LAC[1];
+        double l = Math.hypot(dx, dz);
+        return new double[] {LAC[0] + dx / l * distance, LAC[1] + dz / l * distance};
+    }
+
+    /** Distance au centre du lac d'arrivée, rives irrégulières comprises. */
+    private static double distanceLac(double x, double z) {
+        double d = Math.hypot(x - LAC[0], z - LAC[1]);
+        return d > 100 ? d : d + Bruit.fractal(151, x / 24, z / 24, 2) * 7 * Bruit.rampe(6, 20, d);
+    }
+
+    /** Niveau de la glace dans cette colonne, s'il y a un lac. */
+    static int niveauEau(double x, double z) {
+        return Math.hypot(x - LAC[0], z - LAC[1]) < RIVE + 12 ? NIVEAU_LAC_ARRIVEE : NIVEAU_LACS;
+    }
+
+    /** Avancement sur le sentier : 0 sur la rive, 1 sur la route. */
+    private static double avancementSentier(double x, double z) {
+        double dx = SENTIER_HAUT[0] - SENTIER_BAS[0];
+        double dz = SENTIER_HAUT[1] - SENTIER_BAS[1];
+        return Math.max(0, Math.min(1, ((x - SENTIER_BAS[0]) * dx + (z - SENTIER_BAS[1]) * dz) / (dx * dx + dz * dz)));
+    }
+
+    static double[] pointSentier(double t) {
+        return new double[] {SENTIER_BAS[0] + (SENTIER_HAUT[0] - SENTIER_BAS[0]) * t, SENTIER_BAS[1] + (SENTIER_HAUT[1] - SENTIER_BAS[1]) * t};
+    }
+
+    private static double distanceSentier(double x, double z) {
+        double[] p = pointSentier(avancementSentier(x, z));
+        return Math.hypot(x - p[0], z - p[1]);
+    }
+
+    /** Distance à la route ou au sentier du lac. */
+    static double distanceChemin(double x, double z) {
+        return Math.min(distanceRoute(x, z), distanceSentier(x, z));
     }
 
     /**
@@ -64,9 +113,22 @@ final class Relief {
             h = 260 + 44 * (1 - Math.exp(-(h - 260) / 44));
         }
 
+        double lac = distanceLac(x, z);
+        if (lac < 80) {
+            double creux = NIVEAU_LAC_ARRIVEE + 1.5 - 8 * (1 - Bruit.rampe(RIVE - 12, RIVE, lac));
+            h = creux + (h - creux) * Bruit.rampe(RIVE + 3, 80, lac);
+        }
         double route = distanceRoute(x, z);
         if (route < 16) {
             h += (hauteurRoute(x, z) - h) * (1 - Bruit.rampe(2.5, 16, route));
+        }
+        if (lac < 100 && lac > RIVE - 4) {
+            double sentier = distanceSentier(x, z);
+            if (sentier < 9) {
+                double pente = NIVEAU_LAC_ARRIVEE + 1.3
+                        + (hauteurRoute(SENTIER_HAUT[0], SENTIER_HAUT[1]) - NIVEAU_LAC_ARRIVEE - 1.3) * avancementSentier(x, z);
+                h += (pente - h) * (1 - Bruit.rampe(2, 9, sentier)) * Bruit.rampe(RIVE - 4, RIVE, lac);
+            }
         }
         double bord = Bruit.rampe(RAYON_PLATEAU - 8, RAYON_PLATEAU + 5, r + (Bruit.b2(5, x / 14, z / 14) * 4 - 16 * Math.max(0, Bruit.fractal(7, x / 38, z / 38, 3) + 0.2)) * Bruit.rampe(4, 20, route));
         return plateau(x, z) + (h - plateau(x, z)) * bord;

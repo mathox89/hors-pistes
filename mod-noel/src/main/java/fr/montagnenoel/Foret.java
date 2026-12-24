@@ -4,12 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
@@ -52,11 +59,11 @@ final class Foret {
         int x = cx * CASE + (int) (Bruit.alea(cx, 201, cz) * CASE);
         int z = cz * CASE + (int) (Bruit.alea(cx, 202, cz) * CASE);
         double r = Relief.rayon(x, z);
-        if (r < Relief.RAYON_PLATEAU + 4 || Relief.distanceRoute(x + 0.5, z + 0.5) < 5) {
+        if (r < Relief.RAYON_PLATEAU + 4 || Relief.distanceChemin(x + 0.5, z + 0.5) < 5) {
             return;
         }
         double h = Relief.hauteur(x + 0.5, z + 0.5);
-        if (h < Relief.NIVEAU_LACS + 1.2) {
+        if (h < Relief.niveauEau(x + 0.5, z + 0.5) + 1.2) {
             return;
         }
         double pente = Relief.pente(x + 0.5, z + 0.5);
@@ -212,16 +219,55 @@ final class Foret {
 
     private void lanternesRoute() {
         for (int i = 1; i < 76; i++) {
-            double[] p = Relief.bordRoute(i / 76.0, i % 2 == 0 ? 3.6 : -3.6);
-            int x = (int) Math.floor(p[0]);
-            int z = (int) Math.floor(p[1]);
-            int y = (int) Math.floor(Relief.hauteur(x + 0.5, z + 0.5));
-            if (dedans(x, z) && y > Relief.NIVEAU_LACS) {
-                poser(x, y - 1, z, Blocks.COBBLESTONE.defaultBlockState(), true);
-                poser(x, y, z, Blocks.SPRUCE_FENCE.defaultBlockState(), true);
-                poser(x, y + 1, z, Blocks.SPRUCE_FENCE.defaultBlockState(), true);
-                poser(x, y + 2, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false), true);
+            lanterne(Relief.bordRoute(i / 76.0, i % 2 == 0 ? 3.6 : -3.6));
+        }
+        // Le sentier du lac : assez de lanternes pour en apercevoir toujours une dans le brouillard.
+        double dx = Relief.pointSentier(1)[0] - Relief.pointSentier(0)[0];
+        double dz = Relief.pointSentier(1)[1] - Relief.pointSentier(0)[1];
+        double l = Math.hypot(dx, dz);
+        for (int i = 0; i < 5; i++) {
+            double[] p = Relief.pointSentier(0.06 + i * 0.19);
+            for (int cote = -1; cote <= 1; cote += 2) {
+                if (i == 0 || cote == (i % 2 == 0 ? 1 : -1)) {
+                    lanterne(new double[] {p[0] - dz / l * 3.2 * cote, p[1] + dx / l * 3.2 * cote});
+                }
             }
+        }
+        panneau(dx, dz);
+    }
+
+    private void lanterne(double[] p) {
+        int x = (int) Math.floor(p[0]);
+        int z = (int) Math.floor(p[1]);
+        int y = (int) Math.floor(Relief.hauteur(x + 0.5, z + 0.5));
+        if (dedans(x, z) && y > Relief.niveauEau(x + 0.5, z + 0.5)) {
+            poser(x, y - 1, z, Blocks.COBBLESTONE.defaultBlockState(), true);
+            poser(x, y, z, Blocks.SPRUCE_FENCE.defaultBlockState(), true);
+            poser(x, y + 1, z, Blocks.SPRUCE_FENCE.defaultBlockState(), true);
+            poser(x, y + 2, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false), true);
+        }
+    }
+
+    /** Au bas du sentier, tourné vers le lac. */
+    private void panneau(double dx, double dz) {
+        double[] p = Relief.pointSentier(0.12);
+        double l = Math.hypot(dx, dz);
+        int x = (int) Math.floor(p[0] + dz / l * 2.2);
+        int z = (int) Math.floor(p[1] - dx / l * 2.2);
+        if (!dedans(x, z)) {
+            return;
+        }
+        int y = (int) Math.floor(Relief.hauteur(x + 0.5, z + 0.5));
+        int rotation = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 22.5), 16);
+        poser(x, y - 1, z, Blocks.COBBLESTONE.defaultBlockState(), true);
+        poser(x, y, z, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, rotation), true);
+        if (monde.getBlockEntity(new BlockPos(x, y, z)) instanceof SignBlockEntity panneau) {
+            // setText préviendrait un monde qui n'existe pas encore : on passe par les données enregistrées.
+            SignText texte = new SignText().setMessage(1, Component.literal("Village de Noël")).setMessage(2, Component.literal("↑"))
+                    .setHasGlowingText(true).setColor(DyeColor.WHITE);
+            CompoundTag donnees = new CompoundTag();
+            donnees.put("front_text", SignText.DIRECT_CODEC.encodeStart(NbtOps.INSTANCE, texte).getOrThrow());
+            panneau.loadWithComponents(donnees, monde.registryAccess());
         }
     }
 }

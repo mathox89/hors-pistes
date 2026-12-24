@@ -11,6 +11,6 @@ abstract class LevelRendererMixin {
     /** La brume cache le ciel, la lune et les étoiles (paramètre « isFoggy »). */
     @ModifyVariable(method = "renderSky", at = @At("HEAD"), argsOnly = true)
     private boolean guetteur$cacherCiel(boolean brumeux) {
-        return brumeux || GuetteurClient.brume() > 0.5F;
+        return brumeux || GuetteurClient.brume() > 0.3F;
     }
 }

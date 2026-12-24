@@ -7,12 +7,8 @@ import fr.guetteur.HabitantEntity;
 import fr.guetteur.ObjectifPayload;
 import fr.guetteur.Quetes;
 import fr.guetteur.RenneEntity;
-import fr.guetteur.RodeurEntity;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,7 +21,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -46,18 +41,8 @@ final class Carte {
     private static final int MARGE = 6;
     private static final int LARGEUR_TEXTE = 112;
 
-    private static final ResourceLocation TETES = Guetteur.id("textures/gui/creatures.png");
-    /** Dans l'ordre des têtes de {@code creatures.png}. */
-    private static final List<EntityType<?>> CREATURES =
-            List.of(Guetteur.ENTITE, Guetteur.PERE_NOEL, Guetteur.KRAMPUS, Guetteur.LUTIN_HORREUR, Guetteur.MERE_NOEL_HORREUR);
-    private static final int DUREE_ALERTE = 100;
-
-    /** Créatures et habitants présents autour du joueur, relevés à chaque tick. */
+    /** Habitants et rennes présents autour du joueur, relevés à chaque tick. */
     private static List<Entity> presents = List.of();
-    /** Numéros des monstres déjà signalés, tant qu'ils sont là. */
-    private static final Set<Integer> SIGNALES = new HashSet<>();
-    private static Component alerte;
-    private static int tempsAlerte;
     private static DynamicTexture texture;
     private static ObjectifPayload objectif;
     private static boolean visible = true;
@@ -100,8 +85,6 @@ final class Carte {
     static void vider() {
         objectif = null;
         presents = List.of();
-        SIGNALES.clear();
-        tempsAlerte = 0;
         if (texture != null) {
             Minecraft.getInstance().getTextureManager().release(TEXTURE);
             texture = null;
@@ -135,56 +118,30 @@ final class Carte {
         texture.upload();
     }
 
-    /** Relève qui est là, et annonce les monstres qui viennent d'apparaître. */
+    /** Relève qui est là. Les monstres n'y sont pas : à chacun de les voir venir. */
     private static void reperer(Minecraft client) {
         List<Entity> vus = new ArrayList<>();
-        Set<Integer> monstres = new HashSet<>();
         for (Entity e : client.level.entitiesForRendering()) {
-            if (e.isAlive() && !e.isInvisible() && (e instanceof RodeurEntity || e instanceof HabitantEntity || e instanceof RenneEntity)) {
+            if (e.isAlive() && !e.isInvisible() && (e instanceof HabitantEntity || e instanceof RenneEntity)) {
                 vus.add(e);
-                if (e instanceof RodeurEntity) {
-                    monstres.add(e.getId());
-                    if (SIGNALES.add(e.getId())) {
-                        alerte = Component.translatable("carte.guetteur.alerte", e.getDisplayName());
-                        tempsAlerte = DUREE_ALERTE;
-                    }
-                }
             }
         }
-        SIGNALES.retainAll(monstres);
-        // Les monstres en dernier : ils se dessinent par-dessus les autres.
-        vus.sort(Comparator.comparing(e -> e instanceof RodeurEntity));
         presents = vus;
-        if (tempsAlerte > 0) {
-            tempsAlerte--;
-        }
     }
 
-    /** Une tête par monstre, gardée sur le bord s'il est plus loin ; un point pour les lutins, la mère Noël et les rennes. */
+    /** Un point vert pour les lutins et la mère Noël, brun pour les rennes. */
     private static void dessinerPresents(GuiGraphics g, double x, double z, float echelle, float delta) {
         for (Entity e : presents) {
             double dx = (Mth.lerp(delta, e.xo, e.getX()) - x) * echelle;
             double dz = (Mth.lerp(delta, e.zo, e.getZ()) - z) * echelle;
-            double plus = Math.max(Math.abs(dx), Math.abs(dz));
-            double bord = COTE / 2.0 - 5;
-            int tete = CREATURES.indexOf(e.getType());
-            if (tete < 0 && plus > COTE / 2.0 - 2) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) > COTE / 2.0 - 2) {
                 continue;
             }
-            double serre = plus > bord ? bord / plus : 1;
             g.pose().pushPose();
-            g.pose().translate(MARGE + COTE / 2.0 + dx * serre, MARGE + COTE / 2.0 + dz * serre, tete < 0 ? 5 : 15);
-            if (tete < 0) {
-                g.pose().scale(0.5F, 0.5F, 1);
-                g.fill(-3, -3, 3, 3, 0xFF000000);
-                g.fill(-2, -2, 2, 2, e instanceof RenneEntity ? 0xFFB9793F : 0xFF3FD45A);
-            } else {
-                g.fill(-6, -6, 6, 6, 0xFF000000);
-                // Le fond clignote quand il est en chasse.
-                boolean vif = !((RodeurEntity) e).enChasse() || e.tickCount % 10 < 5;
-                g.fill(-5, -5, 5, 5, vif ? 0xFFE03030 : 0xFFFFE04A);
-                g.blit(TETES, -5, -5, tete * 10, 0, 10, 10, 50, 10);
-            }
+            g.pose().translate(MARGE + COTE / 2.0 + dx, MARGE + COTE / 2.0 + dz, 5);
+            g.pose().scale(0.5F, 0.5F, 1);
+            g.fill(-3, -3, 3, 3, 0xFF000000);
+            g.fill(-2, -2, 2, 2, e instanceof RenneEntity ? 0xFFB9793F : 0xFF3FD45A);
             g.pose().popPose();
         }
     }
@@ -305,9 +262,6 @@ final class Carte {
         }
 
         float y = MARGE + COTE + 5;
-        if (tempsAlerte > 0) {
-            y = bloc(g, police, alerte, y, 1, tempsAlerte % 20 < 10 ? 0xFFFF3030 : 0xFFFFE04A);
-        }
         y = bloc(g, police, Component.translatable("histoire.guetteur.titre." + objectif.chapitre()), y, 1, 0xFFFF6A5A);
         y = bloc(g, police, distance == null ? objectif.objectif() : objectif.objectif().copy().append(" (" + distance + ")"), y, 0.85F, 0xFFFFFFFF);
         y = bloc(g, police, objectif.conseil(), y, 0.75F, 0xFFD8D0C0);

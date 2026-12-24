@@ -16,45 +16,35 @@ for y in range(256):
         v.putpixel((x, y), (int(26 * (1 - a)), 0, 0, int(245 * a ** 1.3)))
 v.save(T / "gui/vignette.png")
 
-# Visage du jumpscare, dessiné en 512 puis réduit
-def flou(forme, r):
-    m = Image.new("L", (512, 512)); forme(ImageDraw.Draw(m)); return m.filter(ImageFilter.GaussianBlur(r))
-im = Image.new("RGB", (512, 512), (0, 0, 0))
-im.paste((176, 170, 154), mask=flou(lambda d: d.polygon([(256, 14), (370, 50), (412, 170), (392, 310), (335, 470), (256, 506), (177, 470), (120, 310), (100, 170), (142, 50)], fill=255), 16))
-im.paste((70, 62, 58), mask=flou(lambda d: (d.ellipse((112, 260, 190, 420), fill=190), d.ellipse((322, 260, 400, 420), fill=190), d.ellipse((130, 95, 250, 265), fill=200), d.ellipse((262, 95, 382, 265), fill=200)), 18))
-noir = lambda d: (d.ellipse((142, 118, 240, 246), fill=255), d.ellipse((272, 112, 370, 246), fill=255),
-                  d.polygon([(246, 262), (234, 296), (252, 290)], fill=255), d.polygon([(266, 262), (278, 296), (260, 290)], fill=255),
-                  d.polygon([(166, 318), (256, 300), (346, 318), (338, 420), (256, 488), (174, 420)], fill=255))
-im.paste((3, 0, 0), mask=flou(noir, 5))
-d = ImageDraw.Draw(im)
-for i in range(11):  # dents irrégulières
-    x = 176 + i * 15
-    haut = 318 - (1 - abs(i - 5) / 5) * 13
-    d.polygon([(x, haut), (x + 12, haut), (x + 6 + random.randint(-3, 3), haut + random.randint(26, 58))], fill=(196, 182, 140))
-    if 1 <= i <= 9:
-        bas = 420 + (1 - abs(i - 5) / 5) * 60
-        d.polygon([(x, bas), (x + 12, bas), (x + 6, bas - random.randint(24, 48))], fill=(176, 160, 120))
-for ox in (155, 190, 222, 290, 326, 356):  # coulures sous les yeux
-    x, y = ox, random.randint(222, 238)
-    for _ in range(random.randint(50, 120)):
-        x += random.choice((-1, 0, 0, 1)); y += 1
-        d.line((x - 2, y, x + 2, y), fill=(52, 4, 4))
-for _ in range(38):  # craquelures
-    x, y = random.randint(130, 380), random.randint(30, 470)
-    for _ in range(random.randint(8, 26)):
-        nx, ny = x + random.randint(-5, 5), y + random.randint(-1, 7)
-        d.line((x, y, nx, ny), fill=(58, 50, 48)); x, y = nx, ny
-im = im.filter(ImageFilter.GaussianBlur(1.1))
-for cx, cy in ((196, 186), (316, 182)):  # pupilles
-    im.paste((255, 250, 235), mask=flou(lambda d: d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=255), 3))
-im = im.resize((256, 256), Image.LANCZOS)
-px = im.load()
+# Halo de la lampe torche : un cœur chaud, un bord net, et le noir qui se referme autour
+h = Image.new("RGBA", (256, 256))
 for y in range(256):
     for x in range(256):
-        n = random.randint(-14, 14); r, g, b = px[x, y]
-        if r + g + b > 24:
-            px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
-# icon.png vient maintenant de publication/logo.png
+        d = math.hypot(x - 127.5, y - 127.5) / 127.5
+        coeur = max(0, 1 - (d / 0.62) ** 2.2)
+        anneau = math.exp(-((d - 0.6) / 0.06) ** 2) * 0.35
+        h.putpixel((x, y), (255, 240, 205, int(46 * min(1, coeur + anneau * 0.6))))
+h.save(T / "gui/halo.png")
+
+# Lampe torche : quatre bandes de 4 pixels, métal noir, caoutchouc strié, bague, puis la lentille (éteinte ou allumée)
+for nom, lentille in (("lampe_torche", (120, 132, 140)), ("lampe_torche_allumee", (255, 246, 206))):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            n = random.randint(-5, 5)
+            if y < 4:
+                b = (46, 48, 52)
+            elif y < 8:
+                b = (24, 24, 27) if x % 2 else (38, 38, 42)
+            elif x < 8:
+                b = (128, 26, 28)
+            else:
+                d = math.hypot(x - 11.5, y - 11.5)
+                b = lentille if d < 3.4 else (92, 94, 98)
+                if d < 1.5:
+                    b = tuple(min(255, c + 40) for c in lentille)
+            im.putpixel((x, y), tuple(max(0, min(255, c + n)) for c in b) + (255,))
+    im.save(T / f"item/{nom}.png")
 
 def pixels(lignes, palette, nom):
     im = Image.new("RGBA", (16, 16))

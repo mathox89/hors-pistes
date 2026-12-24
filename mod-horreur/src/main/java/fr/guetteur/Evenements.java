@@ -65,6 +65,12 @@ public enum Evenements {
             return true;
         }
     },
+    CORTEGE(1) {
+        @Override
+        boolean lancer(ServerLevel monde, ServerPlayer joueur) {
+            return Montagne.cortege(monde, joueur);
+        }
+    },
     MESSAGE(1) {
         @Override
         boolean lancer(ServerLevel monde, ServerPlayer joueur) {
@@ -242,7 +248,11 @@ public enum Evenements {
         RandomSource hasard = joueur.getRandom();
         for (int essai = 0; essai < 40; essai++) {
             // Dans la brume, assez près pour rester visible.
-            int distance = GestionPeur.brume(joueur) ? Mth.nextInt(hasard, 18, 26) : Mth.nextInt(hasard, 28, 50);
+            int distance = switch (GestionPeur.brume(joueur)) {
+                case GestionPeur.BRUME_EPAISSE -> Mth.nextInt(hasard, 18, 26);
+                case GestionPeur.BRUME_LEGERE -> Mth.nextInt(hasard, 24, 40);
+                default -> Mth.nextInt(hasard, 28, 50);
+            };
             // Sur les côtés ou devant, pour qu'on l'aperçoive du coin de l'œil.
             float lacet = joueur.getYRot() + hasard.nextInt(140) - 70;
             Vec3 cible = joueur.position().add(Vec3.directionFromRotation(0, lacet).scale(distance));

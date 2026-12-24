@@ -6,7 +6,7 @@ au sommet.
 ## Installation
 
 1. Installer Fabric Loader pour Minecraft 1.21.1.
-2. Mettre `montagne-noel-1.1.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
+2. Mettre `montagne-noel-1.2.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
 3. Solo > Créer un nouveau monde > onglet **Monde** > **Type : Montagne de Noël**.
 
 Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properties`, avant la création du monde.
@@ -18,6 +18,9 @@ Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properti
 - **La fabrique** (-84, 212, 2), à l'ouest du village : chaînes d'emballage, établis, bureau... et une cave, sous une
   trappe au fond à gauche.
 - **La maison du père Noël** (-84, 212, -17), juste à côté.
+- **Le lac gelé**, en contrebas : on y commence la partie. Un sentier balisé de lanternes rejoint la route qui monte au village.
+  Une fois le village trouvé, c'est là qu'on réapparaît.
+- **La neige** tombe en permanence.
 - **La route** part de la porte sud et fait le tour de la montagne jusqu'à la vallée, balisée par des lanternes.
 - **La forêt** : sapins de toutes tailles, arbres morts, troncs tombés, rochers. Elle s'éclaircit avec l'altitude.
 - **Au loin** : chaînes de montagnes à l'infini, lacs gelés, grottes et minerais.
@@ -27,7 +30,7 @@ Le relief est toujours le même, quelle que soit la graine : seuls les minerais 
 Avec le mod **Guetteur** 2.0 (facultatif), lutins, mère Noël, rennes et décorations sculptées peuplent le village. Sans lui,
 ces bâtiments sont décorés avec des blocs du jeu et restent vides.
 
-Le relief a changé en 1.1 : créer un nouveau monde pour voir la fabrique.
+Le relief a changé en 1.1 (fabrique) et en 1.2 (lac de départ) : créer un nouveau monde pour les voir.
 
 ## Code
 

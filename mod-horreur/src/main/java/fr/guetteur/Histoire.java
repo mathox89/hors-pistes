@@ -93,6 +93,11 @@ public final class Histoire {
         }
         switch (chapitre(joueur)) {
             case DEBUT -> {
+                if (Montagne.chercheVillage(joueur)) {
+                    Montagne.chercher(monde, joueur);
+                    return;
+                }
+                Montagne.arriver(joueur);
                 if (joueur.getAttachedOrElse(Guetteur.TENSION, 0) >= DELAI_DEBUT) {
                     donner(joueur, new ItemStack(Guetteur.JOURNAL));
                     atteindre(joueur, CAMPEMENT);
@@ -166,6 +171,7 @@ public final class Histoire {
 
     static void oublier(ServerPlayer joueur) {
         ENVOYES.remove(joueur.getUUID());
+        Montagne.oublier(joueur);
         NUITS_TROUBLEES.remove(joueur.getUUID());
     }
 
@@ -199,6 +205,9 @@ public final class Histoire {
         } else if (indice != null) {
             conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : indice.getItem().is(Guetteur.CLE) ? "ramasse.cle" : "ramasse.page";
             cible = indice.blockPosition();
+        } else if (Montagne.chercheVillage(joueur)) {
+            return new ObjectifPayload(chapitre, Component.translatable("histoire.guetteur.arrivee.objectif"),
+                    Component.translatable("histoire.guetteur.arrivee.conseil"), Optional.of(Montagne.versVillage(joueur)), false);
         } else if (Finale.enCours(joueur)) {
             conseil = "finale.conseil";
         } else if (Assaut.enCours(joueur)) {

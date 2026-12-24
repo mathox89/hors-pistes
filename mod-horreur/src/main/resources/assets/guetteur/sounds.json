@@ -88,5 +88,98 @@
       }
     ],
     "subtitle": "subtitles.guetteur.theme_pere_noel"
+  },
+  "montagne_vent": {
+    "sounds": [
+      "guetteur:montagne_vent0",
+      "guetteur:montagne_vent1"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_vent"
+  },
+  "montagne_hurlement": {
+    "sounds": [
+      "guetteur:montagne_hurlement0",
+      "guetteur:montagne_hurlement1"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_hurlement"
+  },
+  "montagne_avalanche": {
+    "sounds": [
+      "guetteur:montagne_avalanche0"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_avalanche"
+  },
+  "montagne_glace": {
+    "sounds": [
+      "guetteur:montagne_glace0",
+      "guetteur:montagne_glace1"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_glace"
+  },
+  "montagne_trompe": {
+    "sounds": [
+      "guetteur:montagne_trompe0"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_trompe"
+  },
+  "montagne_comptine": {
+    "sounds": [
+      "guetteur:montagne_comptine0"
+    ],
+    "subtitle": "subtitles.guetteur.montagne_comptine"
+  },
+  "sursaut0": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut0",
+        "preload": true
+      }
+    ]
+  },
+  "sursaut1": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut1",
+        "preload": true
+      }
+    ]
+  },
+  "sursaut2": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut2",
+        "preload": true
+      }
+    ]
+  },
+  "sursaut3": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut3",
+        "preload": true
+      }
+    ]
+  },
+  "sursaut4": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut4",
+        "preload": true
+      }
+    ]
+  },
+  "sursaut_bref": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut_bref",
+        "preload": true
+      }
+    ]
+  },
+  "joyeux_noel": {
+    "sounds": [
+      "guetteur:joyeux_noel"
+    ],
+    "subtitle": "subtitles.guetteur.joyeux_noel"
   }
 }

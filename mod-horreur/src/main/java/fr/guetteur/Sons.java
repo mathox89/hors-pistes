@@ -21,6 +21,13 @@ public final class Sons {
     public static final SoundEvent RIRE_NOEL = son("rire_noel");
     public static final SoundEvent SOUFFLE_NOEL = son("souffle_noel");
     public static final SoundEvent HURLEMENT_NOEL = son("hurlement_noel");
+    static final SoundEvent JOYEUX_NOEL = son("joyeux_noel");
+    /** Un son par visage de {@link JumpscarePayload} : le choc tombe une demi-seconde après le début. */
+    public static final SoundEvent[] SURSAUTS = {son("sursaut0"), son("sursaut1"), son("sursaut2"), son("sursaut3"), son("sursaut4")};
+    public static final SoundEvent SURSAUT_BREF = son("sursaut_bref");
+    /** Ce qu'on entend au loin dans la montagne. */
+    static final SoundEvent[] MONTAGNE = {son("montagne_vent"), son("montagne_hurlement"), son("montagne_avalanche"),
+            son("montagne_glace"), son("montagne_trompe"), son("montagne_comptine")};
 
     private Sons() {
     }

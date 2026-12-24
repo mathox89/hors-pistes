@@ -27,8 +27,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -112,6 +114,13 @@ public class Guetteur implements ModInitializer {
     public static final Item EPEE_OR = item("epee_noel_or", new EpeeNoelItem(Tiers.NETHERITE, Rarity.EPIC, 11, 20));
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    /** Vrai tant que la lampe torche est allumée. */
+    public static final DataComponentType<Boolean> ALLUMEE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("allumee"),
+            DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static final Item LAMPE = item("lampe_torche", new LampeItem(new Item.Properties().stacksTo(1)));
+    public static final AttachmentType<Boolean> LAMPE_RECUE = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("lampe_recue"));
+
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
     public static final AttachmentType<Integer> PEUR = AttachmentRegistry.createPersistent(id("peur"), Codec.INT);
 
@@ -155,6 +164,10 @@ public class Guetteur implements ModInitializer {
             "guetteurGarderInventaire", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<GameRules.BooleanValue> JUMPSCARES = GameRuleRegistry.register(
             "guetteurJumpscares", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
+
+    /** Brouillard permanent, qui s'épaissit certaines nuits. */
+    public static final GameRules.Key<GameRules.BooleanValue> BROUILLARD = GameRuleRegistry.register(
+            "guetteurBrouillard", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
 
     public static final GameRules.Key<GameRules.BooleanValue> NOEL = GameRuleRegistry.register(
             "guetteurCreaturesDeNoel", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
@@ -233,6 +246,7 @@ public class Guetteur implements ModInitializer {
             e.accept(TALISMAN);
             e.accept(JOURNAL);
             e.accept(LANTERNE);
+            e.accept(LAMPE);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> {
             e.accept(EPEE_VERTE);
@@ -307,6 +321,19 @@ public class Guetteur implements ModInitializer {
                                     c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.phase", phase), false);
                                     return 1;
                                 })))
+                        .then(Commands.literal("bruit").then(Commands.argument("numero", IntegerArgumentType.integer(0, Sons.MONTAGNE.length - 1))
+                                .executes(c -> {
+                                    Montagne.jouer(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "numero"));
+                                    return 1;
+                                })))
+                        .then(Commands.literal("jumpscare").then(Commands.argument("numero", IntegerArgumentType.integer(0, 4))
+                                .executes(c -> {
+                                    ServerPlayNetworking.send(c.getSource().getPlayerOrException(), new JumpscarePayload(IntegerArgumentType.getInteger(c, "numero"), false));
+                                    return 1;
+                                }).then(Commands.literal("bref").executes(c -> {
+                                    ServerPlayNetworking.send(c.getSource().getPlayerOrException(), new JumpscarePayload(IntegerArgumentType.getInteger(c, "numero"), true));
+                                    return 1;
+                                }))))
                         .then(Commands.literal("brume").then(Commands.argument("active", BoolArgumentType.bool())
                                 .executes(c -> {
                                     GestionPeur.brumeForcee = BoolArgumentType.getBool(c, "active");

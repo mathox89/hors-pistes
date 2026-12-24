@@ -575,6 +575,52 @@ def anneau(rx, rz, y, n=12, cz=0.0, pente=0.0):
     return [(math.sin(2 * math.pi * i / n) * rx, y + math.cos(2 * math.pi * i / n) * pente, cz + math.cos(2 * math.pi * i / n) * rz) for i in range(n + 1)]
 
 
+def papier(couleur, ruban=None):
+    """Papier cadeau un peu froissé et passé, semé d'étoiles pâles."""
+    def m(p, s, t):
+        froisse = fbm(p, 0.9, 301, 3)
+        c = uni(p, couleur) * (1 + 0.3 * froisse[..., None])
+        if ruban is None:
+            points = np.hypot((s * 12) % 1 - 0.5, (t * 9) % 1 - 0.5)
+            c = meler(c, np.minimum(255, np.asarray(couleur) * 0.5 + 120), rampe(0.24, 0.16, points) * 0.55)
+        return meler(c, (40, 26, 20), rampe(0.15, 0.6, fbm(p, 0.5, 305, 4)) * 0.45), froisse * 0.5
+    return m
+
+
+def orge(p, s, t):
+    raie = np.sin((t * 9 + s) * 2 * np.pi)
+    return meler(uni(p, (222, 212, 200)), (168, 20, 28), rampe(-0.1, 0.1, raie)), s * 0
+
+
+def paquet(c, centre, taille, tour, couleur, ruban, os="torse"):
+    """Cadeau enrubanné : {taille} = largeur, hauteur, profondeur ; {tour} = angles autour de x, y et z."""
+    (cx, sx), (cy, sy), (cz, sz) = ((math.cos(a), math.sin(a)) for a in tour)
+    T = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    centre = np.asarray(centre, float)
+    l, h, p = taille
+
+    def bloc(l, h, p, mat):
+        contour = np.array([(0.5, 0.42), (0.5, -0.42), (0.42, -0.5), (-0.42, -0.5), (-0.5, -0.42), (-0.5, 0.42), (-0.42, 0.5), (0.42, 0.5), (0.5, 0.42)])
+        P, N = [], []
+        for y, k, n in ((0.5, 0, 1), (0.5, 0.94, 1), (0.47, 1, 0), (-0.47, 1, 0), (-0.5, 0.94, -1), (-0.5, 0, -1)):
+            P.append(np.column_stack([contour[:, 0] * l * k, np.full(9, y * h), contour[:, 1] * p * k]))
+            plat = np.sign(np.round(contour, 1) * (np.abs(contour) > 0.45))
+            N.append(np.column_stack([plat[:, 0], np.zeros(9), plat[:, 1]]) if n == 0 else np.tile([0.0, n, 0.0], (9, 1)))
+        P, N = np.array(P) @ T.T + centre, np.array(N) @ T.T
+        c.surface(os, P, np.broadcast_to(centre, P.shape), mat, finesse=1.2)
+        c.surfaces[-1]["N"] = N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+
+    lien = papier(ruban, True)
+    bloc(l, h, p, papier(couleur))
+    bloc(l * 0.2, h + 0.16, p + 0.16, lien)
+    bloc(l + 0.16, h + 0.16, p * 0.2, lien)
+    e = l * 0.2
+    for k in (-1, 1):
+        boucle = np.array([(0, 0, 0), (k * 1.3, -1.5, -0.3), (k * 2.5, -1.2, 0), (k * 1.7, -0.2, 0.3), (0, 0, 0)]) * e + [0, -h / 2 - 0.1, 0]
+        c.tube(os, [centre + T @ b for b in boucle], [(0.55 * e, 0.12)] * 5, lien, 7, 4)
+    c.boule(os, centre + T @ np.array([0, -h / 2 - 0.35 * e, 0]), (0.5 * e,) * 3, lien, 9, 7)
+
+
 def pere_noel():
     c = Creature("pere_noel", 24)
     squelette(c, 8, 18, (0, -17.2, -2.2), (7.0, -14.6, 0.3), 9.5, 9, 3.4, 7.5, 6.7, (0, -2.6, 0.6))
@@ -590,10 +636,21 @@ def pere_noel():
     c.tube("torse", anneau(7.55, 6.75, -1.0, 16, -0.75), [(0.32, 1.05)] * 17, cuir, 8, 3)
     for a, b in (((-1.7, -2.5), (1.7, -2.5)), ((1.7, -2.5), (1.7, 0.5)), ((1.7, 0.5), (-1.7, 0.5)), ((-1.7, 0.5), (-1.7, -2.5)), ((0, -1.0), (1.7, -1.0))):
         c.tube("torse", [(a[0], a[1], -8.0), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -8.05), (b[0], b[1], -8.0)], [0.34] * 3, laiton, 6, 2)
-    # Hotte bosselée dans le dos
-    c.boule("torse", (1.4, -8.2, 8.2), (6.0, 7.4, 4.8), toile, 28, 20, [((4.5, -5, 11), 2.4, 1.3), ((-2, -11, 12), 2.2, 1.1), ((0, -4, 13), 2.4, 1.2)], 0.7, 0.4)
-    c.tube("torse", [(2.2, -14.2, 7.6), (2.6, -16.2, 6.6), (3.4, -18.6, 5.6)], [1.7, 0.95, 2.1], toile, 12, 4, relief=0.45)
-    c.tube("torse", [(2.6, -16, 6.4), (4.4, -16.2, 2.0), (4.0, -13.4, -4.4), (5.6, -8.5, -6.4), (7.4, -5, -2.0)], [0.36] * 5, cuir, 7, 5)
+    # Hotte ouverte dans le dos, pleine à craquer de cadeaux
+    bosses = [((4.8, -4, 12), 2.6, 1.3), ((-3, -8, 13), 2.4, 1.1), ((0.5, -2, 14), 2.6, 1.2), ((-5, -4, 10), 2.4, 1.0)]
+    c.boule("torse", (0.6, -6.6, 8.9), (7.2, 7.6, 5.6), toile, 32, 22, bosses, 0.7, 0.4, plafond=-11.0)
+    c.tube("torse", [(0.6, -10.0, 8.9), (0.6, -12.6, 8.9), (0.6, -14.6, 8.9)], [(6.4, 4.9), (5.7, 4.5), (6.5, 5.0)], toile, 32, 5, relief=0.45)
+    c.boule("torse", (0.6, -13.4, 8.9), (5.8, 0.5, 4.5), cuir, 16, 5)
+    bourrelet(c, "torse", [(x + 0.6, y, z) for x, y, z in anneau(6.5, 5.0, -14.6, 14, 8.9)], 0.75, 80)
+    for k in (-1, 1):  # bretelles
+        c.tube("torse", [(k * 3.6, -13.0, 5.2), (k * 4.4, -16.4, 2.4), (k * 4.6, -14.0, -4.0), (k * 5.2, -8.6, -6.6), (k * 6.9, -3.6, -3.4), (k * 6.2, -2.4, 4.6)], [(0.34, 0.8)] * 6, cuir, 8, 5)
+    paquet(c, (-2.6, -16.4, 8.6), (4.6, 5.0, 4.4), (0.1, 0.4, -0.16), (150, 20, 26), (206, 160, 60))
+    paquet(c, (3.2, -17.4, 9.2), (4.2, 6.6, 4.0), (-0.06, -0.3, 0.2), (24, 84, 44), (196, 30, 34))
+    paquet(c, (0.2, -15.6, 11.6), (4.4, 3.8, 3.4), (-0.2, 0.15, 0.08), (32, 62, 128), (214, 214, 220))
+    paquet(c, (0.5, -19.0, 7.6), (3.2, 3.2, 3.2), (0.12, 0.75, -0.1), (190, 142, 44), (150, 20, 26))
+    paquet(c, (-5.6, -15.8, 10.6), (2.8, 3.4, 2.8), (0.0, 0.2, -0.34), (208, 204, 196), (24, 100, 52))
+    for x, z, k in ((5.9, 10.8, 1), (-5.0, 6.4, -1)):  # sucres d'orge
+        c.tube("torse", [(x, -13.0, z), (x + k * 0.5, -17.4, z), (x + k * 1.0, -20.6, z), (x + k * 2.2, -21.6, z), (x + k * 3.1, -20.4, z)], [0.5] * 5, orge, 9, 5, finesse=1.6)
     # Tête
     orbites = [((k * 1.75, -6.0, -5.0), 1.1, -1.75) for k in (-1, 1)]
     visage = orbites + [((k * 1.7, -7.4, -4.8), 1.15, 0.85) for k in (-1, 1)] + [((k * 2.7, -4.6, -4.2), 1.35, 0.85) for k in (-1, 1)] \

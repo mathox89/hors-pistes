@@ -18,6 +18,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +57,14 @@ public abstract class RodeurEntity extends Monster {
     /** Côté client : 0 debout, 1 plié sous un plafond bas. */
     private float courbure;
     private float courburePrecedente;
+
+    /** Cap suivi en cortège ; null hors cortège. Il traverse la forêt sans se soucier de personne, et n'est jamais sauvegardé. */
+    private Vec3 cap;
+    /** Celui que l'on suit en cortège, et de combien on traîne ; null pour celui qui mène. */
+    private RodeurEntity meneur;
+    private double retard;
+    /** Ticks écoulés depuis qu'un joueur s'est approché du cortège. */
+    private int salut;
 
     protected RodeurEntity(EntityType<? extends RodeurEntity> type, Level monde) {
         super(type, monde);
@@ -224,6 +235,10 @@ public abstract class RodeurEntity extends Monster {
     protected void customServerAiStep() {
         super.customServerAiStep();
         this.ticksEtat++;
+        if (enCortege()) {
+            defiler();
+            return;
+        }
         // Quelques ticks de retard : le client doit déjà connaître la créature pour attacher le son.
         if (musique() != null && this.tickCount % DUREE_MUSIQUE == 10) {
             this.level().playSound(null, this, musique(), SoundSource.HOSTILE, 1F, 1F);
@@ -280,6 +295,70 @@ public abstract class RodeurEntity extends Monster {
     protected boolean attenduePar(ServerPlayer joueur) {
         Creature attendue = Histoire.attendue(joueur);
         return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur) || Assaut.enCours(joueur);
+    }
+
+    void defiler(Vec3 cap, RodeurEntity meneur, double retard) {
+        this.cap = cap;
+        this.meneur = meneur;
+        this.retard = retard;
+    }
+
+    protected boolean enCortege() {
+        return this.cap != null;
+    }
+
+    /** Ce que dit celui qui mène le cortège. */
+    protected void saluer() {
+    }
+
+    private void defiler() {
+        if (this.meneur != null) {
+            if (this.meneur.isRemoved()) {
+                disparaitre();
+            } else if (this.meneur.salut > 0) {
+                fixer(this.level().getNearestPlayer(this, 32));
+            } else if (this.ticksEtat % 10 == 1) {
+                Vec3 but = this.meneur.position().subtract(this.cap.scale(this.retard));
+                this.getNavigation().moveTo(but.x, but.y, but.z, this.distanceToSqr(but) > 9 ? 0.95 : 0.7);
+            }
+            return;
+        }
+        Player joueur = this.level().getNearestPlayer(this, 60);
+        if (joueur == null || this.ticksEtat > 20 * 45) {
+            disparaitre();
+            return;
+        }
+        if (this.ticksEtat % 180 == 30 && this.salut == 0) {
+            saluer();
+        }
+        if (this.salut > 0 || !joueur.isSpectator() && this.distanceTo(joueur) < 7 && this.hasLineOfSight(joueur)) {
+            // Ils s'arrêtent, se tournent tous les trois, il souhaite un joyeux Noël... et il n'y a plus personne.
+            if (this.salut++ == 12) {
+                saluer();
+            }
+            fixer(joueur);
+            if (this.salut > 95) {
+                disparaitre();
+            }
+            return;
+        }
+        if (this.ticksEtat % 20 == 1) {
+            Vec3 but = this.position().add(this.cap.scale(12));
+            int y = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(but.x), Mth.floor(but.z));
+            this.getNavigation().moveTo(but.x, y, but.z, 0.72);
+        }
+    }
+
+    private void fixer(Player joueur) {
+        this.getNavigation().stop();
+        if (joueur != null) {
+            this.getLookControl().setLookAt(joueur, 90, 90);
+        }
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !enCortege() && super.shouldBeSaved();
     }
 
     /** 1 = le joueur regarde droit vers lui, -1 = il lui tourne le dos. */
@@ -358,7 +437,9 @@ public abstract class RodeurEntity extends Monster {
             if (this.tickCount >= this.prochainJumpscare && joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES)
                     && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
                 this.prochainJumpscare = this.tickCount + DELAI_JUMPSCARE;
-                ServerPlayNetworking.send(joueur, new JumpscarePayload(visage()));
+                ServerPlayNetworking.send(joueur, new JumpscarePayload(visage(), false));
+                // L'image cache l'écran : on ne meurt pas sans rien voir.
+                joueur.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 4, false, false, false));
             }
             apresCoup(joueur);
         }
@@ -367,6 +448,13 @@ public abstract class RodeurEntity extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float degats) {
+        if (enCortege()) {
+            // Le coup traverse de la fumée.
+            if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity) {
+                disparaitre();
+            }
+            return false;
+        }
         boolean blesse = super.hurt(source, degats);
         if (blesse && !this.level().isClientSide && this.isAlive() && source.getEntity() instanceof LivingEntity) {
             chasser();

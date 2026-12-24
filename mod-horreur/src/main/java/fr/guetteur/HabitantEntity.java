@@ -174,6 +174,7 @@ public abstract class HabitantEntity extends PathfinderMob {
         }
         monde.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8, this.getZ(), 30, 0.25, 0.5, 0.25, 0.02);
         m.chasser();
+        GestionPeur.sursauter(proie, m);
         apresTransformation(proie, m);
         this.discard();
         return m;

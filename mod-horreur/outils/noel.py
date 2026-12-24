@@ -347,6 +347,141 @@ def meche_mat(p, s, t):
     return uni(p, (184, 180, 174)) + n[..., None] * 46, n * 1.4
 
 
+# ---------------------------------------------------------------- Mère Noël au quotidien
+
+teint = matiere((240, 200, 178), 5, 0.9, 420, relief=0.04)
+levres = matiere((196, 62, 70), 8, 1.2, 422, relief=0.05)
+velours = matiere((158, 14, 26), 12, 0.7, 424, (112, 8, 18), (1, 0.3, 1), 0.35)
+
+
+duvet = matiere((246, 243, 238), 13, 2.2, 429, relief=0.35)
+
+
+def ourlet(c, os, points, r):
+    """Boudin de fourrure rase, tout en rondeurs."""
+    c.tube(os, points, [r] * len(points), duvet, 14, 6, relief=0.3, freq=1.5, finesse=1.3)
+
+
+def boucle_doree(p, s, t):
+    """Cheveux lissés mèche à mèche, d'un blond très clair, avec un reflet en travers."""
+    n = bruit(np.stack([s * 34, t * 2.2, s * 0], -1), 426) * 0.6 + bruit(np.stack([s * 80, t * 4, s * 0], -1), 427) * 0.4
+    c = uni(p, (214, 176, 122)) + n[..., None] * np.array([34, 34, 30])
+    return meler(c, (255, 238, 200), np.exp(-((t - 0.35) / 0.12) ** 2) * (0.4 + 0.3 * n)), n * 0.5
+
+
+def regard(couleur):
+    """Œil en amande : paupières, cils et iris clair, peints sur un globe tourné vers l'avant."""
+    def m(p, s, t):
+        x = (s - 0.5) * 2
+        d = np.hypot(x, t - 0.5)
+        c = uni(p, (246, 243, 240))
+        c = meler(c, tuple(v * 0.45 for v in couleur), 1 - rampe(0.185, 0.2, d))
+        c = meler(c, couleur, 1 - rampe(0.15, 0.185, d))
+        c = meler(c, tuple(min(255, v * 1.5 + 30) for v in couleur), np.exp(-(((t - 0.6) / 0.07) ** 2 + (x / 0.1) ** 2)) * 0.8)
+        c = meler(c, (8, 6, 10), 1 - rampe(0.075, 0.09, d))
+        c = meler(c, (255, 255, 255), 1 - rampe(0.028, 0.04, np.hypot(x - 0.06, t - 0.42)))
+        haut, bas = 0.385 + 0.9 * x * x, 0.665 - 0.7 * x * x
+        c = c * (1 - 0.35 * np.exp(-np.clip(t - haut, 0, 1) / 0.05))[..., None]
+        peau, _ = teint(p, s, t)
+        c = meler(c, meler(peau, (196, 128, 112), np.exp(-np.abs(t - haut + 0.1) / 0.05) * 0.5), 1 - rampe(-0.012, 0.0, t - haut))
+        c = meler(c, peau, rampe(0.0, 0.012, t - bas))
+        c = meler(c, (196, 120, 108), np.exp(-((t - bas) / 0.014) ** 2) * 0.6)
+        return meler(c, (34, 18, 16), np.exp(-((t - haut + 0.008) / 0.022) ** 2) * 1.0), s * 0
+    return m
+
+
+def jupe(p, s, t):
+    """Velours à godets, frise de flocons brodée d'or au-dessus de l'ourlet."""
+    c, relief = velours(p, s, t)
+    c = c * (0.82 + 0.3 * np.cos(s * 2 * np.pi * 14))[..., None]
+    x, y = (s * 22) % 1 - 0.5, (t - 0.83) * 9
+    a, d = np.arctan2(y, x), np.hypot(x, y)
+    secteur = np.abs((a / (np.pi / 3)) % 1 - 0.5) * (np.pi / 3)
+    bras, long_ = d * np.sin(np.pi / 6 - secteur), d * np.cos(np.pi / 6 - secteur)
+    flocon = ((bras < 0.04) & (d < 0.4)) | ((np.abs(long_ - 0.23 - bras * 0.6) < 0.035) & (bras < 0.14))
+    filet = (np.abs(t - 0.765) < 0.004) | (np.abs(t - 0.895) < 0.004)
+    return meler(c, (232, 184, 84), (flocon | filet) * 0.92), relief
+
+
+def mere_noel_douce():
+    c = Creature("mere_noel", 51)
+    squelette(c, 12, 0, (0, -11.6, -0.2), (3.3, -9.9, 0), 6.2, 5.8, 1.8, 5.2, 5.2, (0, -1.7, 0.4))
+    # Robe : jupe évasée à godets, corsage ajusté
+    a = np.linspace(0, 2 * np.pi, 113)
+    rangs, centres = [], []
+    for t in np.linspace(0, 1, 22):
+        y = -1.6 + 12.9 * t
+        r = np.interp(t, [0, 0.12, 0.35, 0.7, 1], [2.75, 3.5, 4.7, 5.9, 6.7]) * (1 + 0.07 * t * np.cos(a * 14))
+        rangs.append(np.stack([np.sin(a) * r, y + 0 * a, np.cos(a) * r * 0.93], -1))
+        centres.append(np.stack([0 * a, y + 0 * a, 0 * a], -1))
+    c.surface("bassin", np.array(rangs), np.array(centres), jupe)
+    ourlet(c, "bassin", anneau(6.75, 6.3, 11.2, 16), 0.62)
+    c.boule("bassin", (0, 10.6, 0), (6.3, 0.4, 5.8), cuir, 14, 5)
+    c.tube("torse", [(0, 0, 0), (0, -2.0, 0), (0, -4.6, -0.1), (0, -7.0, -0.25), (0, -9.2, 0), (0, -10.8, 0.1)],
+           [(3.0, 2.7), (2.6, 2.25), (2.9, 2.45), (3.2, 2.75), (3.0, 2.2), (1.3, 1.25)], velours, 30, 6, relief=0.06)
+    c.tube("torse", anneau(2.85, 2.5, -1.5, 18), [(0.22, 0.62)] * 19, cuir, 8, 2)
+    for p, q in (((-0.8, -2.1), (0.8, -2.1)), ((0.8, -2.1), (0.8, -0.9)), ((0.8, -0.9), (-0.8, -0.9)), ((-0.8, -0.9), (-0.8, -2.1))):
+        c.tube("torse", [(p[0], p[1], -2.7), ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -2.8), (q[0], q[1], -2.7)], [0.17] * 3, or_, 8, 2)
+    for i in range(3):
+        c.boule("torse", (0, -3.2 - i * 1.25, -2.42 - i * 0.13), (0.24, 0.24, 0.16), or_, 10, 7, partage="bouton")
+    # Pèlerine courte bordée de fourrure, fermée par une broche
+    c.tube("torse", [(0, -11.0, 0.1), (0, -10.2, 0), (0, -9.0, -0.1), (0, -7.4, -0.15)], [(1.5, 1.45), (3.4, 2.4), (5.0, 3.1), (5.35, 3.45)], velours, 34, 5, relief=0.08)
+    ourlet(c, "torse", anneau(5.3, 3.45, -7.3, 16, -0.15), 0.42)
+    ourlet(c, "torse", anneau(1.65, 1.6, -10.9, 12, 0.0), 0.42)
+    c.boule("torse", (0, -10.3, -2.25), (0.5, 0.5, 0.25), or_, 14, 9)
+    c.boule("torse", (0, -10.3, -2.45), (0.3, 0.3, 0.2), verre((20, 120, 60)), 12, 8, finesse=1.6)
+    c.tube("torse", [(0, -10.4, 0), (0, -12.4, -0.1)], [1.0, 0.98], teint, 16, 3)
+    # Visage d'un seul tenant : pommettes, nez fin, menton
+    forme = [((k * 1.12, -4.15, -2.7), 0.62, -0.26) for k in (-1, 1)] + [((k * 1.55, -3.0, -2.3), 0.85, 0.14) for k in (-1, 1)] \
+        + [((k * 2.1, -1.5, -1.2), 1.6, -0.62) for k in (-1, 1)] + [((0, -4.0, -3.0), 0.42, 0.14), ((0, -3.25, -3.1), 0.36, 0.42), ((0, -0.95, -2.0), 0.75, 0.3)]
+    fard = [((k * 1.65, -2.95, -2.3), 0.75, (232, 122, 112), 0.42) for k in (-1, 1)] + [((0, -3.15, -3.4), 0.35, (232, 146, 128), 0.35)] \
+        + [((k * 0.17, -2.92, -3.15), 0.09, (150, 84, 72), 0.6) for k in (-1, 1)]
+    c.boule("tete", (0, -4.0, -0.2), (2.7, 3.35, 2.75), teint, 72, 56, forme, finesse=2.8, taches=fard)
+    for k in (-1, 1):
+        c.boule("tete", (k * 1.12, -4.15, -2.17), (0.66, 0.6, 0.52), regard((58, 132, 150)), 32, 24, finesse=5)
+        for i in range(5):  # cils
+            u = 0.12 + i * 0.12
+            c.tube("tete", [(k * (1.12 + u), -4.31 + u * u * 0.6, -2.66 + u * 0.28), (k * (1.2 + u * 1.25), -4.43 + u * u * 0.45, -2.82 + u * 0.3), (k * (1.27 + u * 1.45), -4.55 + u * u * 0.4, -2.84 + u * 0.32)],
+                   [0.035, 0.028, 0.008], oeil_sombre, 4, 2, partage="cil")
+        c.tube("tete", [(k * 0.55, -5.12, -2.85), (k * 1.15, -5.3, -2.65), (k * 1.8, -4.98, -2.22)], [(0.06, 0.09), (0.06, 0.11), (0.03, 0.04)], matiere((150, 108, 70), 16, 3, 428), 6, 4)
+        c.boule("tete", (k * 2.68, -3.9, 0.1), (0.25, 0.7, 0.45), teint, 12, 10)
+        c.boule("tete", (k * 2.82, -3.05, -0.05), (0.2,) * 3, verre((190, 20, 30)), 10, 8, partage="boucle")
+    c.tube("tete", [(-0.68, -2.45, -2.46), (-0.28, -2.36, -2.7), (0, -2.3, -2.74), (0.28, -2.36, -2.7), (0.68, -2.45, -2.46)], [0.02, 0.085, 0.075, 0.085, 0.02], levres, 10, 5, finesse=1.5)
+    c.tube("tete", [(-0.64, -2.43, -2.46), (-0.3, -2.2, -2.65), (0, -2.12, -2.69), (0.3, -2.2, -2.65), (0.64, -2.43, -2.46)], [0.02, 0.09, 0.115, 0.09, 0.02], levres, 10, 5, finesse=1.5)
+    # Chevelure : une calotte, une raie de côté et de longues anglaises
+    c.boule("tete", (0, -4.35, 0.45), (3.02, 3.4, 2.95), boucle_doree, 40, 26, relief=0.12, freq=1.2, plancher=-2.0)
+    for i in range(26):
+        k = -1 if i % 2 else 1
+        u = (i // 2) / 12
+        ang = 0.72 + u * 2.35
+        x, z = math.sin(ang) * k, -math.cos(ang)
+        r = 0.42 + 0.12 * math.sin(i * 2.3)
+        bas = -0.2 + 1.5 * math.sin(u * math.pi * 0.5) + 0.35 * math.sin(i * 1.7)
+        c.tube("tete", [(0.45, -7.0, -0.6 + u * 0.6), (x * 2.0, -6.5, z * 2.0 + 0.1), (x * 2.95, -4.9, z * 2.95 + 0.15), (x * 3.05, -2.9, z * 3.0 + 0.2),
+                        (x * 2.7, -1.5, z * 2.75 + 0.25), (x * 3.1, bas - 0.5, z * 2.9 + 0.3), (x * 2.75, bas + 0.4, z * 2.7 + 0.3)],
+               [0.3, (0.75, 0.3), (0.72, 0.36), (r + 0.12, 0.4), (r, 0.36), (r * 0.8, 0.32), 0.05], boucle_doree, 9, 5, partage="anglaise%d" % (i % 5), finesse=1.5)
+    # Bonnet et brin de houx
+    c.tube("tete", [(0, -5.9, 0.15), (0, -7.6, 0.3), (0.7, -9.2, 0.8), (2.2, -9.9, 1.6), (3.7, -8.9, 2.2), (4.2, -7.2, 2.3)],
+           [(3.35, 3.3), (2.95, 2.9), (1.9, 1.9), (1.1, 1.1), 0.65, 0.3], velours, 24, 6, relief=0.12)
+    ourlet(c, "tete", anneau(3.35, 3.3, -6.15, 16, 0.15), 0.55)
+    c.boule("tete", (4.25, -6.7, 2.3), (0.85,) * 3, duvet, 16, 12, relief=0.2, freq=1.5)
+    for i in range(3):
+        c.boule("tete", (-2.15 + (i % 2) * 0.42, -6.3 - (i > 0) * 0.35, -3.0 + (i == 2) * 0.2), (0.27,) * 3, verre((200, 18, 30)), 10, 8, partage="houx")
+    for k in (-1, 1):
+        c.tube("tete", [(-2.0, -6.4, -2.95), (-2.0 + k * 0.75, -6.7, -2.98), (-2.0 + k * 1.5, -6.6, -2.65)], [(0.1, 0.1), (0.42, 0.1), 0.04], mousse_verte, 8, 4)
+    for nom, k in (("droit", -1), ("gauche", 1)):
+        c.boule("bras_" + nom, (0, 0.2, 0), (1.35, 1.4, 1.35), velours, 16, 12)
+        c.tube("bras_" + nom, [(0, -0.4, 0), (0, 3, 0), (0, 6.4, 0)], [1.3, 1.1, 0.95], velours, 16, 5, relief=0.06)
+        c.tube("avant_bras_" + nom, [(0, 0, 0), (0, 2.6, 0), (0, 4.7, 0)], [0.95, 0.95, 1.1], velours, 16, 4, relief=0.06)
+        ourlet(c, "avant_bras_" + nom, anneau(0.95, 0.95, 4.7, 10), 0.42)
+        c.tube("avant_bras_" + nom, [(0, 4.2, 0), (0, 6.0, 0)], [0.56, 0.5], teint, 10, 3)
+        c.main("main_" + nom, k, 0.55, teint, 1.9, griffes=False)
+        c.tube("cuisse_" + nom, [(0, 0, 0), (0, 5.2, 0)], [1.3, 0.95], blanc, 10, 3)
+        c.tube("tibia_" + nom, [(0, 0, 0), (0, 5.2, 0)], [0.95, 0.75], blanc, 10, 3)
+        c.tube("pied_" + nom, [(0, 0.4, 1.2), (0, 0.4, 0), (0, 0.9, -1.7), (0, 1.1, -2.7)], [(0.75, 0.8), (0.95, 1.0), (0.9, 0.65), (0.4, 0.4)], cuir, 11, 4)
+    c.exporter()
+
+
 # ---------------------------------------------------------------- Accessoires des animaux et monstres du jeu
 # Unité : une tête de zombie, large de 8, dont le sommet est en y = 0.
 
@@ -821,7 +956,8 @@ if __name__ == "__main__":
     renne()
     for h in (False, True):
         lutin(h)
-        mere_noel(h)
+    mere_noel_douce()
+    mere_noel(True)
     accessoires()
     decorations()
     for epee_ in EPEES:

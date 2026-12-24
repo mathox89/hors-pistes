@@ -5,9 +5,9 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.10.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.11.0.jar`.
 
-Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
+Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.2.0.jar` (dossier `mod-noel`).
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 
@@ -93,11 +93,11 @@ la lanterne.
 
 Le **guide des crafts** (touche **G**) montre comment fabriquer chaque objet du mod.
 
-La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Une tête sur fond rouge
-marque chaque monstre dès qu'il apparaît (elle clignote quand il te chasse), un point vert les lutins et la mère Noël, un
-point brun les rennes. Le journal
+La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Un point
+vert marque les lutins et la mère Noël, un point brun les rennes. Les monstres, eux, n'y sont pas. Le journal
 raconte l'histoire en détail. Chaque joueur avance à son rythme, en survie et hors difficulté Paisible.
 
+0. Avec la Montagne de Noël, la partie commence sur un lac gelé, dans le brouillard : trouver le village en suivant les lanternes
 1. Trouver le campement d'Élias, marqué sur la carte, et ouvrir le tonneau
 2. Rencontrer le Guetteur, la nuit, et ramasser la page qu'il laisse en partant
 3. Fabriquer le talisman du veilleur
@@ -135,6 +135,24 @@ Si une créature est attendue, essayer de dormir la fait venir.
 
 Journal perdu : un livre et du charbon de bois. Lanterne perdue : une lanterne des âmes entourée de quatre éclats d'ombre.
 
+## Le brouillard et la lampe torche
+
+Il y a du brouillard en permanence dehors ; il s'épaissit autour du lac au début, puis certaines nuits à partir de la phase 2.
+Chaque joueur reçoit une **lampe torche** : tenue en main, elle éclaire ce qu'il regarde et perce un peu le brouillard (clic droit pour
+l'allumer ou l'éteindre). Recette : une vitre, une torche et un lingot de fer, en colonne.
+
+## Dans la forêt
+
+De temps en temps, le **père Noël** traverse la forêt avec deux lutins, sa hotte pleine de cadeaux sur le dos : « Ho, ho, ho... Merry
+Christmas... ». Ils n'attaquent pas. Si on s'approche, ils s'arrêtent, se retournent et disparaissent.
+
+Là où il neige, la montagne fait entendre des hurlements, des avalanches, la glace qui craque ou des enfants qui chantonnent.
+
+## Les jumpscares
+
+Un grand, en plein écran, quand un monstre frappe : on est protégé des coups le temps de l'image. Un petit, très bref, quand un monstre
+apparaît près du joueur.
+
 ## La musique
 
 Un air de Noël joue pendant la partie, plus sombre la nuit. Il se tait quand une créature te chasse. Volume : Options >
@@ -148,7 +166,7 @@ Les phases avancent avec le temps passé en survie. Elles sont conservées à la
 |---|---|---|
 | 0 | début | Silhouette au loin, bruits de pas, bruits de minage. Le Guetteur observe sans attaquer |
 | 1 | 8 min | Il attaque. Père Noël et Krampus. Portes qui s'ouvrent, coups à la porte, faux joueur dans le chat |
-| 2 | 35 min | Nuits de brume, torches qui s'éteignent en série, panneaux. Les portes et les vitres ne protègent plus |
+| 2 | 35 min | Nuits de brume épaisse, torches qui s'éteignent en série, panneaux. Les portes et les vitres ne protègent plus |
 | 3 | 1 h 40 | Totems, Guetteur plus rapide, manifestations plus fréquentes |
 
 La peur est désactivée en mode créatif, spectateur et paisible.
@@ -164,9 +182,11 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fin
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
+- `/guetteur jumpscare <0-4> [bref]` : montre un jumpscare ; `/guetteur bruit <0-5>` : joue un bruit de la montagne
+- `/gamerule guetteurBrouillard false` : enlève le brouillard permanent
 - `/gamerule guetteurCreaturesDeNoel false` : ne garde que le Guetteur ; lutins et mère Noël ne se transforment plus
 - `/gamerule mobGriefing false` : empêche les créatures de toucher aux blocs
-- `/gamerule guetteurJumpscares false` : désactive les jumpscares plein écran
+- `/gamerule guetteurJumpscares false` : désactive tous les jumpscares
 - `/gamerule guetteurVitesseJour <1-20>` : la journée passe 3 fois plus vite par défaut (1 = durée normale) ; la nuit ne change pas
 - `/gamerule guetteurGarderInventaire false` puis `/gamerule keepInventory false` : perdre de nouveau ses objets en mourant
 
@@ -176,8 +196,8 @@ Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/
 Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
 Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.py`.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
-Les têtes de la carte : `python3 outils/icones.py`.
+Les traces des jumpscares : `python3 outils/sursaut.py`.
 Les autres textures sont générées par `python3 outils/textures.py`.
-Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy et ffmpeg).
+Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy, ffmpeg et espeak-ng pour la voix du père Noël).
 Les mélodies sont dans le domaine public : « Douce nuit » (Franz Xaver Gruber, 1818), « Mon beau sapin » (traditionnel) et
 « Vive le vent » (James Pierpont, 1857).

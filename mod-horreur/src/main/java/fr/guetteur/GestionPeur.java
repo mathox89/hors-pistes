@@ -17,6 +17,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -59,11 +60,28 @@ public final class GestionPeur {
         joueur.setAttached(Guetteur.TENSION, phase == 0 ? 0 : SEUILS_PHASE[phase - 1]);
     }
 
-    /** À partir de la phase 2, une nuit sur trois environ se couvre de brume. */
-    static boolean brume(ServerPlayer joueur) {
+    static final int BRUME_ABSENTE = 0;
+    /** Le brouillard de tous les jours : on voit à une soixantaine de blocs. */
+    static final int BRUME_LEGERE = 1;
+    /** On n'y voit plus à trente blocs. */
+    static final int BRUME_EPAISSE = 2;
+
+    static int brume(ServerPlayer joueur) {
         if (brumeForcee != null) {
-            return brumeForcee;
+            return brumeForcee ? BRUME_EPAISSE : BRUME_ABSENTE;
         }
+        ServerLevel monde = joueur.serverLevel();
+        if (monde.dimension() != Level.OVERWORLD || joueur.isSpectator()) {
+            return BRUME_ABSENTE;
+        }
+        if (!joueur.isCreative() && Montagne.chercheVillage(joueur) || nuitDeBrume(joueur)) {
+            return BRUME_EPAISSE;
+        }
+        return monde.getGameRules().getBoolean(Guetteur.BROUILLARD) ? BRUME_LEGERE : BRUME_ABSENTE;
+    }
+
+    /** À partir de la phase 2, une nuit sur trois environ, le brouillard s'épaissit. */
+    private static boolean nuitDeBrume(ServerPlayer joueur) {
         ServerLevel monde = joueur.serverLevel();
         long jour = monde.getDayTime() / 24000;
         return phase(joueur) >= 2 && monde.isNight() && !joueur.isCreative() && !joueur.isSpectator()
@@ -113,10 +131,19 @@ public final class GestionPeur {
         definir(joueur, peur);
         peur = lire(joueur);
 
+        LampeItem.offrir(joueur);
         Histoire.chaqueSeconde(monde, joueur);
         Histoire.montrerObjectif(joueur);
         if (Histoire.epreuve(joueur)) {
             return; // Elle a sa propre mise en scène.
+        }
+        Montagne.bruits(monde, joueur);
+        boolean recherche = Montagne.chercheVillage(joueur);
+        if (recherche || !monde.isNight() || Histoire.attendue(joueur) == null) {
+            Montagne.guetterCortege(monde, joueur, recherche);
+        }
+        if (recherche) {
+            return; // Rien n'attaque avant le village.
         }
 
         RandomSource hasard = joueur.getRandom();
@@ -236,7 +263,21 @@ public final class GestionPeur {
     }
 
     private static boolean faireApparaitre(ServerPlayer joueur, Creature creature, int min, int max, int lumiereMax, int phase) {
-        return !dejaPresent(joueur) && placer(joueur, creature, min, max, lumiereMax, phase) != null;
+        RodeurEntity rodeur = dejaPresent(joueur) ? null : placer(joueur, creature, min, max, lumiereMax, phase);
+        if (rodeur != null) {
+            sursauter(joueur, rodeur);
+        }
+        return rodeur != null;
+    }
+
+    /** Le visage de celui qui vient d'apparaître traverse l'écran, le temps d'un battement. */
+    static void sursauter(ServerPlayer joueur, RodeurEntity rodeur) {
+        Evenements.apres(8, () -> {
+            if (rodeur.isAlive() && joueur.isAlive() && joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES)
+                    && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
+                ServerPlayNetworking.send(joueur, new JumpscarePayload(rodeur.visage(), true));
+            }
+        });
     }
 
     /** Renvoie la créature ajoutée au monde, ou null si aucun endroit ne convient. */

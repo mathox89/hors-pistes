@@ -89,11 +89,12 @@ public class GenerateurMontagne extends ChunkGenerator {
     /** Colonne complète, neige comprise. Dernier indice = plus haut bloc non vide. */
     private static BlockState[] colonne(int x, int z, double h, double pente) {
         int sol = (int) Math.floor(h) - 1;
-        int sommet = Math.max(sol + 1, Relief.NIVEAU_LACS);
+        int eau = Relief.niveauEau(x + 0.5, z + 0.5);
+        int sommet = Math.max(sol + 1, eau);
         BlockState[] c = new BlockState[sommet - MIN_Y + 1];
         double grain = Bruit.alea(x, 7, z);
-        boolean lac = sol < Relief.NIVEAU_LACS - 1;
-        boolean route = Relief.distanceRoute(x + 0.5, z + 0.5) < 2.6 && !lac;
+        boolean lac = sol < eau - 1;
+        boolean route = Relief.distanceChemin(x + 0.5, z + 0.5) < 2.6 && !lac;
         boolean village = Relief.rayon(x, z) < Relief.RAYON_PLATEAU + 4;
 
         // La roche affleure là où la pente ne retient plus la neige, un peu moins près des sommets, où elle gèle sur place.
@@ -107,8 +108,8 @@ public class GenerateurMontagne extends ChunkGenerator {
             int sous = sol - y;
             if (sous < 0) {
                 c[i] = AIR;
-                if (lac && y <= Relief.NIVEAU_LACS - 1) {
-                    c[i] = (y == Relief.NIVEAU_LACS - 1 ? Blocks.ICE : Blocks.WATER).defaultBlockState();
+                if (lac && y <= eau - 1) {
+                    c[i] = (y == eau - 1 ? Blocks.ICE : Blocks.WATER).defaultBlockState();
                 }
             } else if (y <= MIN_Y + Math.floorMod(Bruit.hash(x, y, z), 4)) {
                 c[i] = Blocks.BEDROCK.defaultBlockState();
@@ -133,7 +134,7 @@ public class GenerateurMontagne extends ChunkGenerator {
         if (lac) {
             // Plaques de neige soufflées sur la glace.
             if (Bruit.fractal(113, x / 13.0, z / 13.0, 3) > 0.02) {
-                c[Relief.NIVEAU_LACS - MIN_Y] = neige(1);
+                c[eau - MIN_Y] = neige(1);
             }
         } else {
             int couches = 1 + (int) ((h - Math.floor(h)) * 7.99);
@@ -180,7 +181,7 @@ public class GenerateurMontagne extends ChunkGenerator {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor monde, RandomState etat) {
         int sol = (int) Math.floor(Relief.hauteur(x + 0.5, z + 0.5));
-        return type == Heightmap.Types.OCEAN_FLOOR_WG || type == Heightmap.Types.OCEAN_FLOOR ? sol : Math.max(sol, Relief.NIVEAU_LACS);
+        return type == Heightmap.Types.OCEAN_FLOOR_WG || type == Heightmap.Types.OCEAN_FLOOR ? sol : Math.max(sol, Relief.niveauEau(x + 0.5, z + 0.5));
     }
 
     @Override
@@ -208,7 +209,7 @@ public class GenerateurMontagne extends ChunkGenerator {
             double x = pos.getX() + 0.5;
             double z = pos.getZ() + 0.5;
             double y = Relief.hauteur(x, z);
-            if (y < Relief.NIVEAU_LACS + 1 || Relief.pente(x, z) > 1 || !region.noCollision(type.getSpawnAABB(x, y + 0.6, z))) {
+            if (y < Relief.niveauEau(x, z) + 1 || Relief.pente(x, z) > 1 || !region.noCollision(type.getSpawnAABB(x, y + 0.6, z))) {
                 continue;
             }
             Entity e = type.create(region.getLevel());
