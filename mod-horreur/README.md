@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.1.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.2.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -80,7 +80,9 @@ revoir depuis l'écran d'accueil.
 les villageois en monstres. Tu reçois son **journal** au début de la partie : à toi de retrouver ses pages et de rallumer
 la lanterne.
 
-La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Le journal
+La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Une tête sur fond rouge
+marque chaque monstre dès qu'il apparaît (elle clignote quand il te chasse), un point vert les lutins et la mère Noël, un
+point brun les rennes. Le journal
 raconte l'histoire en détail. Chaque joueur avance à son rythme, en survie et hors difficulté Paisible.
 
 1. Trouver le campement d'Élias, marqué sur la carte, et ouvrir le tonneau
@@ -133,6 +135,7 @@ Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/
 Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
 Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.py`.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
+Les têtes de la carte : `python3 outils/icones.py`.
 Les autres textures sont générées par `python3 outils/textures.py`.
 Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy et ffmpeg).
 Les mélodies sont dans le domaine public : « Douce nuit » (Franz Xaver Gruber, 1818), « Mon beau sapin » (traditionnel) et

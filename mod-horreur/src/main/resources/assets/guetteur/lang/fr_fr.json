@@ -176,5 +176,6 @@
   "key.categories.guetteur": "Le Guetteur",
   "key.guetteur.carte": "Afficher ou cacher la carte",
   "histoire.guetteur.choix": "C'est Élias. Clic droit pour lui tendre la main, ou frappe-le.",
-  "histoire.guetteur.tiens_bon": "Reste près de la lanterne jusqu'à ce que la barre soit pleine."
+  "histoire.guetteur.tiens_bon": "Reste près de la lanterne jusqu'à ce que la barre soit pleine.",
+  "carte.guetteur.alerte": "%s est là !"
 }

@@ -176,5 +176,6 @@
   "key.categories.guetteur": "The Watcher",
   "key.guetteur.carte": "Show or hide the map",
   "histoire.guetteur.choix": "This is Elias. Right click to hold out your hand, or strike him.",
-  "histoire.guetteur.tiens_bon": "Stay close to the lantern until the bar is full."
+  "histoire.guetteur.tiens_bon": "Stay close to the lantern until the bar is full.",
+  "carte.guetteur.alerte": "%s is here!"
 }
