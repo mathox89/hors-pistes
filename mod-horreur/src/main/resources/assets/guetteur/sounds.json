@@ -54,5 +54,39 @@
         "volume": 0.3
       }
     ]
+  },
+  "rire_noel": {
+    "sounds": [
+      "guetteur:rire_noel0",
+      "guetteur:rire_noel1",
+      "guetteur:rire_noel2"
+    ],
+    "subtitle": "subtitles.guetteur.rire_noel"
+  },
+  "souffle_noel": {
+    "sounds": [
+      "guetteur:souffle_noel0",
+      "guetteur:souffle_noel1",
+      "guetteur:souffle_noel2"
+    ],
+    "subtitle": "subtitles.guetteur.souffle_noel"
+  },
+  "hurlement_noel": {
+    "sounds": [
+      "guetteur:hurlement_noel0",
+      "guetteur:hurlement_noel1"
+    ],
+    "subtitle": "subtitles.guetteur.hurlement_noel"
+  },
+  "theme_pere_noel": {
+    "sounds": [
+      {
+        "name": "guetteur:theme_pere_noel",
+        "stream": true,
+        "volume": 0.6,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.guetteur.theme_pere_noel"
   }
 }

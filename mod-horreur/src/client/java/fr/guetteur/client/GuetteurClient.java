@@ -9,10 +9,14 @@ import fr.guetteur.Decorations;
 import fr.guetteur.Guetteur;
 import fr.guetteur.JumpscarePayload;
 import fr.guetteur.ObjectifPayload;
+import fr.guetteur.PereNoelEntity;
 import fr.guetteur.PeurPayload;
 import fr.guetteur.RodeurEntity;
+import fr.guetteur.Sons;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -20,11 +24,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -32,6 +34,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
@@ -91,8 +95,14 @@ public class GuetteurClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(JumpscarePayload.TYPE, (payload, contexte) -> {
             visage = Mth.clamp(payload.visage(), 0, RENDUS.length - 1);
             jumpscare = DUREE_JUMPSCARE;
-            contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GHAST_SCREAM, 0.5F, 1F));
+            contexte.client().getSoundManager().play(visage == 1 ? SimpleSoundInstance.forUI(Sons.HURLEMENT_NOEL, 1.1F, 1F)
+                    : SimpleSoundInstance.forUI(SoundEvents.GHAST_SCREAM, 0.5F, 1F));
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDERMAN_SCREAM, 0.6F, 1F));
+        });
+        ClientEntityEvents.ENTITY_LOAD.register((entite, monde) -> {
+            if (entite instanceof PereNoelEntity monstre) {
+                Minecraft.getInstance().getSoundManager().queueTickingSound(new ThemePereNoel(monstre));
+            }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((connexion, client) -> {
             peur = 0;

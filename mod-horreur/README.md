@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.9.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.10.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -46,7 +46,7 @@ s'use. Il se répare à l'enclume avec des éclats d'ombre.
 | Créature | Comportement | Point faible |
 |---|---|---|
 | **Le Guetteur** | Avance quand tu ne le regardes pas | Ne pas le fixer, garder ses distances |
-| **Le Père Noël** | Lent, très résistant, annoncé par ses grelots | Jette un biscuit, un gâteau ou une tarte à la citrouille : il s'arrête pour manger |
+| **Le Père Noël** | Lent, très résistant, annoncé par son rire, ses grelots et une musique qui enfle à son approche | Jette un biscuit, un gâteau ou une tarte à la citrouille : il s'arrête pour manger |
 | **Krampus** | Rapide, bondit, traîne ses chaînes | La lumière des torches et des lanternes le repousse |
 | **Lutin possédé** | Rit, puis saute au visage | Le vaincre ou tenir 35 secondes : il redevient lui-même |
 | **Mère Noël possédée** | Ses coups étourdissent ; son mari vient parfois l'aider | La vaincre ou tenir 45 secondes |

@@ -335,5 +335,9 @@
   "item.guetteur.epee_noel_or": "Golden Christmas Sword",
   "guide.guetteur.epee_noel_verte": "The first one: slightly stronger than an iron sword.",
   "guide.guetteur.epee_noel_bleue": "Upgrades the red sword. Keeps its enchantments.",
-  "guide.guetteur.epee_noel_or": "The strongest! Upgrades the blue sword and keeps its enchantments."
+  "guide.guetteur.epee_noel_or": "The strongest! Upgrades the blue sword and keeps its enchantments.",
+  "subtitles.guetteur.theme_pere_noel": "Santa is coming",
+  "subtitles.guetteur.rire_noel": "Santa laughs",
+  "subtitles.guetteur.souffle_noel": "Santa breathes",
+  "subtitles.guetteur.hurlement_noel": "Santa screams"
 }

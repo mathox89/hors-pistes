@@ -189,6 +189,129 @@ def ambiance(nuit):
     return x
 
 
+# ---------------------------------------------------------------- Le père Noël monstrueux
+
+def voix(hauteur, voyelle, souffle, rauque=0.5):
+    """Voix de gorge : bourdon grave et irrégulier passé dans les résonances d'une bouche. {hauteur} et {souffle} varient dans le temps."""
+    n = len(hauteur)
+    tremble = np.interp(np.arange(n), np.arange(0, n + 900, 900), rng.normal(0, 0.035, n // 900 + 2))
+    phase = np.cumsum(hauteur * (1 + tremble)) / F
+    dent = 1 - 2 * (phase % 1)
+    # Une impulsion sur deux plus faible, et une seconde gorge une octave plus bas : rien d'humain.
+    source = dent * (1 - rauque * (np.floor(phase) % 2)) + 0.8 * (1 - 2 * (phase * 0.5 % 1)) + 0.35 * (1 - 2 * (phase * 1.06 % 1))
+    air = rng.normal(size=n)
+    source = source + air * (0.25 + souffle)
+    spectre = np.fft.rfft(source)
+    f = np.fft.rfftfreq(n, 1 / F)
+    bouche = sum(a / (1 + ((f - c) / l) ** 2) for c, l, a in voyelle)
+    x = np.fft.irfft(spectre * (bouche + 0.015), n)
+    return x / np.abs(x).max()
+
+
+GORGE_O = ((330, 60, 1), (640, 80, 0.75), (2100, 160, 0.16), (2900, 220, 0.08))
+GORGE_A = ((560, 90, 1), (980, 130, 0.8), (2300, 220, 0.4), (3300, 300, 0.25))
+
+
+def rire():
+    """« Ho... ho... ho... », de plus en plus lent, le dernier s'éteint dans un râle."""
+    x = np.zeros(int(4.6 * F))
+    quand = 0.05
+    base = rng.uniform(74, 84)
+    for i, duree in enumerate((0.5, 0.58, 1.7)):
+        t = temps(duree)
+        a = t / duree
+        hauteur = base * (1 - 0.09 * i) * (1.16 - (0.34 if i < 2 else 0.62) * a)
+        attaque = np.minimum(1, t / 0.07) ** 1.5
+        h = np.exp(-t * 16) * 2.2 + (0.9 * a if i == 2 else 0)
+        enveloppe = attaque * (1 - a) ** (0.8 if i < 2 else 0.55)
+        ho = voix(hauteur, GORGE_O, h, 0.5 + 0.2 * i) * enveloppe
+        poser(x, np.tanh(ho * 3.2) * (1 + 0.12 * i), quand)
+        quand += duree + rng.uniform(0.1, 0.16) + 0.08 * i
+    return reverberer(np.tanh(filtre(x, 45, 5200) * 1.5), 2.4, 0.28, 2600)
+
+
+def souffle():
+    """Respiration encombrée : il aspire en sifflant, puis relâche un grognement mouillé."""
+    x = np.zeros(int(3.2 * F))
+    t = temps(1.05)
+    a = t / t[-1]
+    inspire = filtre(rng.normal(size=len(t)), 500, 2300)
+    siffle = np.sin(2 * np.pi * np.cumsum(430 + 260 * a + 30 * np.sin(2 * np.pi * 23 * t)) / F) * 0.25
+    poser(x, (inspire / inspire.std() * 0.3 + siffle) * np.sin(np.pi * a) ** 1.4 * 0.7, 0.05)
+    t = temps(1.6)
+    a = t / t[-1]
+    rale = voix(58 - 20 * a, GORGE_A, 1.1 + a, 0.8) * np.sin(np.pi * a ** 0.6) ** 1.1
+    bulles = np.zeros(len(t))
+    for _ in range(38):
+        u = temps(0.05)
+        f = rng.uniform(260, 900)
+        poser(bulles, np.sin(2 * np.pi * (f * u + f * 5 * u ** 2)) * np.exp(-u * 85) * rng.uniform(0.2, 1), rng.uniform(0.1, 1.45))
+    poser(x, np.tanh(rale * 2.4) + bulles * 0.3, 1.2)
+    return reverberer(x, 1.2, 0.3, 3000)
+
+
+def hurlement():
+    """Le rire se déchire en cri quand il se jette sur sa proie."""
+    t = temps(2.6)
+    a = t / t[-1]
+    couches = np.zeros(len(t))
+    for ecart, force in ((1, 1), (1.06, 0.8), (1.41, 0.7), (0.5, 0.9), (2.12, 0.4)):
+        hauteur = ecart * (95 + 330 * np.sin(np.pi * np.minimum(1, a * 1.15) ** 0.55) + 22 * np.sin(2 * np.pi * 31 * t))
+        couches += voix(hauteur, GORGE_A, 0.5, 0.35) * force
+    cri = np.tanh(couches * 2.6) * np.minimum(1, t / 0.05) * (1 - a) ** 0.6
+    choc = np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-t * 9)) / F) * np.exp(-t * 2.4)
+    x = np.zeros(int(4.2 * F))
+    poser(x, filtre(cri, 70, 6500) + choc * 0.9, 0.02)
+    return reverberer(x, 2.4, 0.45, 3800)
+
+
+def theme_pere_noel():
+    """« Vive le vent » (1857) agonisant : cloches fausses en mineur, cœur qui bat, cordes qui grincent et rires lointains."""
+    longueur = 54
+    t = temps(longueur)
+    x = np.zeros(len(t))
+    gamme = dict(C=0, D=1, E=3, F=5, G=6)  # deux notes abaissées : l'air reste reconnaissable, mais malade
+    quand, noire = 4.0, 0.62
+    for mot in CHANTS["vive_le_vent"][1].split():
+        duree = float(mot[1:])
+        if quand > longueur - 7:
+            break
+        u = temps(4)
+        f = 293.7 * 2 ** (gamme[mot[0]] / 12) * 2 ** (rng.normal(0, 22) / 1200)
+        cloche = sum(k * np.sin(2 * np.pi * f * r * u * (1 - 0.004 * u)) * np.exp(-u * d)
+                     for r, k, d in ((0.5, 0.5, 0.8), (1, 1, 1.1), (1.19, 0.6, 1.4), (2.03, 0.35, 2.4), (2.76, 0.3, 3.5)))
+        poser(x, cloche * rng.uniform(0.32, 0.5), quand + rng.normal(0, 0.03))
+        quand += duree * noire
+        noire *= 1.006
+    for f, k, v in ((36.7, 1, 0.05), (38.9, 0.9, 0.07), (55, 0.6, 0.04), (77.8, 0.4, 0.09)):
+        x += k * 0.42 * np.sin(2 * np.pi * f * t + 3 * np.sin(2 * np.pi * v * t))
+    for debut in np.arange(1, longueur - 1.5, 1.12):
+        u = temps(0.35)
+        for retard, force in ((0, 1), (0.27, 0.65)):
+            poser(x, np.sin(2 * np.pi * np.cumsum(44 + 50 * np.exp(-u * 45)) / F) * np.exp(-u * 14) * force * 1.5, debut + retard)
+    for debut in (9, 23, 37, 46):
+        u = temps(6)
+        a = u / 6
+        cordes = sum(1 - 2 * ((np.cumsum(f * (1 + 0.05 * a + 0.006 * np.sin(2 * np.pi * v * u))) / F) % 1)
+                     for f, v in ((622, 5.1), (659, 6.3), (698, 4.7), (932, 5.8)))
+        poser(x, filtre(cordes, 400, 3600) * a ** 2 * np.minimum(1, (1 - a) * 9) * 0.12, debut)
+    for debut in (15, 41):
+        poser(x, filtre(rire(), 90, 900) * 0.8, debut)
+    x = reverberer(np.tanh(x * 0.55), 3.2, 0.5)
+    return x * np.minimum(1, np.minimum(t / 2, (longueur - t) / 2.5))
+
+
+def pere_noel(declares):
+    global rng
+    rng = np.random.default_rng(66)
+    for nom, fabrique, nombre in (("rire_noel", rire, 3), ("souffle_noel", souffle, 3), ("hurlement_noel", hurlement, 2)):
+        for i in range(nombre):
+            ecrire(f"{nom}{i}", fabrique(), 0.9)
+        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
+    ecrire("theme_pere_noel", theme_pere_noel())
+    declares["theme_pere_noel"] = {"sounds": [{"name": "guetteur:theme_pere_noel", "stream": True, "volume": 0.6, "attenuation_distance": 48}]}
+
+
 if __name__ == "__main__":
     ecrire("musique_noel", boite_a_musique())
     ecrire("rituel", rituel())
@@ -201,6 +324,7 @@ if __name__ == "__main__":
     for nom, nuit in (("ambiance_jour", False), ("ambiance_nuit", True)):
         ecrire(nom, ambiance(nuit), 0.7)
         declares[nom] = {"sounds": [{"name": f"guetteur:{nom}", "stream": True, "volume": 0.3}]}
+    pere_noel(declares)
     for nom, son in declares.items():
         if nom.startswith("ambiance"):
             continue

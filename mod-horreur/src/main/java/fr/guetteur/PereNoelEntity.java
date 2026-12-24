@@ -45,6 +45,10 @@ public class PereNoelEntity extends RodeurEntity {
 
     @Override
     protected void customServerAiStep() {
+        if (this.tickCount == 20) {
+            // Il s'annonce : on l'entend rire avant de le voir.
+            this.playSound(Sons.RIRE_NOEL, 3F, 0.9F);
+        }
         if (this.repas > 0) {
             manger();
             return;
@@ -149,12 +153,7 @@ public class PereNoelEntity extends RodeurEntity {
     @Override
     protected void crier() {
         // Un « ho ho ho » qui tourne mal.
-        this.playSound(SoundEvents.RAVAGER_ROAR, 2F, 0.6F);
-    }
-
-    @Override
-    protected SoundEvent musique() {
-        return Sons.MUSIQUE_NOEL;
+        this.playSound(Sons.HURLEMENT_NOEL, 3F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override
@@ -164,7 +163,18 @@ public class PereNoelEntity extends RodeurEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.RAVAGER_AMBIENT;
+        return this.repas == 0 && this.random.nextInt(5) < 2 ? Sons.RIRE_NOEL : Sons.SOUFFLE_NOEL;
+    }
+
+    /** Ses râles sont longs : on les espace pour qu'ils ne se chevauchent pas. */
+    @Override
+    public int getAmbientSoundInterval() {
+        return 110;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        this.playSound(getAmbientSound(), 2F, 0.9F + this.random.nextFloat() * 0.15F);
     }
 
     @Override

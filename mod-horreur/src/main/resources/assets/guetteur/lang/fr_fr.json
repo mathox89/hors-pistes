@@ -335,5 +335,9 @@
   "item.guetteur.epee_noel_or": "Épée de Noël en or",
   "guide.guetteur.epee_noel_verte": "La première : un peu plus forte qu'une épée en fer.",
   "guide.guetteur.epee_noel_bleue": "Améliore l'épée rouge. Garde ses enchantements.",
-  "guide.guetteur.epee_noel_or": "La plus forte ! Améliore l'épée bleue et garde ses enchantements."
+  "guide.guetteur.epee_noel_or": "La plus forte ! Améliore l'épée bleue et garde ses enchantements.",
+  "subtitles.guetteur.theme_pere_noel": "Le père Noël approche",
+  "subtitles.guetteur.rire_noel": "Le père Noël rit",
+  "subtitles.guetteur.souffle_noel": "Le père Noël respire",
+  "subtitles.guetteur.hurlement_noel": "Le père Noël hurle"
 }

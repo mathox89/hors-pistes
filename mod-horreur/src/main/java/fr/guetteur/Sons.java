@@ -15,6 +15,12 @@ public final class Sons {
     public static final SoundEvent RITUEL = son("rituel");
     public static final SoundEvent CHAINES = son("chaines");
     public static final SoundEvent GRELOTS = son("grelots");
+    /** Le père Noël monstrueux : sa musique, son rire, son souffle et son cri. */
+    public static final SoundEvent THEME_PERE_NOEL = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            Guetteur.id("theme_pere_noel"), SoundEvent.createFixedRangeEvent(Guetteur.id("theme_pere_noel"), 48));
+    public static final SoundEvent RIRE_NOEL = son("rire_noel");
+    public static final SoundEvent SOUFFLE_NOEL = son("souffle_noel");
+    public static final SoundEvent HURLEMENT_NOEL = son("hurlement_noel");
 
     private Sons() {
     }
