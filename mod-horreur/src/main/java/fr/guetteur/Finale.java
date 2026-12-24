@@ -432,7 +432,7 @@ final class Finale {
                 }
             }
         }
-        GestionPeur.son(this.joueur, SoundEvents.ENDERMAN_SCREAM, this.joueur.position(), 1.5F, 0.4F);
+        GestionPeur.son(this.joueur, Sons.CRI_GUETTEUR, this.joueur.position(), 1.5F, 0.8F);
     }
 
     private void envoyer(Creature creature) {

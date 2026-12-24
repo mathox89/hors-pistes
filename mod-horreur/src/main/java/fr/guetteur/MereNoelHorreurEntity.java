@@ -2,7 +2,6 @@ package fr.guetteur;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -34,9 +33,9 @@ public class MereNoelHorreurEntity extends RodeurEntity {
     @Override
     protected void observer(Player joueur) {
         this.getLookControl().setLookAt(joueur, 30, 30);
-        if (this.tickCount % 90 == 0) {
+        if (this.tickCount % 200 == 20) {
             // Elle fredonne.
-            this.playSound(SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.2F, 0.5F);
+            this.playSound(Sons.AIR_MERE, 1.2F, 1F);
         }
         if (this.tickCount % 10 == 0) {
             this.getNavigation().moveTo(joueur, 0.6);
@@ -64,8 +63,7 @@ public class MereNoelHorreurEntity extends RodeurEntity {
 
     @Override
     protected void crier() {
-        this.playSound(SoundEvents.WITCH_CELEBRATE, 2F, 0.55F);
-        this.playSound(SoundEvents.GHAST_SCREAM, 1F, 0.6F);
+        this.playSound(Sons.CRI_MERE, 2F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override
@@ -85,11 +83,11 @@ public class MereNoelHorreurEntity extends RodeurEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WITCH_AMBIENT;
+        return Sons.RIRE_MERE;
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.65F;
+        return 0.95F + this.random.nextFloat() * 0.1F;
     }
 }

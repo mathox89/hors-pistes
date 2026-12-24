@@ -25,6 +25,16 @@ public final class Sons {
     /** La Noyée : ses sanglots pleins d'eau, et le cri qu'elle pousse en entendant quelqu'un. */
     static final SoundEvent NOYEE = son("noyee");
     static final SoundEvent CRI_NOYEE = son("noyee_cri");
+    /** Les autres voix : murmures, grognements, rires et cris. */
+    static final SoundEvent MURMURE_GUETTEUR = son("guetteur_murmure");
+    static final SoundEvent CRI_GUETTEUR = son("guetteur_cri");
+    static final SoundEvent GROGNEMENT_KRAMPUS = son("krampus_grogne");
+    static final SoundEvent CRI_KRAMPUS = son("krampus_cri");
+    static final SoundEvent RIRE_LUTIN = son("lutin_rire");
+    static final SoundEvent CRI_LUTIN = son("lutin_cri");
+    static final SoundEvent RIRE_MERE = son("mere_rire");
+    static final SoundEvent AIR_MERE = son("mere_fredonne");
+    static final SoundEvent CRI_MERE = son("mere_cri");
     /** Un son par visage de {@link JumpscarePayload} : le choc tombe une demi-seconde après le début. */
     public static final SoundEvent[] SURSAUTS = {son("sursaut0"), son("sursaut1"), son("sursaut2"), son("sursaut3"), son("sursaut4"), son("sursaut5")};
     public static final SoundEvent SURSAUT_BREF = son("sursaut_bref");

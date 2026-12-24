@@ -231,41 +231,6 @@ def rire():
     return reverberer(np.tanh(filtre(x, 45, 5200) * 1.5), 2.4, 0.28, 2600)
 
 
-def souffle():
-    """Respiration encombrée : il aspire en sifflant, puis relâche un grognement mouillé."""
-    x = np.zeros(int(3.2 * F))
-    t = temps(1.05)
-    a = t / t[-1]
-    inspire = filtre(rng.normal(size=len(t)), 500, 2300)
-    siffle = np.sin(2 * np.pi * np.cumsum(430 + 260 * a + 30 * np.sin(2 * np.pi * 23 * t)) / F) * 0.25
-    poser(x, (inspire / inspire.std() * 0.3 + siffle) * np.sin(np.pi * a) ** 1.4 * 0.7, 0.05)
-    t = temps(1.6)
-    a = t / t[-1]
-    rale = voix(58 - 20 * a, GORGE_A, 1.1 + a, 0.8) * np.sin(np.pi * a ** 0.6) ** 1.1
-    bulles = np.zeros(len(t))
-    for _ in range(38):
-        u = temps(0.05)
-        f = rng.uniform(260, 900)
-        poser(bulles, np.sin(2 * np.pi * (f * u + f * 5 * u ** 2)) * np.exp(-u * 85) * rng.uniform(0.2, 1), rng.uniform(0.1, 1.45))
-    poser(x, np.tanh(rale * 2.4) + bulles * 0.3, 1.2)
-    return reverberer(x, 1.2, 0.3, 3000)
-
-
-def hurlement():
-    """Le rire se déchire en cri quand il se jette sur sa proie."""
-    t = temps(2.6)
-    a = t / t[-1]
-    couches = np.zeros(len(t))
-    for ecart, force in ((1, 1), (1.06, 0.8), (1.41, 0.7), (0.5, 0.9), (2.12, 0.4)):
-        hauteur = ecart * (95 + 330 * np.sin(np.pi * np.minimum(1, a * 1.15) ** 0.55) + 22 * np.sin(2 * np.pi * 31 * t))
-        couches += voix(hauteur, GORGE_A, 0.5, 0.35) * force
-    cri = np.tanh(couches * 2.6) * np.minimum(1, t / 0.05) * (1 - a) ** 0.6
-    choc = np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-t * 9)) / F) * np.exp(-t * 2.4)
-    x = np.zeros(int(4.2 * F))
-    poser(x, filtre(cri, 70, 6500) + choc * 0.9, 0.02)
-    return reverberer(x, 2.4, 0.45, 3800)
-
-
 def theme_pere_noel():
     """« Vive le vent » (1857) agonisant : cloches fausses en mineur, cœur qui bat, cordes qui grincent et rires lointains."""
     longueur = 54
@@ -305,10 +270,6 @@ def theme_pere_noel():
 def pere_noel(declares):
     global rng
     rng = np.random.default_rng(66)
-    for nom, fabrique, nombre in (("rire_noel", rire, 3), ("souffle_noel", souffle, 3), ("hurlement_noel", hurlement, 2)):
-        for i in range(nombre):
-            ecrire(f"{nom}{i}", fabrique(), 0.9)
-        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
     ecrire("theme_pere_noel", theme_pere_noel())
     declares["theme_pere_noel"] = {"sounds": [{"name": "guetteur:theme_pere_noel", "stream": True, "volume": 0.6, "attenuation_distance": 48}]}
 
@@ -508,30 +469,6 @@ def sursaut_bref():
     return reverberer(np.tanh(x * 1.2), 1.3, 0.25, 4000)
 
 
-def joyeux_noel():
-    """« Ho, ho, ho... Merry Christmas » : voix de synthèse (espeak-ng) ralentie et doublée d'une gorge plus grave."""
-    dit = np.zeros(int(7 * F))
-    quand = 0.05
-    for texte, debit, hauteur, pause in (("Hoh!", 120, 22, 0.12), ("Hoh!", 120, 18, 0.12), ("Hoh!", 105, 12, 0.45), ("Merry", 118, 24, 0.0), ("Christmas!", 100, 16, 0)):
-        brut = subprocess.run(["espeak-ng", "-v", "en-us+m3", "-s", str(debit), "-p", str(hauteur), "-a", "170", "--stdout", texte], capture_output=True, check=True).stdout
-        son = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", "-f", "f32le", "-ac", "1", "-ar", str(F), "-"], input=brut, capture_output=True, check=True).stdout, "<f4")
-        actif = np.flatnonzero(np.abs(son) > 0.02)
-        son = son[actif[0]:actif[-1]]
-        # Bouche plus grande : tout descend d'un cran, un peu plus lentement.
-        n = int(len(son) / 0.8)
-        son = np.interp(np.arange(n) * 0.8, np.arange(len(son)), son)
-        poser(dit, son / np.abs(son).max(), quand)
-        quand += n / F + pause
-    dit = dit[:int((quand + 1.6) * F)]
-    n = len(dit)
-    t = np.arange(n) / F
-    grave = dit * np.sin(2 * np.pi * 41 * t)  # râle qui double chaque syllabe
-    air = filtre(rng.normal(size=n), 700, 4200)
-    force = np.sqrt(np.maximum(0, filtre(dit ** 2, 1, 14)))
-    x = np.tanh(dit * 1.6) + 0.55 * filtre(grave, 40, 1800) + air / air.std() * force * 0.12
-    return reverberer(x, 2.2, 0.22, 2600)
-
-
 def sursauts(declares):
     global rng
     rng = np.random.default_rng(88)
@@ -540,40 +477,10 @@ def sursauts(declares):
         declares[f"sursaut{i}"] = {"sounds": [{"name": f"guetteur:sursaut{i}", "preload": True}]}
     ecrire("sursaut_bref", sursaut_bref(), 0.9)
     declares["sursaut_bref"] = {"sounds": [{"name": "guetteur:sursaut_bref", "preload": True}]}
-    ecrire("joyeux_noel", joyeux_noel(), 0.95)
-    declares["joyeux_noel"] = {"sounds": ["guetteur:joyeux_noel"]}
 
 
-def sanglot():
-    """Une femme qui pleure la bouche pleine d'eau, dans une grotte."""
-    x = np.zeros(int(4.2 * F))
-    quand = 0.1
-    base = rng.uniform(270, 330)
-    for i in range(rng.integers(3, 6)):
-        t = temps(rng.uniform(0.35, 0.75))
-        a = t / t[-1]
-        h = base * (1.12 - 0.3 * a) * (1 + 0.03 * np.sin(2 * np.pi * 6.5 * t))
-        eau = 0.6 + 0.4 * np.sin(2 * np.pi * (17 + 5 * np.sin(9 * t)) * t)
-        poser(x, voix(h, ((480, 70, 1), (1050, 130, 0.5), (2700, 240, 0.25)), 0.9, 0.3) * np.sin(np.pi * a ** 0.6) * eau * 0.6, quand)
-        quand += t[-1] + rng.uniform(0.02, 0.3)
-    for _ in range(9):  # gouttes
-        t = temps(0.12)
-        f0 = rng.uniform(700, 1700)
-        poser(x, np.sin(2 * np.pi * (f0 * t + f0 * 2.2 * t ** 2)) * np.exp(-t * 38) * rng.uniform(0.08, 0.25), rng.uniform(0, 3.9))
-    return reverberer(x, 2.8, 0.45, 3200)
-
-
-def noyee(declares):
-    global rng
-    rng = np.random.default_rng(131)
-    for i in range(3):
-        ecrire(f"noyee{i}", sanglot(), 0.8)
-    declares["noyee"] = {"sounds": [f"guetteur:noyee{i}" for i in range(3)]}
-    t = temps(1.7)
-    x = np.zeros(int(2.6 * F))
-    poser(x, cri(5, t), 0.02)
-    ecrire("noyee_cri", reverberer(x, 2.2, 0.3, 4500), 0.9)
-    declares["noyee_cri"] = {"sounds": ["guetteur:noyee_cri"]}
+# Voix des créatures, fabriquées à part par voix.py : nom et nombre de prises.
+VOIX = {"joyeux_noel": 3, "rire_noel": 3, "souffle_noel": 3, "hurlement_noel": 2, "guetteur_murmure": 3, "guetteur_cri": 2, "krampus_grogne": 3, "krampus_cri": 2, "lutin_rire": 4, "lutin_cri": 2, "mere_rire": 3, "mere_fredonne": 1, "mere_cri": 2, "noyee": 3, "noyee_cri": 1}
 
 
 if __name__ == "__main__":
@@ -591,9 +498,10 @@ if __name__ == "__main__":
     pere_noel(declares)
     montagne(declares)
     sursauts(declares)
-    noyee(declares)
+    for nom, nombre in VOIX.items():
+        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
     for nom, son in declares.items():
-        if nom.startswith(("ambiance", "sursaut")):
+        if nom.startswith(("ambiance", "sursaut", "grelots", "chaines", "theme")) or nom in VOIX:  # rien ne s'écrit quand une créature se fait entendre
             continue
         son["subtitle"] = f"subtitles.guetteur.{nom}"
     (SORTIE / "sounds.json").write_text(json.dumps(declares, indent=2) + "\n")

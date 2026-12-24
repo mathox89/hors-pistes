@@ -25,8 +25,7 @@
       "guetteur:chaines1",
       "guetteur:chaines2",
       "guetteur:chaines3"
-    ],
-    "subtitle": "subtitles.guetteur.chaines"
+    ]
   },
   "grelots": {
     "sounds": [
@@ -34,8 +33,7 @@
       "guetteur:grelots1",
       "guetteur:grelots2",
       "guetteur:grelots3"
-    ],
-    "subtitle": "subtitles.guetteur.grelots"
+    ]
   },
   "ambiance_jour": {
     "sounds": [
@@ -60,23 +58,20 @@
       "guetteur:rire_noel0",
       "guetteur:rire_noel1",
       "guetteur:rire_noel2"
-    ],
-    "subtitle": "subtitles.guetteur.rire_noel"
+    ]
   },
   "souffle_noel": {
     "sounds": [
       "guetteur:souffle_noel0",
       "guetteur:souffle_noel1",
       "guetteur:souffle_noel2"
-    ],
-    "subtitle": "subtitles.guetteur.souffle_noel"
+    ]
   },
   "hurlement_noel": {
     "sounds": [
       "guetteur:hurlement_noel0",
       "guetteur:hurlement_noel1"
-    ],
-    "subtitle": "subtitles.guetteur.hurlement_noel"
+    ]
   },
   "theme_pere_noel": {
     "sounds": [
@@ -86,8 +81,7 @@
         "volume": 0.6,
         "attenuation_distance": 48
       }
-    ],
-    "subtitle": "subtitles.guetteur.theme_pere_noel"
+    ]
   },
   "montagne_vent": {
     "sounds": [
@@ -178,23 +172,22 @@
   },
   "joyeux_noel": {
     "sounds": [
-      "guetteur:joyeux_noel"
-    ],
-    "subtitle": "subtitles.guetteur.joyeux_noel"
+      "guetteur:joyeux_noel0",
+      "guetteur:joyeux_noel1",
+      "guetteur:joyeux_noel2"
+    ]
   },
   "noyee": {
     "sounds": [
       "guetteur:noyee0",
       "guetteur:noyee1",
       "guetteur:noyee2"
-    ],
-    "subtitle": "subtitles.guetteur.noyee"
+    ]
   },
   "noyee_cri": {
     "sounds": [
-      "guetteur:noyee_cri"
-    ],
-    "subtitle": "subtitles.guetteur.noyee_cri"
+      "guetteur:noyee_cri0"
+    ]
   },
   "sursaut5": {
     "sounds": [
@@ -202,6 +195,64 @@
         "name": "guetteur:sursaut5",
         "preload": true
       }
+    ]
+  },
+  "guetteur_murmure": {
+    "sounds": [
+      "guetteur:guetteur_murmure0",
+      "guetteur:guetteur_murmure1",
+      "guetteur:guetteur_murmure2"
+    ]
+  },
+  "guetteur_cri": {
+    "sounds": [
+      "guetteur:guetteur_cri0",
+      "guetteur:guetteur_cri1"
+    ]
+  },
+  "krampus_grogne": {
+    "sounds": [
+      "guetteur:krampus_grogne0",
+      "guetteur:krampus_grogne1",
+      "guetteur:krampus_grogne2"
+    ]
+  },
+  "krampus_cri": {
+    "sounds": [
+      "guetteur:krampus_cri0",
+      "guetteur:krampus_cri1"
+    ]
+  },
+  "lutin_rire": {
+    "sounds": [
+      "guetteur:lutin_rire0",
+      "guetteur:lutin_rire1",
+      "guetteur:lutin_rire2",
+      "guetteur:lutin_rire3"
+    ]
+  },
+  "lutin_cri": {
+    "sounds": [
+      "guetteur:lutin_cri0",
+      "guetteur:lutin_cri1"
+    ]
+  },
+  "mere_rire": {
+    "sounds": [
+      "guetteur:mere_rire0",
+      "guetteur:mere_rire1",
+      "guetteur:mere_rire2"
+    ]
+  },
+  "mere_fredonne": {
+    "sounds": [
+      "guetteur:mere_fredonne0"
+    ]
+  },
+  "mere_cri": {
+    "sounds": [
+      "guetteur:mere_cri0",
+      "guetteur:mere_cri1"
     ]
   }
 }

@@ -111,28 +111,27 @@ HO = "hˈoː"
 
 
 def noel():
-    """« Ho ! Ho ! Ho ! Merry Christmas... » d'un très gros homme, tout près."""
-    x = np.zeros(int(7.5 * F))
+    """« Ho ! Ho ! Ho ! Merry Christmas... » d'un homme énorme, tout près."""
+    x = np.zeros(int(9 * F))
     quand = 0.05
-    for i, h in enumerate((82, 76, 68)):
-        ho = transformer(dire(HO + "!", 1.25 + 0.15 * i), h * rng.uniform(0.97, 1.03), 0.86, 0.04, 1.3)
+    for i, h in enumerate((67, 62, 57)):
+        ho = transformer(dire(HO + "!", 1.5 + 0.19 * i), h * rng.uniform(0.98, 1.02), 0.82, 0, 1.35)
         poser(x, ho, quand)
-        quand += len(ho) / F * 0.86 + 0.05
+        quand += len(ho) / F * 0.88 + 0.06
     quand += 0.35
-    voeux = transformer(dire("mˈɛɹi kɹˈɪsməs.", 1.45, 0.7), 70, 0.87, 0.04, 1.35)
+    voeux = transformer(dire("mˈɛɹi kɹˈɪsməs.", 1.75, 0.6), 60, 0.82, 0, 1.35)
     poser(x, voeux, quand)
-    x = x[:int(quand * F) + len(voeux)]
-    return piece(poitrine(x, 0.9), 1.4, 0.13)
+    return piece(poitrine(x[:int(quand * F) + len(voeux)], 1.1), 1.2, 0.16)
 
 
 def rire_noel():
-    x = np.zeros(int(6 * F))
+    x = np.zeros(int(7 * F))
     quand = 0.03
-    for i, h in enumerate((78, 74, 69, 62)[:rng.integers(3, 5)]):
-        ho = transformer(dire(HO + ".", 1.1 + 0.2 * i, 0.9), h * rng.uniform(0.95, 1.04), 0.84, 0.06, 1.4)
+    for i, h in enumerate((66, 62, 58, 53)[:rng.integers(3, 5)]):
+        ho = transformer(dire(HO + ".", 1.3 + 0.2 * i, 0.9), h * rng.uniform(0.96, 1.03), 0.82, 0.04, 1.4)
         poser(x, ho * (1 - 0.1 * i), quand)
         quand += len(ho) / F * 0.8 + 0.04 + 0.03 * i
-    return piece(poitrine(x[:int((quand + 0.2) * F)], 1.0), 2.0, 0.2)
+    return piece(poitrine(x[:int((quand + 0.2) * F)], 1.1), 2.0, 0.2)
 
 
 def souffle_noel():
@@ -150,8 +149,8 @@ def souffle_noel():
 def murmure():
     phrase = ("aɪ sˈiː jˈuː.", "bɪhˈaɪnd jˈuː.", "dˈoʊnt tˈɜːn ɚɹˈaʊnd.")[murmure.tour % 3]
     murmure.tour += 1
-    a = transformer(dire(phrase, 1.7, 0.6), 60, 0.84, 1)
-    b = transformer(dire(phrase, 1.75, 0.6), 60, 0.95, 1)
+    a = transformer(dire(phrase, 1.7, 0.6), 140, 1.02, 1)
+    b = transformer(dire(phrase, 1.75, 0.6), 140, 1.12, 1)
     x = np.zeros(max(len(a), len(b)) + 4000)
     poser(x, a, 0)
     poser(x, b * 0.5, 0.06)
@@ -163,12 +162,12 @@ murmure.tour = 0
 
 def grogne():
     """Krampus : une gorge de bête, qui roule."""
-    duree = rng.uniform(1.4, 2.1)
-    f0 = tremblant([(0, 44), (0.35, 58), (1, 36)], duree, 0.09)
-    x = tenir("ˈʌː", f0, 0.68, 0.3) + 0.6 * tenir("ˈɔː", f0 * 1.51, 0.62, 0.2)[:len(tenir("ˈʌː", f0, 0.68))]
+    duree = rng.uniform(1.3, 1.9)
+    f0 = tremblant([(0, 88), (0.35, 118), (1, 76)], duree, 0.07)
+    x = tenir("ˈʌː", f0, 0.88, 0.25) + 0.4 * tenir("ˈɔː", f0 * 1.51, 0.84, 0.2)
     t = np.arange(len(x)) / F
-    x *= (0.65 + 0.35 * np.sin(2 * np.pi * np.cumsum(23 + 5 * np.sin(5 * t)) / F)) * np.sin(np.pi * (t / t[-1]) ** 0.6) ** 0.8
-    return piece(np.tanh(2.2 * filtre(x, 40, 4000)), 1.4, 0.2)
+    x *= (0.65 + 0.35 * np.sin(2 * np.pi * np.cumsum(25 + 5 * np.sin(5 * t)) / F)) * np.sin(np.pi * (t / t[-1]) ** 0.6) ** 0.8
+    return piece(np.tanh(2.2 * filtre(x, 70, 5000)), 1.4, 0.2)
 
 
 def rire_lutin():
@@ -235,9 +234,9 @@ SONS = (
     ("joyeux_noel", noel, 3, 0.95), ("rire_noel", rire_noel, 3, 0.9), ("souffle_noel", souffle_noel, 3, 0.8),
     ("hurlement_noel", lambda: piece(cri([(0, 110), (0.25, 235), (0.6, 205), (1, 85)], 2.0, 0.84), 1.8, 0.25), 2, 0.9),
     ("guetteur_murmure", murmure, 3, 0.85),
-    ("guetteur_cri", lambda: piece(cri([(0, 150), (0.12, 330), (0.7, 300), (1, 120)], 1.7, 0.92, tremble=0.08), 2.2, 0.35), 2, 0.9),
+    ("guetteur_cri", lambda: piece(cri([(0, 210), (0.12, 450), (0.7, 410), (1, 190)], 1.6, 1.06, tremble=0.08, double=0.25), 2.2, 0.35), 2, 0.9),
     ("krampus_grogne", grogne, 3, 0.85),
-    ("krampus_cri", lambda: piece(cri([(0, 60), (0.2, 150), (0.65, 125), (1, 45)], 2.1, 0.68, "ˈɑː", 3.2, 0.09, 0.9), 1.8, 0.25), 2, 0.9),
+    ("krampus_cri", lambda: piece(cri([(0, 120), (0.2, 270), (0.65, 235), (1, 95)], 1.9, 0.9, "ˈɑː", 3.0, 0.08, 0.4), 1.8, 0.25), 2, 0.9),
     ("lutin_rire", rire_lutin, 4, 0.8),
     ("lutin_cri", lambda: piece(cri([(0, 330), (0.15, 520), (0.7, 470), (1, 300)], 1.1, 1.28, "ˈiː", 2.2, 0.05, 0.35), 1.3, 0.2), 2, 0.85),
     ("mere_rire", rire_mere, 3, 0.8), ("mere_fredonne", fredonne, 1, 0.7),
@@ -245,12 +244,6 @@ SONS = (
     ("noyee", sanglot, 3, 0.8),
     ("noyee_cri", lambda: piece(cri([(0, 260), (0.1, 480), (0.55, 440), (1, 190)], 1.8, 1.08, tremble=0.09), 2.4, 0.4), 1, 0.9),
 )
-
-
-def declarer(declares):
-    """Déclarés sans sous-titre : aucun texte ne s'affiche quand une créature donne de la voix."""
-    for nom, _, nombre, _ in SONS:
-        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
 
 
 if __name__ == "__main__":

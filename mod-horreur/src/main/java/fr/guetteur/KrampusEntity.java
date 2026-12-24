@@ -2,7 +2,6 @@ package fr.guetteur;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -107,7 +106,7 @@ public class KrampusEntity extends RodeurEntity {
     }
 
     private void reculer(Player joueur) {
-        this.playSound(SoundEvents.GOAT_SCREAMING_HURT, 1.5F, 0.5F);
+        this.playSound(Sons.GROGNEMENT_KRAMPUS, 1.5F, 1.1F);
         if (joueur instanceof ServerPlayer sp) {
             Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
             Histoire.laisserIndice(this, sp, Histoire.REPAIRE);
@@ -156,7 +155,7 @@ public class KrampusEntity extends RodeurEntity {
 
     @Override
     protected void crier() {
-        this.playSound(SoundEvents.GOAT_SCREAMING_PREPARE_RAM, 2F, 0.5F);
+        this.playSound(Sons.CRI_KRAMPUS, 2F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override
@@ -171,11 +170,11 @@ public class KrampusEntity extends RodeurEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.GOAT_SCREAMING_AMBIENT;
+        return Sons.GROGNEMENT_KRAMPUS;
     }
 
     @Override
     public float getVoicePitch() {
-        return 0.5F;
+        return 0.95F + this.random.nextFloat() * 0.1F;
     }
 }

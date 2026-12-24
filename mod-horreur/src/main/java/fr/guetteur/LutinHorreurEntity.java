@@ -2,7 +2,6 @@ package fr.guetteur;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -61,7 +60,7 @@ public class LutinHorreurEntity extends RodeurEntity {
     }
 
     private void rire(float volume) {
-        this.playSound(SoundEvents.WITCH_CELEBRATE, volume, 1.7F + this.random.nextFloat() * 0.25F);
+        this.playSound(Sons.RIRE_LUTIN, volume, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     @Override
@@ -80,8 +79,7 @@ public class LutinHorreurEntity extends RodeurEntity {
 
     @Override
     protected void crier() {
-        rire(2F);
-        this.playSound(SoundEvents.FOX_SCREECH, 1.5F, 0.6F);
+        this.playSound(Sons.CRI_LUTIN, 1.5F, 1F);
     }
 
     @Override
@@ -106,11 +104,11 @@ public class LutinHorreurEntity extends RodeurEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WITCH_AMBIENT;
+        return Sons.RIRE_LUTIN;
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.8F;
+        return 0.95F + this.random.nextFloat() * 0.1F;
     }
 }

@@ -2,10 +2,8 @@ package fr.guetteur;
 
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -51,7 +49,7 @@ public class PereNoelEntity extends RodeurEntity {
             grelots();
         } else if (this.tickCount == 20) {
             // Il s'annonce : on l'entend rire avant de le voir.
-            this.playSound(Sons.RIRE_NOEL, 3F, 0.9F);
+            this.playSound(Sons.RIRE_NOEL, 3F, 1F);
         }
         if (this.repas > 0) {
             manger();
@@ -73,15 +71,6 @@ public class PereNoelEntity extends RodeurEntity {
     @Override
     protected void saluer() {
         this.playSound(Sons.JOYEUX_NOEL, 3F, 0.97F + this.random.nextFloat() * 0.06F);
-        if (this.level() instanceof ServerLevel monde) {
-            Component parole = Component.empty().append(this.getDisplayName().copy().withStyle(ChatFormatting.RED))
-                    .append(" : ").append(Component.translatable("histoire.guetteur.cortege").withStyle(ChatFormatting.ITALIC));
-            for (ServerPlayer joueur : monde.players()) {
-                if (this.distanceTo(joueur) < 45) {
-                    joueur.displayClientMessage(parole, true);
-                }
-            }
-        }
     }
 
     @Override
@@ -195,7 +184,7 @@ public class PereNoelEntity extends RodeurEntity {
         if (enCortege()) {
             return; // Seulement les grelots et sa voix.
         }
-        this.playSound(getAmbientSound(), 2F, 0.9F + this.random.nextFloat() * 0.15F);
+        this.playSound(getAmbientSound(), 2F, 0.96F + this.random.nextFloat() * 0.08F);
     }
 
     @Override

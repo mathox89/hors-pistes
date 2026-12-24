@@ -302,7 +302,7 @@ public final class Quetes {
     /** Un des cadeaux n'était pas vide. */
     private static void pieger(ServerLevel monde, ServerPlayer joueur, BlockPos pos) {
         effrayer(joueur, 3);
-        monde.playSound(null, pos, SoundEvents.WITCH_CELEBRATE, SoundSource.HOSTILE, 2F, 1.8F);
+        monde.playSound(null, pos, Sons.RIRE_LUTIN, SoundSource.HOSTILE, 2F, 1F);
         GestionPeur.definir(joueur, GestionPeur.lire(joueur) + 25);
         if (monde.isNight() && monde.getGameRules().getBoolean(Guetteur.NOEL)) {
             monde.addFreshEntity(GestionPeur.creer(new LutinHorreurEntity(Guetteur.LUTIN_HORREUR, monde), joueur, pos, 1));

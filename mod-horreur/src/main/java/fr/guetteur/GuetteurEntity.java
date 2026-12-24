@@ -297,7 +297,7 @@ public class GuetteurEntity extends RodeurEntity {
     @Override
     protected void crier() {
         if (!this.leurre) {
-            this.playSound(SoundEvents.ENDERMAN_SCREAM, 2F, 0.5F);
+            this.playSound(Sons.CRI_GUETTEUR, 2F, 0.95F + this.random.nextFloat() * 0.1F);
         }
     }
 
@@ -308,6 +308,6 @@ public class GuetteurEntity extends RodeurEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return enChasse() ? SoundEvents.WARDEN_ANGRY : null;
+        return enChasse() ? Sons.MURMURE_GUETTEUR : null;
     }
 }
