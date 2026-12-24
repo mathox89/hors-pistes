@@ -1,0 +1,11 @@
+{
+  "entity.guetteur.guetteur": "The Watcher",
+  "item.guetteur.eclat_ombre": "Shadow Shard",
+  "item.guetteur.talisman": "Vigil Talisman",
+  "item.guetteur.talisman.desc": "Keep it on you. Darkness wears it down.",
+  "item.guetteur.guetteur_spawn_egg": "Watcher Spawn Egg",
+  "gamerule.guetteurJumpscares": "Watcher: full-screen jumpscares",
+  "commands.guetteur.peur": "Fear set to %s",
+  "commands.guetteur.invoquer": "It is here.",
+  "commands.guetteur.echec": "No spot dark enough nearby, or it is already here"
+}

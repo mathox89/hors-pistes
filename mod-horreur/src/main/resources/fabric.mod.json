@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "guetteur",
+  "version": "${version}",
+  "name": "Le Guetteur",
+  "description": "Un mod d'horreur : l'obscurité nourrit ta peur, et ta peur l'attire.",
+  "icon": "assets/guetteur/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.guetteur.Guetteur"],
+    "client": ["fr.guetteur.client.GuetteurClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

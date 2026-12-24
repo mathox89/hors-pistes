@@ -1,0 +1,11 @@
+{
+  "entity.guetteur.guetteur": "Le Guetteur",
+  "item.guetteur.eclat_ombre": "Éclat d'ombre",
+  "item.guetteur.talisman": "Talisman du veilleur",
+  "item.guetteur.talisman.desc": "Garde-le sur toi. Il s'use dans le noir.",
+  "item.guetteur.guetteur_spawn_egg": "Œuf d'apparition du Guetteur",
+  "gamerule.guetteurJumpscares": "Guetteur : jumpscares plein écran",
+  "commands.guetteur.peur": "Peur réglée à %s",
+  "commands.guetteur.invoquer": "Il est là.",
+  "commands.guetteur.echec": "Aucun endroit assez sombre à proximité, ou il est déjà là"
+}
