@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.3.1.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.4.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -79,6 +79,8 @@ revoir depuis l'écran d'accueil.
 Élias gardait la lanterne qui protégeait le village. Une nuit, il s'est endormi : elle s'est éteinte, et une ombre a changé
 les villageois en monstres. Tu reçois son **journal** au début de la partie : à toi de retrouver ses pages et de rallumer
 la lanterne.
+
+Le **guide des crafts** (touche **G**) montre comment fabriquer chaque objet du mod.
 
 La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Une tête sur fond rouge
 marque chaque monstre dès qu'il apparaît (elle clignote quand il te chasse), un point vert les lutins et la mère Noël, un

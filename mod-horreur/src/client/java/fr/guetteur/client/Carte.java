@@ -78,6 +78,17 @@ final class Carte {
         return objectif != null && Quetes.concerne(objectif.chapitre(), objectif.cible().orElse(null), monde, pos);
     }
 
+    /** Recette que le chapitre en cours demande ; null s'il n'y a rien à fabriquer. */
+    static String recetteUtile() {
+        return objectif == null ? null : switch (objectif.chapitre()) {
+            case 3 -> "talisman";
+            case 11 -> "sucre_orge";
+            case 12 -> "boule_neige";
+            case 14 -> "sapin_noel";
+            default -> null;
+        };
+    }
+
     static boolean rituel() {
         return objectif != null && objectif.rituel();
     }
@@ -299,7 +310,8 @@ final class Carte {
         }
         y = bloc(g, police, Component.translatable("histoire.guetteur.titre." + objectif.chapitre()), y, 1, 0xFFFF6A5A);
         y = bloc(g, police, distance == null ? objectif.objectif() : objectif.objectif().copy().append(" (" + distance + ")"), y, 0.85F, 0xFFFFFFFF);
-        bloc(g, police, objectif.conseil(), y, 0.75F, 0xFFD8D0C0);
+        y = bloc(g, police, objectif.conseil(), y, 0.75F, 0xFFD8D0C0);
+        bloc(g, police, Component.translatable("guide.guetteur.touche", GuetteurClient.GUIDE.getTranslatedKeyMessage()), y, 0.75F, 0xFFF0D080);
     }
 
     /** Paragraphe sur fond sombre ; renvoie la hauteur où écrire la suite. */

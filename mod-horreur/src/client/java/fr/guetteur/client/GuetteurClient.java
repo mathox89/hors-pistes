@@ -45,6 +45,8 @@ public class GuetteurClient implements ClientModInitializer {
     private static final Vector3f LUEUR_COTE = new Vector3f(-0.9F, -0.1F, 0.25F).normalize();
     private static final int DUREE_JUMPSCARE = 22;
 
+    static final KeyMapping GUIDE = new KeyMapping("key.guetteur.guide", GLFW.GLFW_KEY_G, "key.categories.guetteur");
+
     private static int peur;
     private static float peurAffichee;
     private static boolean brume;
@@ -79,6 +81,7 @@ public class GuetteurClient implements ClientModInitializer {
         UseBlockCallback.EVENT.register((joueur, monde, main, impact) -> monde.isClientSide && !joueur.isCreative() && !joueur.isSpectator()
                 && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         KeyMapping touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
+        KeyBindingHelper.registerKeyBinding(GUIDE);
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();
@@ -111,6 +114,11 @@ public class GuetteurClient implements ClientModInitializer {
             }
             while (touche.consumeClick()) {
                 Carte.basculer();
+            }
+            while (GUIDE.consumeClick()) {
+                if (client.screen == null && client.level != null) {
+                    client.setScreen(new GuideScreen(Carte.recetteUtile()));
+                }
             }
             Carte.tick(client);
             peurAffichee += (peur - peurAffichee) * 0.08F;

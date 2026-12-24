@@ -163,6 +163,8 @@ public class Guetteur implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((connexion, envoi, serveur) -> {
             ServerPlayer joueur = connexion.player;
             Histoire.oublier(joueur);
+            // Toutes nos fabrications apparaissent aussi dans le livre de recettes du jeu.
+            joueur.awardRecipes(serveur.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(MOD_ID)).toList());
             if (!joueur.getAttachedOrElse(CINEMATIQUE, false) && joueur.serverLevel().getGameRules().getBoolean(HISTOIRE)) {
                 jouerCinematique(joueur);
             }
