@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -95,12 +97,18 @@ final class Finale {
             return;
         }
         ServerLevel monde = joueur.serverLevel();
-        long heure = monde.getDayTime() % 24000;
-        if (heure < 13000 || heure > 20000 || !monde.canSeeSky(sapin)) {
-            joueur.displayClientMessage(Component.translatable("histoire.guetteur.finale.refus"), true);
+        String refus = joueur.isCreative() ? "creatif" : monde.getDifficulty() == Difficulty.PEACEFUL ? "paisible" : monde.canSeeSky(sapin) ? null : "refus";
+        if (refus != null) {
+            prevenir(joueur, refus);
             return;
         }
         Finale f = new Finale(joueur, sapin.immutable());
+        long heure = monde.getDayTime() % 24000;
+        if (heure < 13000 || heure > 20000) {
+            // L'Ombre n'attend pas le soir : elle l'apporte.
+            monde.setDayTime(monde.getDayTime() - heure + (heure < 13000 ? 14000 : 38000));
+            f.dire("nuit");
+        }
         f.barre.addPlayer(joueur);
         f.barre.setProgress(0);
         EN_COURS.put(joueur.getUUID(), f);
@@ -111,6 +119,56 @@ final class Finale {
         }
     }
 
+    /** Explique, dans le chat et en rouge, pourquoi rien ne se passe. */
+    static void prevenir(ServerPlayer joueur, String cle) {
+        joueur.sendSystemMessage(Component.translatable("histoire.guetteur.finale." + cle).withStyle(ChatFormatting.RED));
+    }
+
+    /** Commande : dresse un sapin à côté du joueur si besoin et fait venir l'Ombre, sans les vagues. Réservé à la fin de l'histoire. */
+    static boolean provoquer(ServerPlayer joueur) {
+        if (enCours(joueur)) {
+            return false;
+        }
+        if (Histoire.chapitre(joueur) < Histoire.DERNIER_NOEL) {
+            prevenir(joueur, "trop_tot");
+            return false;
+        }
+        ServerLevel monde = joueur.serverLevel();
+        Block sapin = Decorations.BLOCS.get("sapin_noel");
+        BlockPos place = null;
+        for (BlockPos pos : BlockPos.withinManhattan(joueur.blockPosition(), 8, 4, 8)) {
+            if (!monde.canSeeSky(pos)) {
+                continue;
+            }
+            if (monde.getBlockState(pos).is(sapin)) {
+                place = pos.immutable();
+                break;
+            }
+            if (place == null && pos.distManhattan(joueur.blockPosition()) >= 3 && monde.getBlockState(pos).canBeReplaced() && GestionPeur.placeLibre(monde, pos)) {
+                place = pos.immutable();
+            }
+        }
+        if (place == null) {
+            prevenir(joueur, "refus");
+            return false;
+        }
+        if (joueur.isCreative() || monde.getDifficulty() == Difficulty.PEACEFUL) {
+            commencer(joueur, place); // Dira pourquoi c'est impossible.
+            return false;
+        }
+        if (!monde.getBlockState(place).is(sapin)) {
+            monde.setBlockAndUpdate(place, sapin.defaultBlockState());
+        }
+        if (Histoire.chapitre(joueur) != Histoire.DERNIER_NOEL) {
+            Histoire.atteindre(joueur, Histoire.DERNIER_NOEL);
+        }
+        if (Quetes.progres(joueur) == 0) {
+            joueur.setAttached(Guetteur.PROGRES, (int) GuetteurEntity.VIE_OMBRE);
+        }
+        commencer(joueur, place);
+        return enCours(joueur);
+    }
+
     /** Passe les vagues : il ne reste que l'Ombre. */
     private void affronterOmbre() {
         this.ticks = ARRIVEE_OMBRE - REPIT;
@@ -118,7 +176,7 @@ final class Finale {
         this.barre.setName(Component.translatable("histoire.guetteur.finale.nom"));
         this.barre.setColor(BossEvent.BossBarColor.RED);
         this.barre.setProgress(vieOmbre() / GuetteurEntity.VIE_OMBRE);
-        dire("reprise");
+        dire(vieOmbre() < GuetteurEntity.VIE_OMBRE ? "reprise" : "face");
     }
 
     private float vieOmbre() {
@@ -154,7 +212,7 @@ final class Finale {
         Vec3 place = this.sapin.above().getBottomCenter();
         for (BlockPos pos : BlockPos.withinManhattan(this.sapin, 4, 2, 4)) {
             if (pos.distManhattan(this.sapin) >= 2 && GestionPeur.placeLibre(this.monde, pos)) {
-                place = pos.getBottomCenter();
+                place = pos.getBottomCenter().add(0, GestionPeur.neige(this.monde, pos), 0);
                 break;
             }
         }
@@ -223,7 +281,14 @@ final class Finale {
     }
 
     private void appelerOmbre(float vie) {
-        if (this.ticks % 10 == 0 && GestionPeur.placer(this.joueur, Creature.GUETTEUR, 8, 16, 15, 1) instanceof GuetteurEntity venu) {
+        if (this.ticks % 10 != 0) {
+            return;
+        }
+        GuetteurEntity venu = (GuetteurEntity) GestionPeur.placer(this.joueur, Creature.GUETTEUR, 8, 16, 15, 1);
+        if (venu == null) {
+            venu = forcerVenue();
+        }
+        if (venu != null) {
             venu.devenirOmbre(vie);
             oublier();
             this.ombre = venu;
@@ -231,6 +296,22 @@ final class Finale {
             this.barre.setName(Component.translatable("histoire.guetteur.finale.nom"));
             this.barre.setColor(BossEvent.BossBarColor.RED);
         }
+    }
+
+    /** Terrain difficile : elle se glisse partout où elle tient debout, même tout près. */
+    private GuetteurEntity forcerVenue() {
+        GuetteurEntity venu = Guetteur.ENTITE.create(this.monde);
+        if (venu != null) {
+            venu.moveTo(this.joueur.position());
+            for (int angle = 0; angle < 360; angle += 30) {
+                if (venu.rejoindre(this.joueur, angle, 10)) {
+                    venu.definirPhase(1);
+                    this.monde.addFreshEntity(venu);
+                    return venu;
+                }
+            }
+        }
+        return null;
     }
 
     private void combattre() {

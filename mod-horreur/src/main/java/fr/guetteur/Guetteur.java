@@ -229,6 +229,9 @@ public class Guetteur implements ModInitializer {
                             return 1;
                         })));
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
+                Commands.literal("ombre").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
+                        .executes(c -> Finale.provoquer(c.getSource().getPlayerOrException()) ? 1 : 0)));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("guetteur").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("peur").then(Commands.argument("niveau", IntegerArgumentType.integer(0, 100))
                                 .executes(c -> {

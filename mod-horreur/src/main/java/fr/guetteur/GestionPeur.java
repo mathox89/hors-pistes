@@ -197,18 +197,24 @@ public final class GestionPeur {
         return !joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80)).isEmpty();
     }
 
+    /** Épaisseur de neige à cet endroit : on se tient dessus, pas dedans. */
+    static double neige(ServerLevel monde, BlockPos pos) {
+        BlockState etat = monde.getBlockState(pos);
+        return etat.is(Blocks.SNOW) ? Math.max(0, etat.getCollisionShape(monde, pos).max(Direction.Axis.Y)) : 0;
+    }
+
     static boolean placeLibre(ServerLevel monde, BlockPos pos) {
         BlockPos sol = pos.below();
         return monde.getBlockState(sol).isFaceSturdy(monde, sol, Direction.UP)
                 && monde.getFluidState(pos).isEmpty()
-                && monde.noCollision(Guetteur.ENTITE.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)
+                && monde.noCollision(Guetteur.ENTITE.getSpawnAABB(pos.getX() + 0.5, pos.getY() + neige(monde, pos), pos.getZ() + 0.5)
                         .expandTowards(0, 0.8, 0));
     }
 
     /** Place une créature face au joueur, sans encore l'ajouter au monde. */
     static <T extends RodeurEntity> T creer(T rodeur, ServerPlayer joueur, BlockPos pos, int phase) {
         rodeur.definirPhase(phase);
-        rodeur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        rodeur.moveTo(pos.getX() + 0.5, pos.getY() + neige(joueur.serverLevel(), pos), pos.getZ() + 0.5, 0, 0);
         rodeur.lookAt(joueur, 360, 360);
         rodeur.setYHeadRot(rodeur.getYRot());
         rodeur.setYBodyRot(rodeur.getYRot());

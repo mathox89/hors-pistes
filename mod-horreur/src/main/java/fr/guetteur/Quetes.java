@@ -187,7 +187,13 @@ public final class Quetes {
     private static boolean utiliser(ServerPlayer joueur, BlockPos pos) {
         ServerLevel monde = joueur.serverLevel();
         int chapitre = Histoire.chapitre(joueur);
-        if (!Histoire.active(joueur) || joueur.isCreative()) {
+        if (!Histoire.active(joueur)) {
+            return false;
+        }
+        if (!Finale.enCours(joueur)) {
+            conseillerSapin(joueur, chapitre, monde.getBlockState(pos));
+        }
+        if (joueur.isCreative() && chapitre != Histoire.DERNIER_NOEL) {
             return false;
         }
         BlockPos lieu = lieu(joueur);
@@ -210,6 +216,18 @@ public final class Quetes {
             delivrer(joueur, lieu);
         }
         return true;
+    }
+
+    /** Un clic sur le mauvais sapin, ou au mauvais moment, dit quoi faire au lieu de ne rien faire. */
+    private static void conseillerSapin(ServerPlayer joueur, int chapitre, BlockState etat) {
+        boolean grand = etat.is(Decorations.BLOCS.get("sapin_noel"));
+        if (chapitre == Histoire.DERNIER_NOEL && (etat.is(Decorations.BLOCS.get("petit_sapin")) || etat.is(Blocks.SPRUCE_LEAVES))) {
+            Finale.prevenir(joueur, "mauvais_sapin");
+        } else if (grand && chapitre > Histoire.DEBUT && chapitre < Histoire.DERNIER_NOEL) {
+            Finale.prevenir(joueur, "trop_tot");
+        } else if (grand && chapitre == Histoire.JOYEUX_NOEL) {
+            Finale.prevenir(joueur, "deja");
+        }
     }
 
     private static void rallumer(ServerPlayer joueur, BlockPos lieu) {
