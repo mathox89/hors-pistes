@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.2.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.3.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -91,7 +91,18 @@ raconte l'histoire en détail. Chaque joueur avance à son rythme, en survie et 
 4. Jeter un biscuit au Père Noël, que le talisman arrête à quelques pas
 5. Poser des torches pour que Krampus lâche la lanterne
 6. Rallumer la lanterne et tenir 70 secondes près d'elle, la nuit, à ciel ouvert
-7. Choisir le sort du Guetteur : il y a deux fins
+7. Choisir le sort du Guetteur : pardon ou vengeance
+
+Puis vient la suite, la même pour les deux choix :
+
+8. Rallumer les 4 veilleuses des chemins
+9. Retrouver les 5 cadeaux perdus par les enfants (l'un d'eux est piégé)
+10. Guérir 3 lutins possédés, la nuit, en leur offrant un sucre d'orge (clic droit)
+11. Fabriquer une boule à neige et l'offrir à la mère Noël possédée
+12. Entrer dans le repaire de Krampus, lui prendre la clé et délivrer Lila, Tom et Nino
+13. Dresser un grand sapin dehors, clic droit dessus la nuit, repousser les vagues et vaincre l'Ombre
+
+Pour l'Ombre, prévoir une épée et une armure en fer. Rester près du sapin soigne.
 
 Si une créature est attendue, essayer de dormir la fait venir.
 
@@ -120,7 +131,7 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur peur <0-100>` : règle ta peur
 - `/guetteur invoquer [guetteur|pere_noel|krampus|lutin|mere_noel]` : fait apparaître une créature près de toi, la nuit ou dans le noir
 - `/guetteur phase <0-3>` : règle la phase
-- `/guetteur histoire <0-8>` : va à un chapitre (0 recommence, 7 et 8 sont les deux fins)
+- `/guetteur histoire <0-15>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite)
 - `/gamerule guetteurHistoire false` : désactive l'histoire
 - `/guetteur cinematique` : rejoue la cinématique
 - `/guetteur evenement <nom>` : déclenche une manifestation

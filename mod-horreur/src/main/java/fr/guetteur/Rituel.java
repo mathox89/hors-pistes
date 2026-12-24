@@ -155,7 +155,7 @@ final class Rituel {
     }
 
     private void apparitionElias() {
-        chasserLesCreatures();
+        GestionPeur.disperser(this.joueur, this.elias);
         this.barre.removeAllPlayers();
         this.joueur.connection.send(new ClientboundStopSoundPacket(Sons.RITUEL.getLocation(), null));
         this.joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
@@ -223,15 +223,9 @@ final class Rituel {
         if (!this.joueur.hasDisconnected()) {
             this.joueur.connection.send(new ClientboundStopSoundPacket(Sons.RITUEL.getLocation(), null));
         }
-        chasserLesCreatures();
+        GestionPeur.disperser(this.joueur, this.elias);
         if (this.elias != null && !this.elias.isRemoved()) {
             this.elias.disparaitre();
-        }
-    }
-
-    private void chasserLesCreatures() {
-        for (RodeurEntity r : this.monde.getEntitiesOfClass(RodeurEntity.class, this.joueur.getBoundingBox().inflate(80), e -> e != this.elias)) {
-            r.disparaitre();
         }
     }
 }

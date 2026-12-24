@@ -98,6 +98,7 @@ public class Guetteur implements ModInitializer {
 
     public static final Item JOURNAL = item("journal", new JournalItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final Item PAGE = item("page_journal", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final Item CLE = item("cle", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
@@ -114,6 +115,15 @@ public class Guetteur implements ModInitializer {
     /** Tonneau du campement d'Élias, une fois dressé. */
     public static final AttachmentType<BlockPos> CAMP = AttachmentRegistry.<BlockPos>builder()
             .persistent(BlockPos.CODEC).copyOnDeath().buildAndRegister(id("camp"));
+
+    /** Endroit du chapitre en cours et nombre d'étapes faites : voir {@link Quetes}. */
+    public static final AttachmentType<BlockPos> LIEU = AttachmentRegistry.<BlockPos>builder()
+            .persistent(BlockPos.CODEC).copyOnDeath().buildAndRegister(id("lieu"));
+    public static final AttachmentType<Integer> PROGRES = AttachmentRegistry.<Integer>builder()
+            .persistent(Codec.INT).copyOnDeath().buildAndRegister(id("progres"));
+    /** Fin choisie avec Élias : vrai s'il a été pardonné. */
+    public static final AttachmentType<Boolean> PARDON = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("pardon"));
 
     /** Vrai dès que le joueur a vu la cinématique dans ce monde. */
     public static final AttachmentType<Boolean> CINEMATIQUE = AttachmentRegistry.<Boolean>builder()
@@ -160,6 +170,8 @@ public class Guetteur implements ModInitializer {
         Decorations.initialiser();
         Evenements.initialiser();
         Rituel.initialiser();
+        Quetes.initialiser();
+        Finale.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
         EntitySleepEvents.ALLOW_SLEEPING.register((dormeur, lit) ->
                 dormeur instanceof ServerPlayer joueur && Histoire.troublerSommeil(joueur) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
@@ -208,7 +220,7 @@ public class Guetteur implements ModInitializer {
                             jouerCinematique(c.getSource().getPlayerOrException());
                             return 1;
                         }))
-                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, 8))
+                        .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.JOYEUX_NOEL))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
                                     Histoire.atteindre(c.getSource().getPlayerOrException(), chapitre);

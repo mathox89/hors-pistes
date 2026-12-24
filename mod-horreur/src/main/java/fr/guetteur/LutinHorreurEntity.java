@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /** Petit, rapide et bondissant : il rit, puis il saute au visage. */
@@ -91,6 +92,11 @@ public class LutinHorreurEntity extends RodeurEntity {
     @Override
     protected float gardePlafond() {
         return 0;
+    }
+
+    @Override
+    protected Item remede() {
+        return Quetes.objet("sucre_orge");
     }
 
     @Override

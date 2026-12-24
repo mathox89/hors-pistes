@@ -19,7 +19,7 @@ public class TalismanItem extends Item {
     public static boolean proteger(ServerPlayer joueur, int usure) {
         Inventory inventaire = joueur.getInventory();
         // Rallumée et pardonnée, la lanterne protège sans jamais s'user.
-        if (Histoire.chapitre(joueur) == Histoire.FIN_PARDON && inventaire.contains(pile -> pile.is(Guetteur.LANTERNE))) {
+        if ((Histoire.chapitre(joueur) == Histoire.FIN_PARDON || joueur.getAttachedOrElse(Guetteur.PARDON, false)) && inventaire.contains(pile -> pile.is(Guetteur.LANTERNE))) {
             return true;
         }
         for (int i = 0; i < inventaire.getContainerSize(); i++) {

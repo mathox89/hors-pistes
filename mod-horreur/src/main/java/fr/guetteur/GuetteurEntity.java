@@ -2,6 +2,8 @@ package fr.guetteur;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Observe d'abord : figé quand on le regarde, il s'approche dès qu'on détourne les yeux.
@@ -29,6 +32,9 @@ public class GuetteurEntity extends RodeurEntity {
     /** Silhouette lointaine : visible même de jour, s'évanouit dès qu'on la fixe ou l'approche. */
     private boolean lointain;
     private int ticksFixe;
+    static final float VIE_OMBRE = 90;
+    /** Dernière nuit : la forme géante, qui se bat jusqu'au bout. */
+    private boolean ombre;
     /** Dernier chapitre : le joueur qui doit décider de son sort. */
     private ServerPlayer juge;
 
@@ -64,9 +70,28 @@ public class GuetteurEntity extends RodeurEntity {
         this.setCustomName(Component.literal("Élias"));
     }
 
+    void devenirOmbre(float vie) {
+        this.ombre = true;
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(VIE_OMBRE);
+        this.getAttribute(Attributes.SCALE).setBaseValue(1.6);
+        this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        this.setHealth(vie);
+        this.setCustomName(Component.translatable("histoire.guetteur.finale.nom"));
+        chasser();
+    }
+
+    /** Se fond dans le noir et ressort dans le dos du joueur. */
+    void surgir(ServerPlayer joueur) {
+        Vec3 dos = joueur.position().subtract(Vec3.directionFromRotation(0, joueur.getYRot()).scale(5));
+        ((ServerLevel) this.level()).sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 2, this.getZ(), 50, 0.4, 1.2, 0.4, 0.02);
+        if (this.randomTeleport(dos.x, dos.y + 1, dos.z, false)) {
+            this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.4F);
+        }
+    }
+
     @Override
     protected boolean intouchable() {
-        return this.lointain || this.juge != null;
+        return this.lointain || this.ombre || this.juge != null;
     }
 
     @Override
@@ -96,7 +121,7 @@ public class GuetteurEntity extends RodeurEntity {
         if (vu && this.level().getNearestPlayer(this, 64) instanceof ServerPlayer joueur && !joueur.isCreative()) {
             if (Histoire.chapitre(joueur) == Histoire.RENCONTRE) {
                 Histoire.laisserIndice(this, joueur, Histoire.RENCONTRE);
-            } else if (!Rituel.enCours(joueur)) {
+            } else if (!Histoire.epreuve(joueur)) {
                 joueur.sendSystemMessage(Component.translatable("histoire.guetteur.parti").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
                 Histoire.rappeler(joueur);
             }
@@ -172,12 +197,14 @@ public class GuetteurEntity extends RodeurEntity {
     @Override
     protected void apresCoup(ServerPlayer joueur) {
         joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
-        disparaitre();
+        if (!this.ombre) {
+            disparaitre();
+        }
     }
 
     @Override
     protected int dureeChasse() {
-        return 20 * 20;
+        return this.ombre ? Integer.MAX_VALUE : 20 * 20;
     }
 
     @Override

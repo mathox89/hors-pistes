@@ -19,6 +19,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
@@ -73,6 +76,8 @@ public class GuetteurClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = true);
 
+        UseBlockCallback.EVENT.register((joueur, monde, main, impact) -> monde.isClientSide && !joueur.isCreative() && !joueur.isSpectator()
+                && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         KeyMapping touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {

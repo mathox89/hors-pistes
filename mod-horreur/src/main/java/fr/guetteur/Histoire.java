@@ -50,6 +50,14 @@ public final class Histoire {
     static final int LANTERNE = 6;
     static final int FIN_PARDON = 7;
     static final int FIN_OMBRE = 8;
+    // La suite, commune aux deux fins : voir Quetes et Finale.
+    static final int VEILLEUSES = 9;
+    static final int JOUETS = 10;
+    static final int LUTINS = 11;
+    static final int MERE_NOEL = 12;
+    static final int REPAIRE = 13;
+    static final int DERNIER_NOEL = 14;
+    static final int JOYEUX_NOEL = 15;
 
     /** Secondes de survie avant que le journal n'apparaisse. */
     private static final int DELAI_DEBUT = 5;
@@ -68,7 +76,7 @@ public final class Histoire {
         return joueur.getAttachedOrElse(Guetteur.CHAPITRE, DEBUT);
     }
 
-    private static boolean active(ServerPlayer joueur) {
+    static boolean active(ServerPlayer joueur) {
         return joueur.serverLevel().getGameRules().getBoolean(Guetteur.HISTOIRE);
     }
 
@@ -101,9 +109,13 @@ public final class Histoire {
                     atteindre(joueur, LANTERNE);
                 }
             }
-            default -> {
-            }
+            default -> Quetes.chaqueSeconde(monde, joueur);
         }
+    }
+
+    /** Une épreuve chronométrée est en cours : elle a sa propre mise en scène. */
+    static boolean epreuve(ServerPlayer joueur) {
+        return Rituel.enCours(joueur) || Finale.enCours(joueur);
     }
 
     static void atteindre(ServerPlayer joueur, int chapitre) {
@@ -112,7 +124,17 @@ public final class Histoire {
             donner(joueur, new ItemStack(Guetteur.LANTERNE));
             chapitre = LANTERNE;
         }
+        if (chapitre >= LUTINS && chapitre <= REPAIRE && !joueur.serverLevel().getGameRules().getBoolean(Guetteur.NOEL)) {
+            chapitre = DERNIER_NOEL;
+        }
         joueur.setAttached(Guetteur.CHAPITRE, chapitre);
+        joueur.removeAttached(Guetteur.LIEU);
+        joueur.removeAttached(Guetteur.PROGRES);
+        if (chapitre <= CAMPEMENT) {
+            // Histoire recommencée : l'ancien campement est déjà vidé.
+            joueur.removeAttached(Guetteur.CAMP);
+            joueur.removeAttached(Guetteur.PARDON);
+        }
         if (chapitre == DEBUT) {
             return;
         }
@@ -155,7 +177,7 @@ public final class Histoire {
     private static ObjectifPayload objectif(ServerPlayer joueur) {
         ServerLevel monde = joueur.serverLevel();
         if (!active(joueur)) {
-            return new ObjectifPayload(Component.empty(), Component.empty(), Component.empty(), Optional.empty(), false);
+            return new ObjectifPayload(-1, Component.empty(), Component.empty(), Optional.empty(), false);
         }
         int chapitre = chapitre(joueur);
         String conseil = "conseil." + chapitre;
@@ -166,11 +188,24 @@ public final class Histoire {
             conseil = "pause.paisible";
         } else if (joueur.isCreative() || joueur.isSpectator()) {
             conseil = "pause.creatif";
-        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre < FIN_PARDON) {
+        } else if (monde.dimension() != Level.OVERWORLD && chapitre != TALISMAN && chapitre != JOYEUX_NOEL) {
             conseil = "pause.dimension";
         } else if (indice != null) {
-            conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : "ramasse.page";
+            conseil = indice.getItem().is(Guetteur.LANTERNE) ? "ramasse.lanterne" : indice.getItem().is(Guetteur.CLE) ? "ramasse.cle" : "ramasse.page";
             cible = indice.blockPosition();
+        } else if (Finale.enCours(joueur)) {
+            conseil = "finale.conseil";
+        } else if (Quetes.aUnLieu(chapitre)) {
+            cible = Quetes.lieu(joueur);
+            if (cible == null) {
+                conseil = "lieu_absent";
+            } else if (chapitre == REPAIRE && Quetes.possede(joueur, Guetteur.CLE)) {
+                conseil = "ouvre_cage";
+            }
+        } else if (chapitre == LUTINS && !Quetes.possede(joueur, Quetes.objet("sucre_orge"))) {
+            conseil = "sucre_absent";
+        } else if (chapitre == MERE_NOEL && !Quetes.possede(joueur, Quetes.objet("boule_neige"))) {
+            conseil = "boule_absente";
         } else if (Rituel.enCours(joueur)) {
             conseil = Rituel.eliasPresent(joueur) ? "choix" : "tiens_bon";
         } else if (chapitre == CAMPEMENT) {
@@ -184,14 +219,17 @@ public final class Histoire {
             conseil = "ingredients";
         } else if (chapitre == LANTERNE && !joueur.getInventory().contains(pile -> pile.is(Guetteur.LANTERNE))) {
             conseil = "lanterne_perdue";
-        } else if ((attendue(joueur) != null || chapitre == LANTERNE) && !monde.isNight()) {
+        } else if ((attendue(joueur) != null || chapitre == LANTERNE || chapitre == DERNIER_NOEL && Quetes.possede(joueur, Quetes.objet("sapin_noel"))) && !monde.isNight()) {
             conseil = "attends_nuit";
             // Un jour dure 20 minutes ; la nuit tombe à 13000.
             details = new Object[] {1 + Math.floorMod(13000 - monde.getDayTime(), 24000L) / 1200};
         }
-        return new ObjectifPayload(Component.translatable("histoire.guetteur.titre." + chapitre),
-                Component.translatable("histoire.guetteur.objectif." + chapitre),
-                Component.translatable("histoire.guetteur." + conseil, details), Optional.ofNullable(cible), Rituel.enCours(joueur));
+        MutableComponent objectif = Component.translatable("histoire.guetteur.objectif." + chapitre);
+        if (Quetes.total(chapitre) > 0) {
+            objectif.append(" " + Quetes.progres(joueur) + "/" + Quetes.total(chapitre));
+        }
+        return new ObjectifPayload(chapitre, objectif,
+                Component.translatable("histoire.guetteur." + conseil, details), Optional.ofNullable(cible), epreuve(joueur));
     }
 
     /** L'objet laissé par une créature et pas encore ramassé, ou null. */
@@ -199,6 +237,7 @@ public final class Histoire {
         Item attendu = switch (chapitre(joueur)) {
             case RENCONTRE, ANSELME -> Guetteur.PAGE;
             case KRAMPUS -> Guetteur.LANTERNE;
+            case REPAIRE -> Guetteur.CLE;
             default -> null;
         };
         if (attendu == null) {
@@ -253,7 +292,7 @@ public final class Histoire {
             return;
         }
         source.indiceLaisse = true;
-        Item indice = chapitre == KRAMPUS ? Guetteur.LANTERNE : Guetteur.PAGE;
+        Item indice = chapitre == KRAMPUS ? Guetteur.LANTERNE : chapitre == REPAIRE ? Guetteur.CLE : Guetteur.PAGE;
         Vec3 lieu = source.distanceTo(joueur) > PORTEE_INDICE ? joueur.position() : source.position();
         ItemEntity objet = new ItemEntity(source.level(), lieu.x, lieu.y + 0.5, lieu.z, new ItemStack(indice), 0, 0.1, 0);
         objet.setGlowingTag(true);
@@ -278,6 +317,8 @@ public final class Histoire {
             case RENCONTRE -> Creature.GUETTEUR;
             case ANSELME -> Creature.PERE_NOEL;
             case KRAMPUS -> Creature.KRAMPUS;
+            case LUTINS -> Creature.LUTIN;
+            case MERE_NOEL -> Creature.MERE_NOEL;
             default -> null;
         };
     }
@@ -293,7 +334,8 @@ public final class Histoire {
                     .append("\n\n").append(Component.translatable("histoire.guetteur.resume." + resume))));
         }
         for (int i = CAMPEMENT; i <= chapitre; i++) {
-            if (i == FIN_PARDON && chapitre == FIN_OMBRE) {
+            boolean pardon = chapitre == FIN_PARDON || chapitre > FIN_OMBRE && joueur.getAttachedOrElse(Guetteur.PARDON, true);
+            if (i == (pardon ? FIN_OMBRE : FIN_PARDON)) {
                 continue;
             }
             MutableComponent page = Component.empty()
@@ -368,16 +410,38 @@ public final class Histoire {
         return null;
     }
 
-    private static BlockPos surface(ServerLevel monde, BlockPos colonne) {
+    /** Case naturelle, plane et libre sur trois blocs, de préférence à la hauteur du joueur ; null si rien ne convient. */
+    static BlockPos solNaturel(ServerLevel monde, ServerPlayer joueur, int min, int max) {
+        RandomSource hasard = joueur.getRandom();
+        for (int essai = 0; essai < 120; essai++) {
+            double angle = hasard.nextDouble() * Math.PI * 2;
+            double distance = min + hasard.nextDouble() * (max - min);
+            BlockPos colonne = BlockPos.containing(joueur.getX() + Math.cos(angle) * distance, 0, joueur.getZ() + Math.sin(angle) * distance);
+            if (!monde.isLoaded(colonne)) {
+                continue;
+            }
+            BlockPos sol = surface(monde, colonne);
+            if ((essai >= 90 || Math.abs(sol.getY() - joueur.getY()) <= 12) && constructible(monde, sol) && monde.isEmptyBlock(sol.above(2))) {
+                return sol;
+            }
+        }
+        return null;
+    }
+
+    static BlockPos surface(ServerLevel monde, BlockPos colonne) {
         BlockPos pos = monde.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, colonne);
         // Les couches de neige sont remplacées, pas recouvertes.
         return monde.getBlockState(pos.below()).is(Blocks.SNOW) ? pos.below() : pos;
     }
 
     private static boolean constructible(ServerLevel monde, BlockPos pos) {
+        return surface(monde, pos).equals(pos) && monde.isEmptyBlock(pos.above()) && naturel(monde, pos);
+    }
+
+    /** Terrain à découvert : ni eau, ni arbre, ni construction. */
+    static boolean naturel(ServerLevel monde, BlockPos pos) {
         BlockState sol = monde.getBlockState(pos.below());
-        return surface(monde, pos).equals(pos) && monde.getBlockState(pos).canBeReplaced() && monde.getFluidState(pos).isEmpty()
-                && monde.isEmptyBlock(pos.above())
+        return monde.getBlockState(pos).canBeReplaced() && monde.getFluidState(pos).isEmpty()
                 && (sol.is(BlockTags.DIRT) || sol.is(BlockTags.SAND) || sol.is(BlockTags.BASE_STONE_OVERWORLD) || sol.is(Blocks.SNOW_BLOCK));
     }
 }

@@ -3,6 +3,7 @@ package fr.guetteur;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -77,10 +78,25 @@ public class KrampusEntity extends RodeurEntity {
         }
     }
 
+    @Override
+    protected boolean attenduePar(ServerPlayer joueur) {
+        return super.attenduePar(joueur) || Histoire.chapitre(joueur) == Histoire.REPAIRE;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (source.getEntity() instanceof ServerPlayer sp) {
+            Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
+            Histoire.laisserIndice(this, sp, Histoire.REPAIRE);
+        }
+    }
+
     private void reculer(Player joueur) {
         this.playSound(SoundEvents.GOAT_SCREAMING_HURT, 1.5F, 0.5F);
         if (joueur instanceof ServerPlayer sp) {
             Histoire.laisserIndice(this, sp, Histoire.KRAMPUS);
+            Histoire.laisserIndice(this, sp, Histoire.REPAIRE);
         }
         if (++this.reculs > RECULS_MAX) {
             disparaitre();

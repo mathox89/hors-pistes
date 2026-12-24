@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import fr.guetteur.Guetteur;
 import fr.guetteur.HabitantEntity;
 import fr.guetteur.ObjectifPayload;
+import fr.guetteur.Quetes;
 import fr.guetteur.RenneEntity;
 import fr.guetteur.RodeurEntity;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -71,6 +73,11 @@ final class Carte {
         objectif = nouveau;
     }
 
+    /** Clic droit réservé à l'histoire : l'objet tenu en main ne doit pas servir en même temps. */
+    static boolean reserve(Level monde, BlockPos pos) {
+        return objectif != null && Quetes.concerne(objectif.chapitre(), objectif.cible().orElse(null), monde, pos);
+    }
+
     static boolean rituel() {
         return objectif != null && objectif.rituel();
     }
@@ -91,7 +98,7 @@ final class Carte {
     }
 
     private static boolean affichee(Minecraft client) {
-        return visible && objectif != null && !objectif.titre().getString().isEmpty();
+        return visible && objectif != null && objectif.chapitre() >= 0;
     }
 
     /** Relit quelques colonnes de terrain par tick : une carte entière en moins d'une seconde. */
@@ -290,7 +297,7 @@ final class Carte {
         if (tempsAlerte > 0) {
             y = bloc(g, police, alerte, y, 1, tempsAlerte % 20 < 10 ? 0xFFFF3030 : 0xFFFFE04A);
         }
-        y = bloc(g, police, objectif.titre(), y, 1, 0xFFFF6A5A);
+        y = bloc(g, police, Component.translatable("histoire.guetteur.titre." + objectif.chapitre()), y, 1, 0xFFFF6A5A);
         y = bloc(g, police, distance == null ? objectif.objectif() : objectif.objectif().copy().append(" (" + distance + ")"), y, 0.85F, 0xFFFFFFFF);
         bloc(g, police, objectif.conseil(), y, 0.75F, 0xFFD8D0C0);
     }

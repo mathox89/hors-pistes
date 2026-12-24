@@ -115,8 +115,8 @@ public final class GestionPeur {
 
         Histoire.chaqueSeconde(monde, joueur);
         Histoire.montrerObjectif(joueur);
-        if (Rituel.enCours(joueur)) {
-            return; // Le rituel a sa propre mise en scène.
+        if (Histoire.epreuve(joueur)) {
+            return; // Elle a sa propre mise en scène.
         }
 
         RandomSource hasard = joueur.getRandom();
@@ -183,6 +183,13 @@ public final class GestionPeur {
         if (monde.isLoaded(torche) && estTorche(monde.getBlockState(torche))) {
             monde.destroyBlock(torche, true);
             monde.playSound(null, torche, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 0.8F);
+        }
+    }
+
+    /** Chasse toutes les créatures autour du joueur, sauf une éventuelle. */
+    static void disperser(ServerPlayer joueur, RodeurEntity sauf) {
+        for (RodeurEntity r : joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80), e -> e != sauf && e.isAlive())) {
+            r.disparaitre();
         }
     }
 

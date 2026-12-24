@@ -15,6 +15,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -25,6 +27,8 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
@@ -88,6 +92,34 @@ public abstract class RodeurEntity extends Monster {
     /** Forme paisible reprise à la fin de la chasse ; null si la créature n'en a pas. */
     protected EntityType<? extends HabitantEntity> gentil() {
         return null;
+    }
+
+    /** Ce qui rend la mémoire à la créature quand on le lui offre ; null si rien n'y fait. */
+    protected Item remede() {
+        return null;
+    }
+
+    /** Redevient paisible pour de bon, là où elle se trouve. */
+    void liberer() {
+        if (this.level() instanceof ServerLevel monde) {
+            monde.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.2, this.getZ(), 12, 0.4, 0.5, 0.4, 0);
+        }
+        this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2F, 1F);
+        this.origine = this.blockPosition();
+        disparaitre();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player joueur, InteractionHand main) {
+        ItemStack pile = joueur.getItemInHand(main);
+        if (remede() == null || !pile.is(remede()) || !this.isAlive()) {
+            return super.mobInteract(joueur, main);
+        }
+        if (joueur instanceof ServerPlayer sp) {
+            pile.consume(1, joueur);
+            Quetes.guerir(sp, this);
+        }
+        return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
     /** Rend la place à l'habitant. Sans effet si la créature n'en était pas un. */
@@ -220,6 +252,15 @@ public abstract class RodeurEntity extends Monster {
             disparaitre();
             return;
         }
+        if (remede() != null && joueur.isHolding(remede()) && this.distanceTo(joueur) < 3.5) {
+            // Elle hésite devant ce qu'on lui tend.
+            if (enChasse()) {
+                cesserChasse();
+            }
+            this.getNavigation().stop();
+            this.getLookControl().setLookAt(joueur, 90, 90);
+            return;
+        }
         if (!enChasse()) {
             observer(joueur);
             return;
@@ -238,7 +279,7 @@ public abstract class RodeurEntity extends Monster {
     /** L'histoire a besoin de lui : le talisman ne doit pas le chasser avant qu'il ait joué son rôle. */
     protected boolean attenduePar(ServerPlayer joueur) {
         Creature attendue = Histoire.attendue(joueur);
-        return attendue != null && attendue.type() == this.getType();
+        return attendue != null && attendue.type() == this.getType() || Finale.enCours(joueur);
     }
 
     /** 1 = le joueur regarde droit vers lui, -1 = il lui tourne le dos. */

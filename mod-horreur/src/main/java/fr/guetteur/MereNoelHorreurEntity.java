@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /** Silencieuse tant qu'on la regarde de loin ; ses coups de rouleau étourdissent. */
@@ -70,6 +71,11 @@ public class MereNoelHorreurEntity extends RodeurEntity {
     @Override
     protected int visage() {
         return 4;
+    }
+
+    @Override
+    protected Item remede() {
+        return Quetes.objet("boule_neige");
     }
 
     @Override
