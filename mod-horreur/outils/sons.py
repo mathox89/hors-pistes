@@ -375,17 +375,21 @@ def rampe_douce(a, b, x):
     return k * k * (3 - 2 * k)
 
 
-MONTAGNE = {"montagne_vent": (vent_hurlant, 2), "montagne_hurlement": (hurlement_lointain, 2), "montagne_avalanche": (avalanche, 1),
-            "montagne_glace": (glace, 2), "montagne_trompe": (trompe, 1), "montagne_comptine": (comptine, 1)}
+# Pour chaque bruit : combien de versions tirer, et lesquelles garder. Les autres ne servent qu'à ne pas décaler le hasard des suivantes.
+MONTAGNE = {"montagne_vent": (vent_hurlant, 2, [0]), "montagne_hurlement": (hurlement_lointain, 2, [1]), "montagne_avalanche": (avalanche, 1, [0]),
+            "montagne_glace": (glace, 2, []), "montagne_trompe": (trompe, 1, [0]), "montagne_comptine": (comptine, 1, [0])}
 
 
 def montagne(declares):
     global rng
     rng = np.random.default_rng(77)
-    for nom, (fabrique, nombre) in MONTAGNE.items():
+    for nom, (fabrique, nombre, gardes) in MONTAGNE.items():
         for i in range(nombre):
-            ecrire(f"{nom}{i}", fabrique(), 0.85)
-        declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in range(nombre)]}
+            x = fabrique()
+            if i in gardes:
+                ecrire(f"{nom}{i}", x, 0.85)
+        if gardes:
+            declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in gardes]}
 
 
 # ---------------------------------------------------------------- Sursauts : un son par créature, calé sur l'image

@@ -42,7 +42,7 @@ public final class Sons {
     public static final SoundEvent SURSAUT_BREF = son("sursaut_bref");
     /** Ce qu'on entend au loin dans la montagne. */
     static final SoundEvent[] MONTAGNE = {son("montagne_vent"), son("montagne_hurlement"), son("montagne_avalanche"),
-            son("montagne_glace"), son("montagne_trompe"), son("montagne_comptine")};
+            son("montagne_trompe"), son("montagne_comptine")};
 
     private Sons() {
     }

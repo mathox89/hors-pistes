@@ -163,7 +163,7 @@ elle disparaît, et revient au bout d'une quarantaine de secondes (dix minutes s
 De temps en temps, le **père Noël** traverse la forêt avec deux lutins, sa hotte pleine de cadeaux sur le dos : « Ho, ho, ho... Merry
 Christmas... ». Ils n'attaquent pas. Si on s'approche, ils s'arrêtent, se retournent et disparaissent.
 
-Là où il neige, la montagne fait entendre des hurlements, des avalanches, la glace qui craque ou des enfants qui chantonnent.
+Là où il neige, la montagne fait entendre des hurlements, des avalanches, une trompe dans la brume ou des enfants qui chantonnent.
 
 ## Les jumpscares
 
@@ -199,7 +199,7 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fin
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
-- `/guetteur jumpscare <0-4> [bref]` : montre un jumpscare ; `/guetteur bruit <0-5>` : joue un bruit de la montagne
+- `/guetteur jumpscare <0-4> [bref]` : montre un jumpscare ; `/guetteur bruit <0-4>` : joue un bruit de la montagne
 - `/gamerule guetteurBrouillard false` : enlève le brouillard permanent
 - `/gamerule guetteurCreaturesDeNoel false` : ne garde que le Guetteur ; lutins et mère Noël ne se transforment plus
 - `/gamerule mobGriefing false` : empêche les créatures de toucher aux blocs

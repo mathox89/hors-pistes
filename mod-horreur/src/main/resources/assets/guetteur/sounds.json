@@ -85,14 +85,12 @@
   },
   "montagne_vent": {
     "sounds": [
-      "guetteur:montagne_vent0",
-      "guetteur:montagne_vent1"
+      "guetteur:montagne_vent0"
     ],
     "subtitle": "subtitles.guetteur.montagne_vent"
   },
   "montagne_hurlement": {
     "sounds": [
-      "guetteur:montagne_hurlement0",
       "guetteur:montagne_hurlement1"
     ],
     "subtitle": "subtitles.guetteur.montagne_hurlement"
@@ -102,13 +100,6 @@
       "guetteur:montagne_avalanche0"
     ],
     "subtitle": "subtitles.guetteur.montagne_avalanche"
-  },
-  "montagne_glace": {
-    "sounds": [
-      "guetteur:montagne_glace0",
-      "guetteur:montagne_glace1"
-    ],
-    "subtitle": "subtitles.guetteur.montagne_glace"
   },
   "montagne_trompe": {
     "sounds": [
