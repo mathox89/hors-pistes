@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "montagne_noel",
+  "version": "${version}",
+  "name": "La Montagne de Noël",
+  "description": "Un type de monde : montagnes enneigées, forêt de sapins et village de Noël au sommet.",
+  "environment": "*",
+  "entrypoints": { "main": ["fr.montagnenoel.MontagneNoel"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*" }
+}
