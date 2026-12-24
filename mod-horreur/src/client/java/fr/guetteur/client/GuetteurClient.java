@@ -20,7 +20,12 @@ import net.minecraft.util.Mth;
 
 public class GuetteurClient implements ClientModInitializer {
     private static final ResourceLocation VIGNETTE = Guetteur.id("textures/gui/vignette.png");
-    private static final ResourceLocation VISAGE = Guetteur.id("textures/gui/jumpscare.png");
+    /** Dans l'ordre des numéros de {@link JumpscarePayload}. */
+    private static final ResourceLocation[] VISAGES = {
+        Guetteur.id("textures/gui/jumpscare.png"),
+        Guetteur.id("textures/gui/jumpscare_pere_noel.png"),
+        Guetteur.id("textures/gui/jumpscare_krampus.png")
+    };
     private static final int DUREE_JUMPSCARE = 22;
 
     private static int peur;
@@ -28,17 +33,26 @@ public class GuetteurClient implements ClientModInitializer {
     private static boolean brume;
     private static float brumeAffichee;
     private static int jumpscare;
+    private static int visage;
 
     @Override
     public void onInitializeClient() {
         EntityModelLayerRegistry.registerModelLayer(GuetteurModel.COUCHE, GuetteurModel::creer);
-        EntityRendererRegistry.register(Guetteur.ENTITE, GuetteurRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(PereNoelModel.COUCHE, PereNoelModel::creer);
+        EntityModelLayerRegistry.registerModelLayer(KrampusModel.COUCHE, KrampusModel::creer);
+        EntityRendererRegistry.register(Guetteur.ENTITE,
+                c -> new RodeurRenderer<>(c, new GuetteurModel(c.bakeLayer(GuetteurModel.COUCHE)), 0.4F, "guetteur"));
+        EntityRendererRegistry.register(Guetteur.PERE_NOEL,
+                c -> new RodeurRenderer<>(c, new PereNoelModel(c.bakeLayer(PereNoelModel.COUCHE)), 0.8F, "pere_noel"));
+        EntityRendererRegistry.register(Guetteur.KRAMPUS,
+                c -> new RodeurRenderer<>(c, new KrampusModel(c.bakeLayer(KrampusModel.COUCHE)), 0.5F, "krampus"));
 
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();
             brume = payload.brume();
         });
         ClientPlayNetworking.registerGlobalReceiver(JumpscarePayload.TYPE, (payload, contexte) -> {
+            visage = Mth.clamp(payload.visage(), 0, VISAGES.length - 1);
             jumpscare = DUREE_JUMPSCARE;
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GHAST_SCREAM, 0.5F, 1F));
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDERMAN_SCREAM, 0.6F, 1F));
@@ -94,7 +108,7 @@ public class GuetteurClient implements ClientModInitializer {
             g.fill(0, 0, largeur, hauteur, (int) (fondu * 255) << 24);
             RenderSystem.enableBlend();
             g.setColor(1, 1, 1, fondu);
-            g.blit(VISAGE, x, y, taille, taille, 0, 0, 256, 256, 256, 256);
+            g.blit(VISAGES[visage], x, y, taille, taille, 0, 0, 256, 256, 256, 256);
             g.setColor(1, 1, 1, 1);
             g.pose().popPose();
         }

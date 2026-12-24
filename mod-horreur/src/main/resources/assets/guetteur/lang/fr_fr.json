@@ -20,5 +20,10 @@
   "panneau.guetteur.1": "DERRIÈRE TOI",
   "panneau.guetteur.2": "NE DORS PAS",
   "panneau.guetteur.3": "PARS",
-  "panneau.guetteur.4": "IL FAIT NOIR ICI"
+  "panneau.guetteur.4": "IL FAIT NOIR ICI",
+  "entity.guetteur.pere_noel": "Le Père Noël",
+  "entity.guetteur.krampus": "Krampus",
+  "item.guetteur.pere_noel_spawn_egg": "Œuf d'apparition du Père Noël",
+  "item.guetteur.krampus_spawn_egg": "Œuf d'apparition de Krampus",
+  "gamerule.guetteurCreaturesDeNoel": "Guetteur : père Noël et Krampus"
 }

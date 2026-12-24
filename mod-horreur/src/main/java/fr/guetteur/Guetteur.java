@@ -3,6 +3,7 @@ package fr.guetteur;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import java.util.Locale;
 import net.fabricmc.api.ModInitializer;
@@ -40,9 +41,21 @@ public class Guetteur implements ModInitializer {
                     // Plus bas que le modèle (2,7 blocs) : il se courbe pour passer portes et tunnels.
                     .sized(0.7F, 1.95F).eyeHeight(1.8F).clientTrackingRange(10).noSave().build("guetteur"));
 
+    public static final EntityType<PereNoelEntity> PERE_NOEL = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("pere_noel"),
+            EntityType.Builder.of(PereNoelEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 1.95F).eyeHeight(1.8F).clientTrackingRange(10).noSave().build("pere_noel"));
+    public static final EntityType<KrampusEntity> KRAMPUS = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("krampus"),
+            EntityType.Builder.of(KrampusEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).noSave().build("krampus"));
+
     public static final Item ECLAT = item("eclat_ombre", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item TALISMAN = item("talisman", new TalismanItem(new Item.Properties().durability(300).rarity(Rarity.RARE)));
     public static final Item OEUF = item("guetteur_spawn_egg", new SpawnEggItem(ENTITE, 0x0A0A0C, 0xE8E4D8, new Item.Properties()));
+
+    public static final Item OEUF_PERE_NOEL = item("pere_noel_spawn_egg", new SpawnEggItem(PERE_NOEL, 0xA01418, 0xF2F2F2, new Item.Properties()));
+    public static final Item OEUF_KRAMPUS = item("krampus_spawn_egg", new SpawnEggItem(KRAMPUS, 0x1C1614, 0xB01010, new Item.Properties()));
 
     /** Niveau de peur du joueur, de 0 à 100. Sauvegardé, et remis à zéro à la mort. */
     public static final AttachmentType<Integer> PEUR = AttachmentRegistry.createPersistent(id("peur"), Codec.INT);
@@ -54,9 +67,14 @@ public class Guetteur implements ModInitializer {
     public static final GameRules.Key<GameRules.BooleanValue> JUMPSCARES = GameRuleRegistry.register(
             "guetteurJumpscares", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
+    public static final GameRules.Key<GameRules.BooleanValue> NOEL = GameRuleRegistry.register(
+            "guetteurCreaturesDeNoel", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
+
     @Override
     public void onInitialize() {
         FabricDefaultAttributeRegistry.register(ENTITE, GuetteurEntity.attributs());
+        FabricDefaultAttributeRegistry.register(PERE_NOEL, PereNoelEntity.attributs());
+        FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.attributs());
 
         PayloadTypeRegistry.playS2C().register(PeurPayload.TYPE, PeurPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
@@ -68,7 +86,11 @@ public class Guetteur implements ModInitializer {
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> e.accept(TALISMAN));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(e -> e.accept(ECLAT));
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(e -> e.accept(OEUF));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(e -> {
+            e.accept(OEUF);
+            e.accept(OEUF_PERE_NOEL);
+            e.accept(OEUF_KRAMPUS);
+        });
 
         LiteralArgumentBuilder<CommandSourceStack> evenement = Commands.literal("evenement");
         for (Evenements e : Evenements.values()) {
@@ -81,6 +103,12 @@ public class Guetteur implements ModInitializer {
                 return 0;
             }));
         }
+
+        LiteralArgumentBuilder<CommandSourceStack> invoquer = Commands.literal("invoquer");
+        for (Creature creature : Creature.values()) {
+            invoquer.then(Commands.literal(creature.name().toLowerCase(Locale.ROOT)).executes(c -> invoquer(c.getSource(), creature)));
+        }
+        invoquer.executes(c -> invoquer(c.getSource(), Creature.GUETTEUR));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("guetteur").requires(s -> s.hasPermission(2))
@@ -105,14 +133,16 @@ public class Guetteur implements ModInitializer {
                                     c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.brume"), false);
                                     return 1;
                                 })))
-                        .then(Commands.literal("invoquer").executes(c -> {
-                            if (GestionPeur.invoquer(c.getSource().getPlayerOrException())) {
-                                c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.invoquer"), false);
-                                return 1;
-                            }
-                            c.getSource().sendFailure(Component.translatable("commands.guetteur.echec"));
-                            return 0;
-                        }))));
+                        .then(invoquer)));
+    }
+
+    private static int invoquer(CommandSourceStack source, Creature creature) throws CommandSyntaxException {
+        if (GestionPeur.invoquer(source.getPlayerOrException(), creature)) {
+            source.sendSuccess(() -> Component.translatable("commands.guetteur.invoquer"), false);
+            return 1;
+        }
+        source.sendFailure(Component.translatable("commands.guetteur.echec"));
+        return 0;
     }
 
     public static ResourceLocation id(String chemin) {

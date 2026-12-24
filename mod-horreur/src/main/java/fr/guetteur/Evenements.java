@@ -254,7 +254,7 @@ public enum Evenements {
             if (Math.abs(pos.getY() - joueur.getY()) > 14 || !GestionPeur.placeLibre(monde, pos)) {
                 continue;
             }
-            GuetteurEntity guetteur = GestionPeur.creer(monde, joueur, pos, 0);
+            GuetteurEntity guetteur = GestionPeur.creer(new GuetteurEntity(Guetteur.ENTITE, monde), joueur, pos, 0);
             guetteur.rendreLointain();
             if (joueur.hasLineOfSight(guetteur) && monde.addFreshEntity(guetteur)) {
                 return true;

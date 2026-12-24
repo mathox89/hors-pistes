@@ -79,7 +79,7 @@ public final class GestionPeur {
             Evenements.apres(10, () -> {
                 joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
                 Evenements.souffler(joueur, lit);
-                faireApparaitre(joueur, 5, 9, 15, phase(joueur));
+                faireApparaitre(joueur, Creature.GUETTEUR, 5, 9, 15, phase(joueur));
             });
         }
     }
@@ -132,7 +132,7 @@ public final class GestionPeur {
         }
         // À 100 de peur, une apparition toutes les 50 secondes en moyenne.
         if (peur >= 30 && hasard.nextInt(5000) < peur) {
-            faireApparaitre(joueur, 12, 26, 7, phase);
+            faireApparaitre(joueur, Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL)), 12, 26, 7, phase);
         }
     }
 
@@ -175,7 +175,7 @@ public final class GestionPeur {
     }
 
     static boolean dejaPresent(ServerPlayer joueur) {
-        return !joueur.serverLevel().getEntitiesOfClass(GuetteurEntity.class, joueur.getBoundingBox().inflate(80)).isEmpty();
+        return !joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80)).isEmpty();
     }
 
     static boolean placeLibre(ServerLevel monde, BlockPos pos) {
@@ -186,23 +186,22 @@ public final class GestionPeur {
                         .expandTowards(0, 0.8, 0));
     }
 
-    /** Crée un Guetteur tourné vers le joueur, sans encore l'ajouter au monde. */
-    static GuetteurEntity creer(ServerLevel monde, ServerPlayer joueur, BlockPos pos, int phase) {
-        GuetteurEntity guetteur = new GuetteurEntity(Guetteur.ENTITE, monde);
-        guetteur.definirPhase(phase);
-        guetteur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        guetteur.lookAt(joueur, 360, 360);
-        guetteur.setYHeadRot(guetteur.getYRot());
-        guetteur.setYBodyRot(guetteur.getYRot());
-        return guetteur;
+    /** Place une créature face au joueur, sans encore l'ajouter au monde. */
+    static <T extends RodeurEntity> T creer(T rodeur, ServerPlayer joueur, BlockPos pos, int phase) {
+        rodeur.definirPhase(phase);
+        rodeur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        rodeur.lookAt(joueur, 360, 360);
+        rodeur.setYHeadRot(rodeur.getYRot());
+        rodeur.setYBodyRot(rodeur.getYRot());
+        return rodeur;
     }
 
     /** Invocation par commande : toujours capable d'attaquer. */
-    static boolean invoquer(ServerPlayer joueur) {
-        return faireApparaitre(joueur, 12, 26, 7, Math.max(1, phase(joueur)));
+    static boolean invoquer(ServerPlayer joueur, Creature creature) {
+        return faireApparaitre(joueur, creature, 12, 26, 7, Math.max(1, phase(joueur)));
     }
 
-    private static boolean faireApparaitre(ServerPlayer joueur, int min, int max, int lumiereMax, int phase) {
+    private static boolean faireApparaitre(ServerPlayer joueur, Creature creature, int min, int max, int lumiereMax, int phase) {
         ServerLevel monde = joueur.serverLevel();
         if (dejaPresent(joueur)) {
             return false;
@@ -219,7 +218,8 @@ public final class GestionPeur {
             for (int dy = 0; dy < 14; dy++) {
                 BlockPos pos = colonne.below(dy);
                 if (monde.getMaxLocalRawBrightness(pos) <= lumiereMax && placeLibre(monde, pos)) {
-                    return monde.addFreshEntity(creer(monde, joueur, pos, phase));
+                    RodeurEntity rodeur = creature.type().create(monde);
+                    return rodeur != null && monde.addFreshEntity(creer(rodeur, joueur, pos, phase));
                 }
             }
         }

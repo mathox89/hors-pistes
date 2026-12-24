@@ -20,5 +20,10 @@
   "panneau.guetteur.1": "BEHIND YOU",
   "panneau.guetteur.2": "DO NOT SLEEP",
   "panneau.guetteur.3": "LEAVE",
-  "panneau.guetteur.4": "IT IS DARK HERE"
+  "panneau.guetteur.4": "IT IS DARK HERE",
+  "entity.guetteur.pere_noel": "Santa Claus",
+  "entity.guetteur.krampus": "Krampus",
+  "item.guetteur.pere_noel_spawn_egg": "Santa Claus Spawn Egg",
+  "item.guetteur.krampus_spawn_egg": "Krampus Spawn Egg",
+  "gamerule.guetteurCreaturesDeNoel": "Watcher: Santa and Krampus"
 }
