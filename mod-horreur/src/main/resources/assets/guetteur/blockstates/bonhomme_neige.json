@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/bonhomme_neige"
+    },
+    "facing=east": {
+      "model": "guetteur:block/bonhomme_neige",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/bonhomme_neige",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/bonhomme_neige",
+      "y": 270
+    }
+  }
+}

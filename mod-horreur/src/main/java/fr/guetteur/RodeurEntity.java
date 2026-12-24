@@ -3,6 +3,8 @@ package fr.guetteur;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -12,6 +14,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +44,8 @@ public abstract class RodeurEntity extends Monster {
     protected int ticksEtat;
     /** L'histoire ne fait tomber qu'un indice par créature. */
     boolean indiceLaisse;
+    /** Maison de l'habitant qu'il était avant sa transformation ; null s'il est né de la nuit. */
+    BlockPos origine;
     private int prochainJumpscare;
     /** Côté client : 0 debout, 1 plié sous un plafond bas. */
     private float courbure;
@@ -73,6 +78,61 @@ public abstract class RodeurEntity extends Monster {
     /** Boîte à musique qui accompagne la créature et se tait avec elle ; null pour aucune. */
     protected SoundEvent musique() {
         return null;
+    }
+
+    /** Hauteur libre exigée au-dessus de la tête pour rester debout. */
+    protected float gardePlafond() {
+        return 0.75F;
+    }
+
+    /** Forme paisible reprise à la fin de la chasse ; null si la créature n'en a pas. */
+    protected EntityType<? extends HabitantEntity> gentil() {
+        return null;
+    }
+
+    /** Rend la place à l'habitant. Sans effet si la créature n'en était pas un. */
+    private void redevenir() {
+        if (this.origine == null || gentil() == null || !(this.level() instanceof ServerLevel monde)) {
+            return;
+        }
+        HabitantEntity h = gentil().create(monde);
+        if (h != null) {
+            h.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0);
+            h.habiter(this.origine, 24000);
+            h.setCustomName(this.getCustomName());
+            monde.addFreshEntity(h);
+        }
+        this.origine = null;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        redevenir();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return this.origine == null;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return this.origine == null;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
+        if (this.origine != null) {
+            nbt.put("Origine", NbtUtils.writeBlockPos(this.origine));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
+        this.origine = NbtUtils.readBlockPos(nbt, "Origine").orElse(null);
     }
 
     @Override
@@ -113,7 +173,8 @@ public abstract class RodeurEntity extends Monster {
         if (this.level().isClientSide) {
             this.courburePrecedente = this.courbure;
             AABB boite = this.getBoundingBox();
-            boolean plafondBas = !this.level().noCollision(this, boite.setMinY(boite.maxY).setMaxY(boite.maxY + 0.75));
+            float garde = gardePlafond();
+            boolean plafondBas = garde > 0 && !this.level().noCollision(this, boite.setMinY(boite.maxY).setMaxY(boite.maxY + garde));
             this.courbure = Mth.approach(this.courbure, plafondBas ? 1 : 0, 0.2F);
         }
     }
@@ -136,6 +197,11 @@ public abstract class RodeurEntity extends Monster {
             this.level().playSound(null, this, musique(), SoundSource.HOSTILE, 3F, 1F);
         }
 
+        // Habitant transformé : le jour ou la paix le rendent à lui-même, même à l'abri.
+        if (this.origine != null && (this.level().isDay() || this.level().getDifficulty() == Difficulty.PEACEFUL)) {
+            disparaitre();
+            return;
+        }
         if (!intouchable() && this.level().isDay() && this.level().canSeeSky(this.blockPosition())) {
             disparaitre();
             return;
@@ -199,6 +265,7 @@ public abstract class RodeurEntity extends Monster {
             monde.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.3, this.getZ(), 40, 0.25, 0.8, 0.25, 0.01);
             this.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.8F, 0.4F);
         }
+        redevenir();
         this.discard();
     }
 

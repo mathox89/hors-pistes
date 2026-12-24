@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    "S",
+    "T",
+    "P"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:gold_nugget"
+    },
+    "T": {
+      "item": "minecraft:spruce_sapling"
+    },
+    "P": {
+      "item": "minecraft:flower_pot"
+    }
+  },
+  "result": {
+    "id": "guetteur:petit_sapin",
+    "count": 1
+  }
+}

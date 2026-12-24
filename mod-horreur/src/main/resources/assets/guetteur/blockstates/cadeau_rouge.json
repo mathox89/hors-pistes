@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/cadeau_rouge"
+    },
+    "facing=east": {
+      "model": "guetteur:block/cadeau_rouge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/cadeau_rouge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/cadeau_rouge",
+      "y": 270
+    }
+  }
+}

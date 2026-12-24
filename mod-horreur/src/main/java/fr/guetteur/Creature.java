@@ -6,9 +6,11 @@ import net.minecraft.world.entity.EntityType;
 
 /** Les créatures qui peuvent venir chercher un joueur, avec leur poids dans le tirage. */
 enum Creature {
-    GUETTEUR(() -> Guetteur.ENTITE, 50),
-    PERE_NOEL(() -> Guetteur.PERE_NOEL, 25),
-    KRAMPUS(() -> Guetteur.KRAMPUS, 25);
+    GUETTEUR(() -> Guetteur.ENTITE, 40),
+    PERE_NOEL(() -> Guetteur.PERE_NOEL, 20),
+    KRAMPUS(() -> Guetteur.KRAMPUS, 20),
+    LUTIN(() -> Guetteur.LUTIN_HORREUR, 12),
+    MERE_NOEL(() -> Guetteur.MERE_NOEL_HORREUR, 8);
 
     private final Supplier<EntityType<? extends RodeurEntity>> type;
     private final int poids;

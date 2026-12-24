@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    "PSP",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "R": {
+      "item": "minecraft:yellow_dye"
+    }
+  },
+  "result": {
+    "id": "guetteur:cadeau_or",
+    "count": 2
+  }
+}

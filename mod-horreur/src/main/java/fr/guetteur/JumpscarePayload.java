@@ -5,7 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** @param visage 0 : Guetteur, 1 : père Noël, 2 : Krampus */
+/** @param visage 0 : Guetteur, 1 : père Noël, 2 : Krampus, 3 : lutin, 4 : mère Noël */
 public record JumpscarePayload(int visage) implements CustomPacketPayload {
     public static final Type<JumpscarePayload> TYPE = new Type<>(Guetteur.id("jumpscare"));
     public static final StreamCodec<RegistryFriendlyByteBuf, JumpscarePayload> CODEC =

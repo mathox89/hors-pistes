@@ -250,6 +250,8 @@ def pas(n):
 
 
 class Creature:
+    cote = 1024
+
     def __init__(self, nom, graine):
         self.nom = nom
         self.os_ = []
@@ -336,8 +338,8 @@ class Creature:
         k = self.rng.integers(6)
         self.tube(os, pts, r, mat, 3, 1, partage="%s%d" % (mat.__name__, k), finesse=1.6)
 
-    def main(self, os, cote, taille, mat, doigt=4.2, y=0.0):
-        """Paume, quatre doigts et un pouce recourbés, terminés par des griffes."""
+    def main(self, os, cote, taille, mat, doigt=4.2, y=0.0, griffes=True):
+        """Paume, quatre doigts et un pouce recourbés, terminés par des griffes ou de simples bouts arrondis."""
         t = taille
         self.boule(os, (0, y + 1.3 * t, 0), (0.75 * t, 1.6 * t, 1.25 * t), mat, 12, 8, relief=0.18, freq=1.1)
         for i in range(5):
@@ -352,13 +354,16 @@ class Creature:
             for k in (1, 2):
                 self.boule(os, pts[k], (0.43 * t,) * 3, mat, 7, 5, partage="phalange", finesse=1.4)
             b = np.array(pts[3])
+            if not griffes:
+                self.boule(os, b, (0.24 * t,) * 3, mat, 7, 5, partage="phalange")
+                continue
             self.tube(os, [b + (0, -0.35, 0), b + (-cote * 0.1, 0.55 * t, 0), b + (-cote * 0.5 * t, 1.35 * t, -0.05)], [0.25 * t, 0.19 * t, 0.02], griffe, 6, 2, partage="griffe", finesse=2)
 
     # ------------------------------------------------------------ Export
 
     def _placer(self, res):
         """Range les surfaces dans l'atlas par étagères ; renvoie None si ça ne tient pas."""
-        T = 1024
+        T = self.cote
         blocs, rects = [], {}
         for i, s in enumerate(self.surfaces):
             cle = s["partage"] or i
@@ -413,8 +418,8 @@ class Creature:
         while rects is None:
             res *= 0.96
             rects = self._placer(res)
-        atlas = np.zeros((1024, 1024, 4), np.uint8)
-        yeux = np.zeros((1024, 1024, 4), np.uint8)
+        atlas = np.zeros((self.cote, self.cote, 4), np.uint8)
+        yeux = np.zeros_like(atlas)
         for x, y, w, h, i in rects.values():
             s = self.surfaces[i]
             t = self._peindre(s, w, h)
@@ -441,7 +446,7 @@ class Creature:
                 a, b = P.shape[:2]
                 V, U = np.meshgrid(np.linspace(0, 1, a), np.linspace(0, 1, b), indexing="ij")
                 base = sum(len(z) for z in sommets)
-                sommets.append(np.dstack([P / 16, N, (x + U * w) / 1024, (y + V * h) / 1024]).reshape(-1, 8))
+                sommets.append(np.dstack([P / 16, N, (x + U * w) / self.cote, (y + V * h) / self.cote]).reshape(-1, 8))
                 k = base + np.arange(a * b).reshape(a, b)
                 faces.append(quads(k))
                 # Version allégée pour les créatures éloignées : un point sur deux, une seule arête par mèche.

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    "FFF",
+    "RTR"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:spruce_leaves"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    }
+  },
+  "result": {
+    "id": "guetteur:guirlande_sapin",
+    "count": 4
+  }
+}

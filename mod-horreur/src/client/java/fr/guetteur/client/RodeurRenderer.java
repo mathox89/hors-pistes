@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.guetteur.Guetteur;
 import fr.guetteur.RodeurEntity;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -13,9 +15,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Mob;
 
 /** Fichiers attendus : {@code maillages/nom.bin}, {@code nom.png} et {@code nom_yeux.png} (lumineux). */
-public class RodeurRenderer<T extends RodeurEntity> extends MobRenderer<T, RodeurModel<T>> {
+public class RodeurRenderer<T extends Mob> extends MobRenderer<T, RodeurModel<T>> {
+    private static final Map<ResourceLocation, RenderType> PEAUX = new HashMap<>();
+
     private final ResourceLocation texture;
     private final RenderType peau;
     private final RenderType yeux;
@@ -29,16 +34,20 @@ public class RodeurRenderer<T extends RodeurEntity> extends MobRenderer<T, Rodeu
             @Override
             public void render(PoseStack pose, MultiBufferSource tampons, int lumiere, T e, float marche, float vitesse, float delta,
                     float age, float lacet, float tangage) {
-                if (!e.isInvisible()) {
+                if (e instanceof RodeurEntity r && !e.isInvisible()) {
                     // Regard éteint tant qu'il observe, brûlant dès qu'il chasse.
-                    getParentModel().dessinerYeux(pose, tampons.getBuffer(RodeurRenderer.this.yeux), e.enChasse() ? 0xFFFFFFFF : 0xFF909090);
+                    getParentModel().dessinerYeux(pose, tampons.getBuffer(RodeurRenderer.this.yeux), r.enChasse() ? 0xFFFFFFFF : 0xFF909090);
                 }
             }
         });
     }
 
     /** Comme {@code entityCutoutNoCull}, mais avec une texture lissée : le grain fin scintillerait sinon. */
-    private static RenderType peau(ResourceLocation texture) {
+    static RenderType peau(ResourceLocation texture) {
+        return PEAUX.computeIfAbsent(texture, RodeurRenderer::creerPeau);
+    }
+
+    private static RenderType creerPeau(ResourceLocation texture) {
         return RenderType.create("guetteur_peau", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 18, true, false,
                 RenderType.CompositeState.builder()
                         .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)

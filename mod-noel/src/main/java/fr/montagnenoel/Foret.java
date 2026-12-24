@@ -51,7 +51,7 @@ final class Foret {
     private void caseForet(int cx, int cz) {
         int x = cx * CASE + (int) (Bruit.alea(cx, 201, cz) * CASE);
         int z = cz * CASE + (int) (Bruit.alea(cx, 202, cz) * CASE);
-        double r = Math.sqrt((double) x * x + (double) z * z);
+        double r = Relief.rayon(x, z);
         if (r < Relief.RAYON_PLATEAU + 4 || Relief.distanceRoute(x + 0.5, z + 0.5) < 5) {
             return;
         }

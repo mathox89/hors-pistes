@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/guirlande_sapin"
+    },
+    "facing=east": {
+      "model": "guetteur:block/guirlande_sapin",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/guirlande_sapin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/guirlande_sapin",
+      "y": 270
+    }
+  }
+}

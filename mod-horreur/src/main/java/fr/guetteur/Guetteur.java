@@ -5,10 +5,12 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import java.util.List;
 import java.util.Locale;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -16,7 +18,10 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -25,13 +30,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class Guetteur implements ModInitializer {
     public static final String MOD_ID = "guetteur";
@@ -51,12 +60,40 @@ public class Guetteur implements ModInitializer {
             EntityType.Builder.of(KrampusEntity::new, MobCategory.MONSTER)
                     .sized(0.7F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).noSave().build("krampus"));
 
+    public static final EntityType<LutinEntity> LUTIN = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("lutin"),
+            EntityType.Builder.of(LutinEntity::new, MobCategory.MISC)
+                    .sized(0.55F, 1.35F).eyeHeight(1.1F).clientTrackingRange(10).build());
+    public static final EntityType<LutinHorreurEntity> LUTIN_HORREUR = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("lutin_horreur"),
+            EntityType.Builder.of(LutinHorreurEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.4F).eyeHeight(1.15F).clientTrackingRange(10).build());
+    public static final EntityType<MereNoelEntity> MERE_NOEL = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("mere_noel"),
+            EntityType.Builder.of(MereNoelEntity::new, MobCategory.MISC)
+                    .sized(0.7F, 1.85F).eyeHeight(1.6F).clientTrackingRange(10).build());
+    public static final EntityType<MereNoelHorreurEntity> MERE_NOEL_HORREUR = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("mere_noel_horreur"),
+            EntityType.Builder.of(MereNoelHorreurEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.9F).eyeHeight(1.65F).clientTrackingRange(10).build());
+    public static final EntityType<RenneEntity> RENNE = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("renne"),
+            FabricEntityType.Builder.createMob(RenneEntity::new, MobCategory.CREATURE, m -> m.defaultAttributes(RenneEntity::attributs)
+                            .spawnRestriction(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RenneEntity::peutApparaitre))
+                    .sized(1.1F, 1.6F).eyeHeight(1.75F).clientTrackingRange(10).build());
+
     public static final Item ECLAT = item("eclat_ombre", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item TALISMAN = item("talisman", new TalismanItem(new Item.Properties().durability(300).rarity(Rarity.RARE)));
     public static final Item OEUF = item("guetteur_spawn_egg", new SpawnEggItem(ENTITE, 0x0A0A0C, 0xE8E4D8, new Item.Properties()));
 
     public static final Item OEUF_PERE_NOEL = item("pere_noel_spawn_egg", new SpawnEggItem(PERE_NOEL, 0xA01418, 0xF2F2F2, new Item.Properties()));
     public static final Item OEUF_KRAMPUS = item("krampus_spawn_egg", new SpawnEggItem(KRAMPUS, 0x1C1614, 0xB01010, new Item.Properties()));
+    public static final List<Item> OEUFS = List.of(
+            item("renne_spawn_egg", new SpawnEggItem(RENNE, 0x70523C, 0xBAA892, new Item.Properties())),
+            item("lutin_spawn_egg", new SpawnEggItem(LUTIN, 0x1A5C2C, 0xE2AC92, new Item.Properties())),
+            item("lutin_horreur_spawn_egg", new SpawnEggItem(LUTIN_HORREUR, 0x1E3A22, 0x8E8E84, new Item.Properties())),
+            item("mere_noel_spawn_egg", new SpawnEggItem(MERE_NOEL, 0xA4181E, 0xE2DCD0, new Item.Properties())),
+            item("mere_noel_horreur_spawn_egg", new SpawnEggItem(MERE_NOEL_HORREUR, 0x601012, 0x8E8E84, new Item.Properties())));
 
     public static final Item JOURNAL = item("journal", new JournalItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final Item PAGE = item("page_journal", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -77,6 +114,10 @@ public class Guetteur implements ModInitializer {
     public static final AttachmentType<BlockPos> CAMP = AttachmentRegistry.<BlockPos>builder()
             .persistent(BlockPos.CODEC).copyOnDeath().buildAndRegister(id("camp"));
 
+    /** Vrai dès que le joueur a vu la cinématique dans ce monde. */
+    public static final AttachmentType<Boolean> CINEMATIQUE = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("cinematique"));
+
     public static final GameRules.Key<GameRules.BooleanValue> HISTOIRE = GameRuleRegistry.register(
             "guetteurHistoire", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
@@ -91,13 +132,28 @@ public class Guetteur implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ENTITE, GuetteurEntity.attributs());
         FabricDefaultAttributeRegistry.register(PERE_NOEL, PereNoelEntity.attributs());
         FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.attributs());
+        FabricDefaultAttributeRegistry.register(LUTIN, HabitantEntity.attributs(0.25));
+        FabricDefaultAttributeRegistry.register(MERE_NOEL, HabitantEntity.attributs(0.2));
+        FabricDefaultAttributeRegistry.register(LUTIN_HORREUR, LutinHorreurEntity.attributs());
+        FabricDefaultAttributeRegistry.register(MERE_NOEL_HORREUR, MereNoelHorreurEntity.attributs());
+
+        // Des hardes de rennes partout où il neige, y compris dans les biomes d'autres mods.
+        BiomeModifications.addSpawn(c -> c.getBiome().getBaseTemperature() < 0.15F, MobCategory.CREATURE, RENNE, 14, 3, 6);
 
         PayloadTypeRegistry.playS2C().register(PeurPayload.TYPE, PeurPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CinematiquePayload.TYPE, CinematiquePayload.CODEC);
+        ServerPlayConnectionEvents.JOIN.register((connexion, envoi, serveur) -> {
+            ServerPlayer joueur = connexion.player;
+            if (!joueur.getAttachedOrElse(CINEMATIQUE, false) && joueur.serverLevel().getGameRules().getBoolean(HISTOIRE)) {
+                jouerCinematique(joueur);
+            }
+        });
 
         ServerTickEvents.END_WORLD_TICK.register(GestionPeur::tick);
 
         Sons.initialiser();
+        Decorations.initialiser();
         Evenements.initialiser();
         Rituel.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
@@ -142,6 +198,10 @@ public class Guetteur implements ModInitializer {
                                     return niveau;
                                 })))
                         .then(evenement)
+                        .then(Commands.literal("cinematique").executes(c -> {
+                            jouerCinematique(c.getSource().getPlayerOrException());
+                            return 1;
+                        }))
                         .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, 8))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
@@ -163,6 +223,18 @@ public class Guetteur implements ModInitializer {
                                     return 1;
                                 })))
                         .then(invoquer)));
+    }
+
+    private static void jouerCinematique(ServerPlayer joueur) {
+        if (!ServerPlayNetworking.canSend(joueur, CinematiquePayload.TYPE)) {
+            return;
+        }
+        joueur.setAttached(CINEMATIQUE, true);
+        if (!joueur.server.isSingleplayer()) {
+            // En solo le jeu est en pause ; sur un serveur, le joueur ne doit pas mourir devant l'écran.
+            joueur.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 4, false, false));
+        }
+        ServerPlayNetworking.send(joueur, new CinematiquePayload());
     }
 
     private static int invoquer(CommandSourceStack source, Creature creature) throws CommandSyntaxException {

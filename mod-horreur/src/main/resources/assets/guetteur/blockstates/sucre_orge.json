@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/sucre_orge"
+    },
+    "facing=east": {
+      "model": "guetteur:block/sucre_orge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/sucre_orge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/sucre_orge",
+      "y": 270
+    }
+  }
+}

@@ -1,16 +1,21 @@
 package fr.montagnenoel;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
@@ -23,6 +28,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -31,6 +37,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -58,6 +65,11 @@ final class Village {
             Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.DARK_OAK_FENCE);
 
     private static Map<Long, Map<BlockPos, BlockState>> parChunk;
+    /** Êtres à faire naître avec le village, par chunk. Ceux du mod « guetteur » sont ignorés s'il est absent. */
+    private static final Map<Long, List<Hote>> HOTES = new HashMap<>();
+
+    private record Hote(BlockPos pos, String type) {
+    }
 
     private final Map<BlockPos, BlockState> blocs = new LinkedHashMap<>();
 
@@ -84,6 +96,18 @@ final class Village {
                 habitant(monde, pos.above());
             }
         });
+        for (Hote h : HOTES.getOrDefault(cp.toLong(), List.of())) {
+            BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(h.type)).ifPresent(type -> {
+                Entity e = type.create(monde.getLevel());
+                if (e != null) {
+                    e.moveTo(h.pos.getX() + 0.5, h.pos.getY(), h.pos.getZ() + 0.5, hasard.nextFloat() * 360, 0);
+                    if (e instanceof Mob m) {
+                        m.setPersistenceRequired();
+                    }
+                    monde.addFreshEntity(e);
+                }
+            });
+        }
     }
 
     private static void habitant(WorldGenLevel monde, BlockPos pos) {
@@ -124,6 +148,7 @@ final class Village {
         chalet(-14, 29, Direction.NORTH, 4, 9, 4, BOIS, 8);
         chalet(14, 29, Direction.NORTH, 4, 9, 4, CLAIR, 9);
         porteVillage();
+        terrasse();
         patinoire(36, 41);
         grandSapin();
         for (int[] e : new int[][] {{-13, -13}, {13, -13}, {-13, 13}, {13, 13}}) {
@@ -137,6 +162,9 @@ final class Village {
         bonhomme(27, 33, Direction.EAST);
         bonhomme(-21, -14, Direction.SOUTH);
         traineau(-22, 8);
+        for (int i = 0; i < 4; i++) {
+            hote(-23 + i % 2 * 2, 1, 2 + i / 2 * 3, "guetteur:renne");
+        }
         sapinsVillage();
     }
 
@@ -181,6 +209,31 @@ final class Village {
         return bloc.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axe);
     }
 
+    /** Décoration sculptée du mod « guetteur », ou null s'il n'est pas installé. */
+    private static BlockState decor(String nom, Direction regard) {
+        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("guetteur", nom))
+                .map(b -> b.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, regard)).orElse(null);
+    }
+
+    /** Pose une décoration sculptée, ou rien. */
+    private void orner(int u, int y, int v, String nom, Direction regard) {
+        BlockState etat = decor(nom, regard);
+        if (etat != null) {
+            l(u, y, v, etat);
+        }
+    }
+
+    /** Être placé en coordonnées du monde, y compté depuis le sol du village. */
+    private void hote(int x, int y, int z, String type) {
+        BlockPos pos = new BlockPos(x, S + y, z);
+        HOTES.computeIfAbsent(ChunkPos.asLong(pos), k -> new ArrayList<>()).add(new Hote(pos, type));
+    }
+
+    private void hoteLocal(int u, int y, int v, String type) {
+        Direction d = droite();
+        hote(ox + d.getStepX() * u - face.getStepX() * v, y, oz + d.getStepZ() * u - face.getStepZ() * v, type);
+    }
+
     // ---- Rues ----
 
     private static double distanceSegment(double x, double z, double ax, double az, double bx, double bz) {
@@ -193,8 +246,8 @@ final class Village {
         double[][] segments = {{0, 0, 0, 70}, {-19, -25, -19, -29}, {19, -25, 19, -29}, {0, -20, 0, -31}, {-20, 0, -30, 0}, {20, 0, 30, 0},
             {-25, 19, -31, 19}, {25, 19, 31, 19}, {-25, -19, -31, -19}, {25, -19, 31, -19}, {-14, 24, -14, 29}, {14, 24, 14, 29},
             {-19, -25, 19, -25}, {-25, -19, -25, 19}, {25, -19, 25, 19}, {-14, 24, 14, 24}, {-19, -25, -25, -19}, {19, -25, 25, -19},
-            {-25, 19, -14, 24}, {25, 19, 14, 24}, {22, 24, 30, 36}};
-        for (int x = -70; x <= 70; x++) {
+            {-25, 19, -14, 24}, {-25, 11, -56, 11}, {-56, 11, -70, 5}, {-70, 5, -84, 2}, {-76, 3, -84, -15}, {25, 19, 14, 24}, {22, 24, 30, 36}};
+        for (int x = -90; x <= 70; x++) {
             for (int z = -70; z <= 70; z++) {
                 double bord = Bruit.alea(x, 301, z) * 0.9;
                 boolean rue = Math.hypot(x, z) < 17.5 + bord;
@@ -385,9 +438,16 @@ final class Village {
             }
         }
         // Petit sapin décoré près de l'entrée, cadeaux devant la maison
-        l(-a + 1, 1, 1, Blocks.SPRUCE_LOG);
-        l(-a + 1, 2, 1, AIGUILLES);
-        l(-a + 1, 3, 1, variante % 2 == 0 ? Blocks.GLOWSTONE : Blocks.SHROOMLIGHT);
+        if (decor("petit_sapin", face) != null) {
+            l(-a + 1, 1, 1, decor("petit_sapin", face));
+            for (int u = -a + 2; u < a - 1; u++) {
+                orner(u, m, -1, "guirlande_lumineuse", face);
+            }
+        } else {
+            l(-a + 1, 1, 1, Blocks.SPRUCE_LOG);
+            l(-a + 1, 2, 1, AIGUILLES);
+            l(-a + 1, 3, 1, variante % 2 == 0 ? Blocks.GLOWSTONE : Blocks.SHROOMLIGHT);
+        }
         cadeau(2, -2, variante);
         // Tas de bois contre le mur
         for (int v = 1; v < 4; v++) {
@@ -396,6 +456,12 @@ final class Village {
     }
 
     private void cadeau(int u, int v, int variante) {
+        String[] sculptes = {"cadeau_rouge", "cadeau_vert", "cadeau_bleu", "cadeau_or", "pile_cadeaux"};
+        BlockState sculpte = decor(sculptes[variante % 5], Direction.from2DDataValue(variante * 7 + u + v));
+        if (sculpte != null) {
+            l(u, 1, v, sculpte);
+            return;
+        }
         Block[] papiers = {Blocks.RED_WOOL, Blocks.GREEN_WOOL, Blocks.WHITE_WOOL, Blocks.BLUE_WOOL, Blocks.YELLOW_WOOL};
         Block[] rubans = {Blocks.WHITE_CARPET, Blocks.RED_CARPET, Blocks.GREEN_CARPET, Blocks.YELLOW_CARPET, Blocks.RED_CARPET};
         l(u, 1, v, papiers[variante % 5]);
@@ -516,6 +582,310 @@ final class Village {
         }
     }
 
+    // ---- Terrasse de la fabrique ----
+
+    private void terrasse() {
+        fabrique(-84, 2, Direction.EAST);
+        maisonPereNoel(-84, -17, Direction.SOUTH);
+        for (int[] p : new int[][] {{-66, 2}, {-76, 7}, {-80, -9}, {-73, -8}}) {
+            lampadaire(p[0], p[1]);
+        }
+        bonhomme(-74, -14, Direction.SOUTH);
+        for (int i = 0; i < 5; i++) {
+            hote(-72 + i % 3 * 3, 1, 16 + i / 3 * 3, "guetteur:renne");
+        }
+        // Rambarde
+        for (int i = 0; i < 720; i++) {
+            double angle = i * Math.PI / 360;
+            int x = Relief.TERRASSE_X + (int) Math.round(Math.cos(angle) * 40);
+            int z = Relief.TERRASSE_Z + (int) Math.round(Math.sin(angle) * 40);
+            if (Math.hypot(x, z) > 57) {
+                set(x, S + 1, z, Blocks.SPRUCE_FENCE);
+                if (i % 48 == 0) {
+                    set(x, S + 2, z, LANTERNE);
+                }
+            }
+        }
+    }
+
+    /** Grande halle de brique : deux chaînes d'emballage, des établis, un bureau en mezzanine et une cave. */
+    private void fabrique(int x, int z, Direction versRue) {
+        repere(x, z, versRue);
+        int a = 10;
+        int p = 22;
+        int m = 8;
+        Style brique = new Style(Blocks.STONE_BRICKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.BRICKS, Blocks.DEEPSLATE_TILES,
+                Blocks.DEEPSLATE_TILE_STAIRS, Blocks.SPRUCE_DOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_FENCE);
+        coque(a, p, m, brique);
+        poutresPlafond(a, p, m, brique);
+        Direction d = droite();
+        for (int u = -a + 1; u < a; u++) {
+            for (int v = 1; v < p; v++) {
+                l(u, 0, v, (u + v & 1) == 0 ? Blocks.SMOOTH_STONE : Blocks.POLISHED_ANDESITE);
+            }
+        }
+        // Portail à deux battants sous une couronne, cannes de sucre et guirlandes en façade
+        l(0, 2, -1, AIR);
+        BlockState porte = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, face.getOpposite())
+                .setValue(DoorBlock.HINGE, net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
+        l(1, 1, 0, porte);
+        l(1, 2, 0, porte.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        l(1, 0, -1, Blocks.STONE_BRICKS);
+        l(1, 2, -1, AIR);
+        l(2, 3, -1, AIGUILLES);
+        l(2, 2, -1, SUSPENDUE);
+        orner(0, 5, -1, "couronne", face);
+        orner(-3, 1, -2, "sucre_orge", face);
+        orner(4, 1, -2, "sucre_orge", face);
+        for (int u = -a + 2; u < a - 1; u++) {
+            orner(u, m, -1, "guirlande_lumineuse", face);
+        }
+        // Hautes fenêtres de façade
+        for (int cote = -1; cote <= 1; cote += 2) {
+            for (int u = 5; u <= 7; u++) {
+                for (int y = 3; y <= 6; y++) {
+                    l(u * cote, y, 0, y == 6 && u != 6 ? Blocks.BRICKS : Blocks.GLASS_PANE);
+                }
+                l(u * cote, 2, -1, marche(Blocks.DEEPSLATE_TILE_STAIRS, face.getOpposite(), true));
+            }
+        }
+        // Grandes verrières et guirlandes intérieures
+        for (int v = 2; v < p; v += 4) {
+            for (int cote = -1; cote <= 1; cote += 2) {
+                l(a * cote, 4, v, Blocks.GLASS_PANE);
+                l(a * cote, 5, v, Blocks.GLASS_PANE);
+            }
+        }
+        for (int v = 1; v < p; v++) {
+            orner(-a + 1, 6, v, "guirlande_sapin", d);
+            orner(a - 1, 6, v, "guirlande_sapin", d.getOpposite());
+        }
+        // Deux tapis roulants qui mènent aux emballeuses
+        for (int cote = -1; cote <= 1; cote += 2) {
+            for (int v = 3; v <= 13; v++) {
+                l(4 * cote, 1, v, v == 3 ? Blocks.IRON_BLOCK : Blocks.BLACK_CONCRETE);
+                l(4 * cote + 1, 1, v, Blocks.POLISHED_DEEPSLATE_SLAB);
+                l(4 * cote - 1, 1, v, Blocks.POLISHED_DEEPSLATE_SLAB);
+                if (v % 2 == 0) {
+                    l(4 * cote, 2, v, AIR);
+                    String[] produits = {"cadeau_rouge", "cadeau_bleu", "cadeau_or", "cadeau_vert", "boule_neige", "petit_sapin"};
+                    BlockState produit = decor(produits[(v / 2 + (cote > 0 ? 0 : 3)) % 6], d);
+                    l(4 * cote, 2, v, produit != null ? produit : Blocks.RED_WOOL.defaultBlockState());
+                }
+            }
+            emballeuse(4 * cote, 15);
+        }
+        // Établis encombrés le long des murs
+        Block[] postes = {Blocks.CRAFTING_TABLE, Blocks.SMITHING_TABLE, Blocks.FLETCHING_TABLE, Blocks.LOOM, Blocks.CARTOGRAPHY_TABLE, Blocks.STONECUTTER};
+        String[] jouets = {"petit_sapin", "boule_neige", "cadeau_or", "boule_neige", "cadeau_bleu", "petit_sapin"};
+        for (int i = 0; i < 6; i++) {
+            int v = 3 + i * 2;
+            l(-a + 1, 1, v, postes[i]);
+            l(-a + 1, 1, v + 1, Blocks.SPRUCE_PLANKS);
+            orner(-a + 1, 2, v + 1, jouets[i], d);
+            l(a - 1, 1, v, Blocks.BARREL);
+            l(a - 1, 1, v + 1, postes[5 - i]);
+            orner(a - 1, 2, v, jouets[5 - i], d.getOpposite());
+        }
+        // Montagne de cadeaux près de l'entrée
+        for (int i = 0; i < 7; i++) {
+            cadeau(-8 + i % 4, 1 + i / 4, i * 3 + 4);
+        }
+        orner(8, 1, 1, "sapin_noel", face);
+        // Bureau du contremaître, en mezzanine
+        for (int u = -a + 1; u < a; u++) {
+            for (int v = 18; v < p; v++) {
+                l(u, 5, v, Blocks.DARK_OAK_PLANKS);
+            }
+            l(u, 6, 18, Blocks.DARK_OAK_FENCE);
+            if (u % 6 == 0) {
+                for (int y = 1; y < 5; y++) {
+                    l(u, y, 18, Blocks.STRIPPED_DARK_OAK_LOG);
+                }
+                l(u + 1, 4, 19, SUSPENDUE);
+            }
+        }
+        for (int y = 1; y <= 5; y++) {
+            l(a - 1, y, p - 2, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, d.getOpposite()));
+        }
+        l(-1, 6, p - 2, Blocks.DARK_OAK_PLANKS);
+        l(0, 6, p - 2, Blocks.LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, face.getOpposite()));
+        l(1, 6, p - 2, Blocks.DARK_OAK_PLANKS);
+        l(-1, 7, p - 2, LANTERNE);
+        orner(1, 7, p - 2, "boule_neige", face);
+        for (int u = -5; u <= -2; u++) {
+            l(u, 6, p - 1, Blocks.BOOKSHELF);
+            l(u, 7, p - 1, Blocks.BOOKSHELF);
+        }
+        l(3, 6, p - 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face));
+        // Trois hautes cheminées fumantes
+        for (int i = -1; i <= 1; i++) {
+            int u = i * 6;
+            for (int y = 0; y <= m + a + 7; y++) {
+                for (int du = 0; du < 2; du++) {
+                    for (int dv = 0; dv < 2; dv++) {
+                        l(u + du, y, p + 2 + dv, y % 7 == 6 ? Blocks.STONE_BRICKS : Blocks.BRICKS);
+                    }
+                }
+            }
+            for (int du = 0; du < 2; du++) {
+                for (int dv = 0; dv < 2; dv++) {
+                    l(u + du, m + a + 8, p + 2 + dv, Blocks.CAMPFIRE);
+                }
+            }
+        }
+        cave(d);
+        for (int[] h : new int[][] {{-2, 4}, {2, 6}, {-6, 8}, {6, 8}, {-2, 10}, {6, 12}, {-6, 12}, {0, 14}}) {
+            hoteLocal(h[0], 1, h[1], "guetteur:lutin");
+        }
+    }
+
+    /** Machine de deux blocs de côté, voyants allumés, reliée au plafond par un tuyau de cuivre. */
+    private void emballeuse(int u, int v) {
+        for (int du = -1; du <= 1; du++) {
+            for (int dv = -1; dv <= 1; dv++) {
+                for (int y = 1; y <= 3; y++) {
+                    boolean coin = du != 0 && dv != 0;
+                    l(u + du, y, v + dv, coin ? Blocks.POLISHED_DEEPSLATE : y == 2 ? Blocks.CUT_COPPER : Blocks.IRON_BLOCK);
+                }
+            }
+        }
+        l(u, 2, v - 1, Blocks.BLAST_FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, face).setValue(BlockStateProperties.LIT, true));
+        l(u, 3, v - 1, Blocks.SHROOMLIGHT);
+        l(u - 1, 4, v, Blocks.LANTERN);
+        for (int y = 4; y < 8; y++) {
+            l(u, y, v, Blocks.WAXED_WEATHERED_COPPER);
+        }
+    }
+
+    /** Sous la fabrique, là où finissent les jouets ratés. On y descend par une trappe, au fond à gauche. */
+    private void cave(Direction d) {
+        for (int u = -7; u <= 7; u++) {
+            for (int v = 7; v <= 21; v++) {
+                for (int y = -6; y <= -1; y++) {
+                    boolean mur = Math.abs(u) == 7 || v == 7 || v == 21 || y == -6 || y == -1;
+                    double g = Bruit.alea(u + ox, y, v + oz);
+                    l(u, y, v, !mur ? AIR.getBlock() : g < 0.3 ? Blocks.CRACKED_DEEPSLATE_BRICKS : g < 0.4 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS);
+                }
+            }
+        }
+        for (int y = -5; y <= -1; y++) {
+            l(-6, y, 20, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, face));
+        }
+        l(-6, 0, 20, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, face).setValue(TrapDoorBlock.HALF, Half.TOP));
+        l(-6, 1, 20, AIR);
+        // Cages, restes de jouets et lumière froide
+        for (int v = 9; v <= 15; v += 3) {
+            for (int dv = 0; dv <= 2; dv++) {
+                for (int y = -5; y <= -2; y++) {
+                    l(4, y, v + dv, Blocks.IRON_BARS);
+                }
+            }
+            for (int u = 4; u < 7; u++) {
+                for (int y = -5; y <= -2; y++) {
+                    l(u, y, v, Blocks.IRON_BARS);
+                }
+            }
+            l(4, -5, v + 1, AIR);
+            l(4, -4, v + 1, AIR);
+            l(6, -5, v + 1, v == 12 ? Blocks.SKELETON_SKULL : Blocks.REDSTONE_WIRE);
+            l(5, -5, v + 2, Blocks.COBWEB);
+            l(6, -2, v + 2, Blocks.COBWEB);
+        }
+        for (int[] s : new int[][] {{-3, 10}, {0, 14}, {-3, 18}}) {
+            l(s[0], -2, s[1], Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        }
+        String[] restes = {"cadeau_rouge", "chaussette", "cadeau_vert", "boule_neige", "cadeau_or"};
+        for (int i = 0; i < 9; i++) {
+            int u = -5 + (int) (Bruit.alea(i, 501, 1) * 8);
+            int v = 9 + (int) (Bruit.alea(i, 502, 1) * 10);
+            if (i % 2 == 0) {
+                l(u, -5, v, Blocks.REDSTONE_WIRE);
+            } else {
+                orner(u, -5, v, restes[i % 5].equals("chaussette") ? "cadeau_bleu" : restes[i % 5], Direction.from2DDataValue(i));
+            }
+        }
+        l(-1, -5, 20, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, face));
+        l(1, -5, 20, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face));
+        l(2, -5, 20, Blocks.ANVIL);
+        hoteLocal(-2, -5, 12, "guetteur:lutin");
+    }
+
+    /** Le salon attend toujours Anselme : fauteuil près du feu, deux couverts mis. */
+    private void maisonPereNoel(int x, int z, Direction versRue) {
+        repere(x, z, versRue);
+        int a = 6;
+        int p = 12;
+        int m = 5;
+        Style style = new Style(Blocks.COBBLESTONE, Blocks.STRIPPED_SPRUCE_LOG, Blocks.RED_TERRACOTTA, Blocks.DARK_OAK_PLANKS,
+                Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.DARK_OAK_FENCE);
+        coque(a, p, m, style);
+        poutresPlafond(a, p, m, style);
+        cheminee(0, p - 1, m, a);
+        Direction d = droite();
+        // Façade
+        orner(0, 4, -1, "couronne", face);
+        for (int u = -a + 2; u < a - 1; u++) {
+            orner(u, m, -1, "guirlande_lumineuse", face);
+        }
+        orner(-3, 1, -2, "sucre_orge", face);
+        orner(3, 1, -2, "sucre_orge", face);
+        // Cheminée : chaussettes, guirlande, fauteuils et tapis
+        orner(-1, 2, p - 3, "chaussette", face);
+        orner(1, 2, p - 3, "chaussette", face);
+        orner(0, 3, p - 3, "guirlande_sapin", face);
+        for (int u = -2; u <= 2; u++) {
+            for (int v = p - 7; v <= p - 4; v++) {
+                l(u, 1, v, Math.abs(u) == 2 || v == p - 7 ? Blocks.WHITE_CARPET : Blocks.RED_CARPET);
+            }
+        }
+        l(-2, 1, p - 5, marche(Blocks.CRIMSON_STAIRS, d.getOpposite(), false));
+        l(2, 1, p - 5, marche(Blocks.CRIMSON_STAIRS, d, false));
+        // Grand sapin et cadeaux
+        if (decor("sapin_noel", face) != null) {
+            l(-4, 1, 2, decor("sapin_noel", face));
+        } else {
+            petitSapin(ox - 4 * d.getStepX(), oz - 4 * d.getStepZ() - 2 * face.getStepZ(), 2);
+        }
+        cadeau(-5, 1, 4);
+        cadeau(-3, 1, 0);
+        cadeau(-5, 3, 2);
+        cadeau(-4, 4, 3);
+        // Cuisine et table mise pour deux
+        l(5, 1, 1, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, d.getOpposite()));
+        l(5, 1, 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 2));
+        l(5, 1, 3, Blocks.BARREL);
+        l(5, 1, 4, Blocks.SPRUCE_PLANKS);
+        orner(5, 2, 4, "boule_neige", d.getOpposite());
+        l(5, 2, 3, Blocks.POTTED_SPRUCE_SAPLING);
+        for (int v = 2; v <= 3; v++) {
+            l(2, 1, v, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        }
+        l(2, 2, 2, Blocks.CAKE);
+        l(2, 2, 3, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true).setValue(BlockStateProperties.CANDLES, 2));
+        l(2, 1, 1, marche(Blocks.DARK_OAK_STAIRS, face, false));
+        l(2, 1, 4, marche(Blocks.DARK_OAK_STAIRS, face.getOpposite(), false));
+        // Lit double, coffre et livres
+        for (int u = -5; u <= -4; u++) {
+            BlockState lit = Blocks.GREEN_BED.defaultBlockState().setValue(BedBlock.FACING, face.getOpposite());
+            l(u, 1, p - 1, lit.setValue(BedBlock.PART, BedPart.HEAD));
+            l(u, 1, p - 2, lit);
+        }
+        l(5, 1, p - 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face));
+        for (int y = 1; y <= 3; y++) {
+            l(5, y, p - 3, Blocks.BOOKSHELF);
+            l(5, y, p - 4, Blocks.BOOKSHELF);
+        }
+        for (int v = 1; v < p; v++) {
+            if (v != p - 3 && v != p - 4) {
+                orner(a - 1, 4, v, "guirlande_lumineuse", d.getOpposite());
+            }
+            orner(-a + 1, 4, v, "guirlande_lumineuse", d);
+        }
+        cadeau(4, -3, 1);
+        hoteLocal(0, 1, 4, "guetteur:mere_noel");
+    }
+
     // ---- Décorations ----
 
     private void porteVillage() {
@@ -540,7 +910,7 @@ final class Village {
             double angle = i * Math.PI / 360;
             int x = (int) Math.round(Math.cos(angle) * 56);
             int z = (int) Math.round(Math.sin(angle) * 56);
-            if (z < 0 || Math.abs(x) > 4) {
+            if ((z < 0 || Math.abs(x) > 4) && Math.hypot(x - Relief.TERRASSE_X, z - Relief.TERRASSE_Z) > 41) {
                 set(x, S + 1, z, Blocks.SPRUCE_FENCE);
                 if (i % 40 == 0) {
                     set(x, S + 2, z, LANTERNE);
@@ -671,6 +1041,11 @@ final class Village {
     }
 
     private void bonhomme(int x, int z, Direction regard) {
+        BlockState sculpte = decor("bonhomme_neige", regard);
+        if (sculpte != null) {
+            set(x, S + 1, z, sculpte);
+            return;
+        }
         set(x, S + 1, z, Blocks.SNOW_BLOCK);
         set(x, S + 2, z, Blocks.SNOW_BLOCK);
         set(x, S + 3, z, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, regard));
@@ -705,12 +1080,13 @@ final class Village {
 
     /** Sapins entre les maisons et derrière, là où il reste de la place. */
     private void sapinsVillage() {
-        for (int cx = -11; cx <= 11; cx++) {
+        for (int cx = -28; cx <= 11; cx++) {
             for (int cz = -11; cz <= 11; cz++) {
                 int x = cx * 5 + (int) (Bruit.alea(cx, 401, cz) * 4);
                 int z = cz * 5 + (int) (Bruit.alea(cx, 402, cz) * 4);
                 double r = Math.hypot(x, z);
-                if (r < 28 || r > 52 || Bruit.alea(cx, 403, cz) > 0.85) {
+                double t = Math.hypot(x - Relief.TERRASSE_X, z - Relief.TERRASSE_Z);
+                if (r < 28 || r > 52 && (t < 12 || t > 36 || x > -84 && Math.abs(z - 2) < 11) || Bruit.alea(cx, 403, cz) > 0.85) {
                     continue;
                 }
                 boolean libre = true;

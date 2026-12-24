@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/chaussette"
+    },
+    "facing=east": {
+      "model": "guetteur:block/chaussette",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/chaussette",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/chaussette",
+      "y": 270
+    }
+  }
+}

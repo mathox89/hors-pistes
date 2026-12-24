@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    "SS",
+    "S ",
+    "SR"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "result": {
+    "id": "guetteur:sucre_orge",
+    "count": 2
+  }
+}

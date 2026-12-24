@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    "OB",
+    "RV"
+  ],
+  "key": {
+    "O": {
+      "item": "guetteur:cadeau_or"
+    },
+    "B": {
+      "item": "guetteur:cadeau_bleu"
+    },
+    "R": {
+      "item": "guetteur:cadeau_rouge"
+    },
+    "V": {
+      "item": "guetteur:cadeau_vert"
+    }
+  },
+  "result": {
+    "id": "guetteur:pile_cadeaux",
+    "count": 1
+  }
+}

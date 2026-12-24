@@ -5,11 +5,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 
 /** Sons fabriqués par {@code outils/sons.py} et déclarés dans {@code sounds.json}. */
-final class Sons {
-    static final SoundEvent MUSIQUE_NOEL = son("musique_noel");
+public final class Sons {
+    public static final SoundEvent MUSIQUE_NOEL = son("musique_noel");
     static final SoundEvent RITUEL = son("rituel");
-    static final SoundEvent CHAINES = son("chaines");
-    static final SoundEvent GRELOTS = son("grelots");
+    public static final SoundEvent CHAINES = son("chaines");
+    public static final SoundEvent GRELOTS = son("grelots");
 
     private Sons() {
     }

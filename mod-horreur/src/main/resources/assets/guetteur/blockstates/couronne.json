@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "guetteur:block/couronne"
+    },
+    "facing=east": {
+      "model": "guetteur:block/couronne",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "guetteur:block/couronne",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "guetteur:block/couronne",
+      "y": 270
+    }
+  }
+}

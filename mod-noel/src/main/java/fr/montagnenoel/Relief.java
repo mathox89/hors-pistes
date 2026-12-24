@@ -13,12 +13,28 @@ final class Relief {
     private static final double ROUTE_DEBUT = 66;
     private static final double ROUTE_FIN = 350;
 
+    /** Terrasse de la fabrique, accolée au village par l'ouest. */
+    static final int TERRASSE_X = -94;
+    static final int TERRASSE_Z = 2;
+    private static final double RAYON_TERRASSE = 46;
+
     private Relief() {
+    }
+
+    /**
+     * Distance au centre du village, comme si la terrasse en faisait partie : moins de {@link #RAYON_PLATEAU}
+     * signifie qu'on est sur l'un ou l'autre. Les flancs du mont s'en déduisent, puis tout redevient circulaire.
+     */
+    static double rayon(double x, double z) {
+        double r = Math.sqrt(x * x + z * z);
+        double d = Math.hypot(x - TERRASSE_X, z - TERRASSE_Z);
+        double avecTerrasse = Math.min(r, d + RAYON_PLATEAU - RAYON_TERRASSE);
+        return avecTerrasse + (r - avecTerrasse) * Bruit.rampe(60, 150, d);
     }
 
     /** Altitude réelle du sol ; la partie décimale devient l'épaisseur de la neige. */
     static double hauteur(double x, double z) {
-        double r = Math.sqrt(x * x + z * z);
+        double r = rayon(x, z);
         if (r < RAYON_PLATEAU - 8) {
             return plateau(x, z);
         }

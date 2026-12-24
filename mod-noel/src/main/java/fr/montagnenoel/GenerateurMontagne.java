@@ -6,7 +6,11 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NaturalSpawner;
@@ -33,6 +37,7 @@ public class GenerateurMontagne extends ChunkGenerator {
     public static final MapCodec<GenerateurMontagne> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(g -> g.biomeSource)).apply(i, i.stable(GenerateurMontagne::new)));
 
+    private static final ResourceLocation RENNE = ResourceLocation.fromNamespaceAndPath("guetteur", "renne");
     private static final int MIN_Y = -64;
     private static final int PROFONDEUR = 384;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -89,7 +94,7 @@ public class GenerateurMontagne extends ChunkGenerator {
         double grain = Bruit.alea(x, 7, z);
         boolean lac = sol < Relief.NIVEAU_LACS - 1;
         boolean route = Relief.distanceRoute(x + 0.5, z + 0.5) < 2.6 && !lac;
-        boolean village = x * x + z * z < (Relief.RAYON_PLATEAU + 4) * (Relief.RAYON_PLATEAU + 4);
+        boolean village = Relief.rayon(x, z) < Relief.RAYON_PLATEAU + 4;
 
         // La roche affleure là où la pente ne retient plus la neige, un peu moins près des sommets, où elle gèle sur place.
         double seuilRoche = 1.6 + Bruit.rampe(180, 260, h) * 0.2 + Bruit.fractal(83, x / 11.0, z / 11.0, 3) * 0.7;
@@ -189,6 +194,30 @@ public class GenerateurMontagne extends ChunkGenerator {
         WorldgenRandom hasard = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
         hasard.setDecorationSeed(region.getSeed(), centre.getMinBlockX(), centre.getMinBlockZ());
         NaturalSpawner.spawnMobsForChunkGeneration(region, region.getBiome(centre.getWorldPosition().atY(100)), centre, hasard);
+        BuiltInRegistries.ENTITY_TYPE.getOptional(RENNE).ifPresent(type -> harde(region, centre, hasard, type));
+    }
+
+    /** Posée sur la neige elle-même : l'apparition ordinaire échoue dès que la couche dépasse un huitième de bloc. */
+    private static void harde(WorldGenRegion region, ChunkPos centre, WorldgenRandom hasard, EntityType<?> type) {
+        if (hasard.nextInt(45) != 0) {
+            return;
+        }
+        int voulus = 3 + hasard.nextInt(4);
+        for (int essai = 0; essai < 24 && voulus > 0; essai++) {
+            BlockPos pos = new BlockPos(centre.getMinBlockX() + hasard.nextInt(16), 0, centre.getMinBlockZ() + hasard.nextInt(16));
+            double x = pos.getX() + 0.5;
+            double z = pos.getZ() + 0.5;
+            double y = Relief.hauteur(x, z);
+            if (y < Relief.NIVEAU_LACS + 1 || Relief.pente(x, z) > 1 || !region.noCollision(type.getSpawnAABB(x, y + 0.6, z))) {
+                continue;
+            }
+            Entity e = type.create(region.getLevel());
+            if (e != null) {
+                e.moveTo(x, y + 0.6, z, hasard.nextFloat() * 360, 0);
+                region.addFreshEntityWithPassengers(e);
+                voulus--;
+            }
+        }
     }
 
     @Override

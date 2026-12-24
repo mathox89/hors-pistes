@@ -9,9 +9,10 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
 
-/** Marche, posture courbée et bras tendus, communs aux trois créatures. */
-public abstract class RodeurModel<T extends RodeurEntity> extends EntityModel<T> {
+/** Marche, posture courbée et bras tendus, communs à tous les personnages. */
+public abstract class RodeurModel<T extends Mob> extends EntityModel<T> {
     private static final double DISTANCE_DETAILS = 20;
 
     protected final Maillage maillage;
@@ -82,7 +83,7 @@ public abstract class RodeurModel<T extends RodeurEntity> extends EntityModel<T>
         this.brasGauche.plier(-pas * 0.5F, -0.25F, 0);
         poser(e, pas, age);
 
-        float c = e.courbure(age - e.tickCount);
+        float c = e instanceof RodeurEntity r ? r.courbure(age - e.tickCount) : 0;
         if (c > 0) {
             // Accroupi, buste à l'horizontale et mains au sol : tient dans deux blocs de haut.
             this.torse.xRot = Mth.lerp(c, this.torse.xRot, 1.3F);

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "decorations_noel",
+  "pattern": [
+    " S ",
+    "FTF",
+    "FPF"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "minecraft:spruce_leaves"
+    },
+    "T": {
+      "item": "guetteur:petit_sapin"
+    },
+    "P": {
+      "item": "minecraft:torch"
+    }
+  },
+  "result": {
+    "id": "guetteur:sapin_noel",
+    "count": 1
+  }
+}
