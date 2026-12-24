@@ -287,5 +287,6 @@
   "histoire.guetteur.finale.face": "Prépare-toi : l'Ombre arrive !",
   "histoire.guetteur.finale.trop_tot": "L'Ombre ne viendra qu'à la fin de l'histoire. Suis d'abord l'objectif affiché sous ta carte.",
   "histoire.guetteur.finale.mauvais_sapin": "Ce n'est pas ce sapin. Fabrique un Grand sapin de Noël (touche G), pose-le dehors et fais clic droit dessus.",
-  "histoire.guetteur.finale.deja": "L'Ombre est vaincue. Pour la combattre encore, tape /ombre dans le chat."
+  "histoire.guetteur.finale.deja": "L'Ombre est vaincue. Pour la combattre encore, tape /ombre dans le chat.",
+  "gamerule.guetteurVitesseJour": "Vitesse de la journée (1 = normale)"
 }

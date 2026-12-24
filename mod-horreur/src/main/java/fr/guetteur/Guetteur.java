@@ -13,8 +13,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -29,7 +29,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -43,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class Guetteur implements ModInitializer {
@@ -135,6 +138,10 @@ public class Guetteur implements ModInitializer {
     public static final GameRules.Key<GameRules.BooleanValue> HISTOIRE = GameRuleRegistry.register(
             "guetteurHistoire", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
+    /** Combien de fois plus vite passe la journée ; la nuit garde sa durée. 1 = durée normale. */
+    public static final GameRules.Key<GameRules.IntegerValue> VITESSE_JOUR = GameRuleRegistry.register(
+            "guetteurVitesseJour", GameRules.Category.UPDATES, GameRuleFactory.createIntRule(3, 1, 20));
+
     /** Garder ses objets et son expérience en mourant : active keepInventory à l'ouverture du monde. */
     public static final GameRules.Key<GameRules.BooleanValue> GARDER_INVENTAIRE = GameRuleRegistry.register(
             "guetteurGarderInventaire", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
@@ -143,6 +150,28 @@ public class Guetteur implements ModInitializer {
 
     public static final GameRules.Key<GameRules.BooleanValue> NOEL = GameRuleRegistry.register(
             "guetteurCreaturesDeNoel", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
+
+    static final int DEBUT_NUIT = 13000;
+
+    private static void raccourcirJour(ServerLevel monde) {
+        int vitesse = monde.getGameRules().getInt(VITESSE_JOUR);
+        long reste = DEBUT_NUIT - monde.getDayTime() % 24000;
+        if (vitesse <= 1 || reste <= 0 || monde.dimension() != Level.OVERWORLD || !monde.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
+                || !monde.tickRateManager().runsNormally() || monde.players().isEmpty()) {
+            return;
+        }
+        monde.setDayTime(monde.getDayTime() + Math.min(vitesse - 1, reste));
+        // Envoyée à chaque tick : sinon le soleil avancerait par à-coups.
+        monde.getServer().getPlayerList().broadcastAll(
+                new ClientboundSetTimePacket(monde.getGameTime(), monde.getDayTime(), true), monde.dimension());
+    }
+
+    /** Minutes réelles avant la nuit, arrondies au-dessus. */
+    static long minutesAvantNuit(ServerLevel monde) {
+        long avant = Math.floorMod(DEBUT_NUIT - monde.getDayTime(), 24000L);
+        long jour = Math.min(avant, DEBUT_NUIT);
+        return 1 + (jour / Math.max(1, monde.getGameRules().getInt(VITESSE_JOUR)) + avant - jour) / 1200;
+    }
 
     @Override
     public void onInitialize() {
@@ -173,6 +202,7 @@ public class Guetteur implements ModInitializer {
         });
 
         ServerTickEvents.END_WORLD_TICK.register(GestionPeur::tick);
+        ServerTickEvents.END_WORLD_TICK.register(Guetteur::raccourcirJour);
 
         Sons.initialiser();
         Decorations.initialiser();

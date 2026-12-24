@@ -287,5 +287,6 @@
   "histoire.guetteur.finale.face": "Get ready: the Shadow is coming!",
   "histoire.guetteur.finale.trop_tot": "The Shadow only comes at the end of the story. First follow the goal shown under your map.",
   "histoire.guetteur.finale.mauvais_sapin": "Not this tree. Craft a Large Christmas Tree (G key), place it outside and right-click it.",
-  "histoire.guetteur.finale.deja": "The Shadow is defeated. To fight her again, type /ombre in the chat."
+  "histoire.guetteur.finale.deja": "The Shadow is defeated. To fight her again, type /ombre in the chat.",
+  "gamerule.guetteurVitesseJour": "Daytime speed (1 = normal)"
 }

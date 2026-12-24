@@ -219,10 +219,9 @@ public final class Histoire {
             conseil = "ingredients";
         } else if (chapitre == LANTERNE && !joueur.getInventory().contains(pile -> pile.is(Guetteur.LANTERNE))) {
             conseil = "lanterne_perdue";
-        } else if ((attendue(joueur) != null || chapitre == LANTERNE || chapitre == DERNIER_NOEL && Quetes.possede(joueur, Quetes.objet("sapin_noel"))) && !monde.isNight()) {
+        } else if ((attendue(joueur) != null || chapitre == LANTERNE) && !monde.isNight()) {
             conseil = "attends_nuit";
-            // Un jour dure 20 minutes ; la nuit tombe à 13000.
-            details = new Object[] {1 + Math.floorMod(13000 - monde.getDayTime(), 24000L) / 1200};
+            details = new Object[] {Guetteur.minutesAvantNuit(monde)};
         }
         MutableComponent objectif = Component.translatable("histoire.guetteur.objectif." + chapitre);
         if (Quetes.total(chapitre) > 0) {
