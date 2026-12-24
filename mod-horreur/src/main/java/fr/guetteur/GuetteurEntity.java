@@ -2,6 +2,7 @@ package fr.guetteur;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,12 +20,14 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * Observe d'abord : figé quand on le regarde, il s'approche dès qu'on détourne les yeux.
  * Fixé trop longtemps, approché ou frappé, il disparaît ou se met en chasse.
  */
 public class GuetteurEntity extends RodeurEntity {
+    private static final DustParticleOptions SANG = new DustParticleOptions(new Vector3f(0.75F, 0.02F, 0.03F), 1.6F);
     private static final int TICKS_AVANT_REACTION = 60;
     private static final int DUREE_OBSERVATION = 20 * 60;
     private static final double DISTANCE_CHASSE = 4.5;
@@ -32,9 +35,11 @@ public class GuetteurEntity extends RodeurEntity {
     /** Silhouette lointaine : visible même de jour, s'évanouit dès qu'on la fixe ou l'approche. */
     private boolean lointain;
     private int ticksFixe;
-    static final float VIE_OMBRE = 90;
+    static final float VIE_OMBRE = 180;
     /** Dernière nuit : la forme géante, qui se bat jusqu'au bout. */
     private boolean ombre;
+    /** Fausse Ombre : même allure, mais elle s'évanouit au premier coup donné ou reçu. */
+    private boolean leurre;
     /** Dernier chapitre : le joueur qui doit décider de son sort. */
     private ServerPlayer juge;
 
@@ -70,8 +75,20 @@ public class GuetteurEntity extends RodeurEntity {
         this.setCustomName(Component.literal("Élias"));
     }
 
+    void devenirLeurre(float vie) {
+        this.leurre = true;
+        this.xpReward = 0;
+        this.prochainJumpscare = Integer.MAX_VALUE;
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3);
+        grandir(vie);
+    }
+
     void devenirOmbre(float vie) {
         this.ombre = true;
+        grandir(vie);
+    }
+
+    private void grandir(float vie) {
         this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(VIE_OMBRE);
         this.getAttribute(Attributes.SCALE).setBaseValue(1.6);
         this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
@@ -82,16 +99,56 @@ public class GuetteurEntity extends RodeurEntity {
 
     /** Se fond dans le noir et ressort dans le dos du joueur. */
     void surgir(ServerPlayer joueur) {
-        Vec3 dos = joueur.position().subtract(Vec3.directionFromRotation(0, joueur.getYRot()).scale(5));
-        ((ServerLevel) this.level()).sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 2, this.getZ(), 50, 0.4, 1.2, 0.4, 0.02);
-        if (this.randomTeleport(dos.x, dos.y + 1, dos.z, false)) {
+        fumee();
+        if (rejoindre(joueur, joueur.getYRot() + 180, 5)) {
             this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.4F);
         }
     }
 
+    /** Se place autour du joueur, dans cette direction, là où le terrain le permet. */
+    boolean rejoindre(ServerPlayer joueur, float angle, double distance) {
+        for (double d = distance; d >= 3; d -= 1) {
+            Vec3 lieu = joueur.position().add(Vec3.directionFromRotation(0, angle).scale(d));
+            for (int dy = 1; dy <= 3; dy++) {
+                if (this.randomTeleport(lieu.x, lieu.y + dy, lieu.z, false)) {
+                    this.lookAt(joueur, 360, 360);
+                    this.setYHeadRot(this.getYRot());
+                    this.setYBodyRot(this.getYRot());
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Invisible, elle ne bouge plus, n'attaque plus et ne craint aucun coup. */
+    void effacer(boolean cachee) {
+        fumee();
+        this.setInvisible(cachee);
+        this.setInvulnerable(cachee);
+        this.setNoAi(cachee);
+        if (cachee) {
+            this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.4F);
+        }
+    }
+
+    /** Avance lentement, comme ses doubles : le temps de chercher laquelle est la vraie. */
+    void ralentir() {
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.17);
+    }
+
+    /** Les blessures de la vraie Ombre laissent couler un sang que ses doubles n'ont pas. */
+    void saigner() {
+        ((ServerLevel) this.level()).sendParticles(SANG, this.getX(), this.getY() + 2.4, this.getZ(), 7, 0.35, 0.8, 0.35, 0);
+    }
+
+    private void fumee() {
+        ((ServerLevel) this.level()).sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 2, this.getZ(), 50, 0.4, 1.2, 0.4, 0.02);
+    }
+
     @Override
     protected boolean intouchable() {
-        return this.lointain || this.ombre || this.juge != null;
+        return this.lointain || this.ombre || this.leurre || this.juge != null;
     }
 
     @Override
@@ -108,6 +165,13 @@ public class GuetteurEntity extends RodeurEntity {
         if (this.juge != null) {
             if (source.getEntity() == this.juge) {
                 Rituel.conclure(this.juge, this, false);
+            }
+            return false;
+        }
+        if (this.leurre) {
+            if (source.getEntity() instanceof Player && !this.isRemoved()) {
+                disparaitre();
+                return true;
             }
             return false;
         }
@@ -196,7 +260,9 @@ public class GuetteurEntity extends RodeurEntity {
 
     @Override
     protected void apresCoup(ServerPlayer joueur) {
-        joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
+        if (!this.leurre) {
+            joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
+        }
         if (!this.ombre) {
             disparaitre();
         }
@@ -204,7 +270,7 @@ public class GuetteurEntity extends RodeurEntity {
 
     @Override
     protected int dureeChasse() {
-        return this.ombre ? Integer.MAX_VALUE : 20 * 20;
+        return this.ombre || this.leurre ? Integer.MAX_VALUE : 20 * 20;
     }
 
     @Override
@@ -214,7 +280,9 @@ public class GuetteurEntity extends RodeurEntity {
 
     @Override
     protected void crier() {
-        this.playSound(SoundEvents.ENDERMAN_SCREAM, 2F, 0.5F);
+        if (!this.leurre) {
+            this.playSound(SoundEvents.ENDERMAN_SCREAM, 2F, 0.5F);
+        }
     }
 
     @Override

@@ -50,7 +50,7 @@ public abstract class RodeurEntity extends Monster {
     boolean indiceLaisse;
     /** Maison de l'habitant qu'il était avant sa transformation ; null s'il est né de la nuit. */
     BlockPos origine;
-    private int prochainJumpscare;
+    protected int prochainJumpscare;
     /** Côté client : 0 debout, 1 plié sous un plafond bas. */
     private float courbure;
     private float courburePrecedente;

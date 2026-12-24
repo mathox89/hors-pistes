@@ -140,7 +140,7 @@ final class Carte {
         List<Entity> vus = new ArrayList<>();
         Set<Integer> monstres = new HashSet<>();
         for (Entity e : client.level.entitiesForRendering()) {
-            if (e.isAlive() && (e instanceof RodeurEntity || e instanceof HabitantEntity || e instanceof RenneEntity)) {
+            if (e.isAlive() && !e.isInvisible() && (e instanceof RodeurEntity || e instanceof HabitantEntity || e instanceof RenneEntity)) {
                 vus.add(e);
                 if (e instanceof RodeurEntity) {
                     monstres.add(e.getId());

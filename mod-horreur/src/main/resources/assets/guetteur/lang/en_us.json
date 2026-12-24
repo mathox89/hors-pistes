@@ -236,7 +236,6 @@
   "histoire.guetteur.finale.nom": "The Shadow",
   "histoire.guetteur.finale.debut": "The tree lights up. They are coming! Stay close: its light heals you.",
   "histoire.guetteur.finale.ombre": "Everything falls silent. Something huge rises.",
-  "histoire.guetteur.finale.renforts": "The Shadow calls its elves!",
   "histoire.guetteur.finale.refus": "The tree must be outside, and you must wait for night.",
   "histoire.guetteur.finale.echec": "The Shadow put out the tree. Right click it again at night: its wounds remain.",
   "histoire.guetteur.finale.reviens": "Get back to the tree!",
@@ -279,5 +278,7 @@
   "item.guetteur.epee_noel": "Christmas Sword",
   "item.guetteur.epee_noel.info": "Almost twice as strong against the village's monsters",
   "commands.guetteur.epee": "Here is the Christmas Sword!",
-  "guide.guetteur.epee_noel": "4 gifts of any colour, picked up in the village. Very strong against the Shadow and the other monsters."
+  "guide.guetteur.epee_noel": "4 gifts of any colour, picked up in the village. Very strong against the Shadow and the other monsters.",
+  "histoire.guetteur.finale.etape2": "She puts out every light and vanishes… Watch your back!",
+  "histoire.guetteur.finale.etape3": "She hides among her doubles. Only one is bleeding: the real one!"
 }

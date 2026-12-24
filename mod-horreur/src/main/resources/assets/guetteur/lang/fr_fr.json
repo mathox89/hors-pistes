@@ -236,7 +236,6 @@
   "histoire.guetteur.finale.nom": "L'Ombre",
   "histoire.guetteur.finale.debut": "Le sapin s'illumine. Ils arrivent ! Reste près de lui : sa lumière te soigne.",
   "histoire.guetteur.finale.ombre": "Tout se tait. Quelque chose d'immense se lève.",
-  "histoire.guetteur.finale.renforts": "L'Ombre appelle ses lutins !",
   "histoire.guetteur.finale.refus": "Le sapin doit être dehors, et il faut attendre la nuit.",
   "histoire.guetteur.finale.echec": "L'Ombre a éteint le sapin. Refais clic droit dessus la nuit : elle garde ses blessures.",
   "histoire.guetteur.finale.reviens": "Reviens près du sapin !",
@@ -279,5 +278,7 @@
   "item.guetteur.epee_noel": "Épée de Noël",
   "item.guetteur.epee_noel.info": "Presque deux fois plus forte contre les monstres du village",
   "commands.guetteur.epee": "Voilà l'Épée de Noël !",
-  "guide.guetteur.epee_noel": "4 cadeaux de n'importe quelle couleur, ramassés dans le village. Très forte contre l'Ombre et les autres monstres."
+  "guide.guetteur.epee_noel": "4 cadeaux de n'importe quelle couleur, ramassés dans le village. Très forte contre l'Ombre et les autres monstres.",
+  "histoire.guetteur.finale.etape2": "Elle éteint toutes les lumières et disparaît… Surveille ton dos !",
+  "histoire.guetteur.finale.etape3": "Elle se cache parmi ses doubles. Un seul saigne : c'est la vraie !"
 }

@@ -48,10 +48,15 @@ final class Finale {
     private final ServerLevel monde;
     private final BlockPos sapin;
     private final ServerBossEvent barre = new ServerBossEvent(Component.translatable("histoire.guetteur.finale.vagues"),
-            BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_6);
+            BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_12);
     private int ticks;
     private int ticksLoin;
-    private int renforts;
+    /** 1 : elle attaque. 2 : elle disparaît dans le noir. 3 : elle se cache parmi ses doubles. 0 : pas encore là. */
+    private int etape;
+    private int ticksEtape;
+    /** Ticks avant qu'elle ne réapparaisse. */
+    private int eclipse;
+    private float derniereVie;
     private boolean mort;
     private GuetteurEntity ombre;
 
@@ -106,11 +111,10 @@ final class Finale {
         }
     }
 
-    /** Passe les vagues : il ne reste que l'Ombre, sans renforts. */
+    /** Passe les vagues : il ne reste que l'Ombre. */
     private void affronterOmbre() {
         this.ticks = ARRIVEE_OMBRE - REPIT;
-        this.renforts = 2;
-        this.ombre = null;
+        oublier();
         this.barre.setName(Component.translatable("histoire.guetteur.finale.nom"));
         this.barre.setColor(BossEvent.BossBarColor.RED);
         this.barre.setProgress(vieOmbre() / GuetteurEntity.VIE_OMBRE);
@@ -129,7 +133,13 @@ final class Finale {
             this.joueur.setAttached(Guetteur.PROGRES, (int) vieOmbre());
         }
         GestionPeur.disperser(this.joueur, null);
+        oublier();
+    }
+
+    private void oublier() {
         this.ombre = null;
+        this.etape = 0;
+        this.eclipse = 0;
     }
 
     /** Ramène près du sapin le joueur qui vient de réapparaître. */
@@ -215,7 +225,9 @@ final class Finale {
     private void appelerOmbre(float vie) {
         if (this.ticks % 10 == 0 && GestionPeur.placer(this.joueur, Creature.GUETTEUR, 8, 16, 15, 1) instanceof GuetteurEntity venu) {
             venu.devenirOmbre(vie);
+            oublier();
             this.ombre = venu;
+            this.derniereVie = vie;
             this.barre.setName(Component.translatable("histoire.guetteur.finale.nom"));
             this.barre.setColor(BossEvent.BossBarColor.RED);
         }
@@ -234,15 +246,107 @@ final class Finale {
         float reste = this.ombre.getHealth() / this.ombre.getMaxHealth();
         this.barre.setProgress(reste);
         this.joueur.setAttached(Guetteur.PROGRES, Math.max(1, Mth.ceil(this.ombre.getHealth())));
-        // À deux tiers puis à un tiers de sa vie, elle appelle les lutins.
-        if (this.renforts < 2 && reste < (this.renforts == 0 ? 0.66F : 0.33F)) {
-            this.renforts++;
-            dire("renforts");
-            envoyer(this.monde.getGameRules().getBoolean(Guetteur.NOEL) ? Creature.LUTIN : Creature.GUETTEUR);
+        int voulue = reste > 0.5F ? 1 : reste > 0.25F ? 2 : 3;
+        boolean blessee = this.ombre.getHealth() < this.derniereVie;
+        this.derniereVie = this.ombre.getHealth();
+        if (this.eclipse > 0) {
+            if (--this.eclipse == 0) {
+                reapparaitre();
+            }
+            return;
         }
-        if (this.ticks % (20 * 9) == 0) {
-            this.ombre.surgir(this.joueur);
+        this.ticksEtape++;
+        if (voulue > this.etape) {
+            changerEtape(voulue);
+            return;
         }
+        switch (this.etape) {
+            case 1 -> {
+                if (this.ticksEtape % (20 * 9) == 0) {
+                    this.ombre.surgir(this.joueur);
+                }
+            }
+            case 2 -> {
+                if (this.ticksEtape % 60 == 0) {
+                    obscurcir();
+                }
+                if (this.ticksEtape >= 90) {
+                    eclipser(30);
+                }
+            }
+            default -> {
+                if (this.ticksEtape % 4 == 0) {
+                    this.ombre.saigner();
+                }
+                if (this.ticksEtape % 20 == 0) {
+                    this.joueur.removeEffect(MobEffects.DARKNESS); // Il faut y voir pour reconnaître la vraie.
+                }
+                // Touchée, elle se cache de nouveau parmi ses doubles.
+                if (this.ticksEtape >= 20 * 11 || blessee && this.ticksEtape >= 50) {
+                    eclipser(20);
+                }
+            }
+        }
+    }
+
+    private void changerEtape(int etape) {
+        this.etape = etape;
+        this.ticksEtape = 0;
+        if (etape == 1) {
+            return;
+        }
+        dire("etape" + etape);
+        this.barre.setColor(etape == 2 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.WHITE);
+        GestionPeur.son(this.joueur, SoundEvents.WARDEN_ROAR, this.joueur.position(), 2F, 0.6F);
+        if (etape == 2) {
+            obscurcir();
+        } else {
+            this.joueur.removeEffect(MobEffects.DARKNESS);
+            this.ombre.ralentir();
+        }
+        eclipser(40);
+    }
+
+    private void obscurcir() {
+        this.joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false));
+    }
+
+    /** L'Ombre disparaît un instant ; ses doubles aussi. */
+    private void eclipser(int duree) {
+        GestionPeur.disperser(this.joueur, this.ombre);
+        this.ombre.effacer(true);
+        this.eclipse = duree;
+    }
+
+    private void reapparaitre() {
+        this.ticksEtape = 0;
+        if (this.etape < 3) {
+            this.ombre.rejoindre(this.joueur, this.joueur.getYRot() + 180, 4);
+            this.ombre.effacer(false);
+            GestionPeur.son(this.joueur, SoundEvents.WARDEN_ANGRY, this.ombre.position().add(0, 2, 0), 2F, 0.7F);
+            return;
+        }
+        // Quatre silhouettes en cercle, la vraie à une place tirée au sort.
+        int vraie = this.joueur.getRandom().nextInt(4);
+        for (int i = 0; i < 4; i++) {
+            float angle = this.joueur.getYRot() + 45 + i * 90;
+            if (i == vraie) {
+                this.ombre.rejoindre(this.joueur, angle, 8);
+                this.ombre.effacer(false);
+                continue;
+            }
+            GuetteurEntity double_ = Guetteur.ENTITE.create(this.monde);
+            if (double_ != null) {
+                double_.moveTo(this.joueur.position());
+                if (double_.rejoindre(this.joueur, angle, 8)) {
+                    double_.definirPhase(1);
+                    double_.devenirLeurre(this.ombre.getHealth());
+                    double_.ralentir();
+                    this.monde.addFreshEntity(double_);
+                }
+            }
+        }
+        GestionPeur.son(this.joueur, SoundEvents.ENDERMAN_SCREAM, this.joueur.position(), 1.5F, 0.4F);
     }
 
     private void envoyer(Creature creature) {

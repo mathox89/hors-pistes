@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.6.1.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.7.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -109,6 +109,9 @@ Puis vient la suite, la même pour les deux choix :
 
 Pour l'Ombre, prévoir une épée et une armure en fer. Rester près du sapin soigne. En cas de mort, on revient près du sapin avec ses objets,
 face à l'Ombre seule, qui garde ses blessures.
+
+L'Ombre se bat en trois temps : elle attaque ; à la moitié de sa vie, elle plonge tout dans le noir, disparaît et ressort dans le dos ; au
+dernier quart, elle se cache parmi trois doubles qui s'évanouissent au premier coup. La vraie est celle qui saigne.
 
 Si une créature est attendue, essayer de dormir la fait venir.
 
