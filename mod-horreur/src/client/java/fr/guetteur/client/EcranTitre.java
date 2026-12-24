@@ -1,5 +1,6 @@
 package fr.guetteur.client;
 
+import fr.guetteur.CinematiquePayload;
 import fr.guetteur.Guetteur;
 import fr.guetteur.Sons;
 import net.minecraft.Util;
@@ -36,7 +37,7 @@ public class EcranTitre extends TitleScreen {
         ajouter("mondes", y + pas, l, pas, b -> this.minecraft.setScreen(new SelectWorldScreen(this)));
         ajouter("multijoueur", y + pas * 2, l, pas, b -> this.minecraft.setScreen(
                 this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this)));
-        ajouter("histoire", y + pas * 3, l, pas, b -> this.minecraft.setScreen(new CinematiqueScreen(this)));
+        ajouter("histoire", y + pas * 3, l, pas, b -> this.minecraft.setScreen(new CinematiqueScreen(this, CinematiquePayload.DEBUT)));
         ajouter("options", y + pas * 4, l / 2 - 2, pas, b -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)));
         addRenderableWidget(new Bouton(MARGE + l / 2 + 2, y + pas * 4, l / 2 - 2, pas - 4, texte("quitter"), b -> this.minecraft.stop()));
     }

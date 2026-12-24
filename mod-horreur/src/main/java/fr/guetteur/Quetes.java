@@ -39,6 +39,8 @@ import net.minecraft.world.phys.AABB;
 public final class Quetes {
     /** Secondes de répit entre la première fin et la suite. */
     private static final int DELAI_SUITE = 25;
+    /** Secondes de feux d'artifice avant la cinématique de fin. Le compte est gardé : elle ne se joue qu'une fois. */
+    private static final int DELAI_FIN = 9;
     private static final int RAYON_REPAIRE = 4;
     private static final String[] ENFANTS = {"Lila", "Tom", "Nino"};
 
@@ -111,6 +113,13 @@ public final class Quetes {
             if (progres(joueur) >= DELAI_SUITE) {
                 joueur.setAttached(Guetteur.PARDON, chapitre == Histoire.FIN_PARDON);
                 Histoire.atteindre(joueur, Histoire.VEILLEUSES);
+            }
+            return;
+        }
+        if (chapitre == Histoire.JOYEUX_NOEL && progres(joueur) < DELAI_FIN) {
+            joueur.setAttached(Guetteur.PROGRES, progres(joueur) + 1);
+            if (progres(joueur) == DELAI_FIN) {
+                Guetteur.jouerFin(joueur);
             }
             return;
         }

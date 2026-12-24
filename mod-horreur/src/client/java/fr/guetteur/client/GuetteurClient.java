@@ -53,7 +53,8 @@ public class GuetteurClient implements ClientModInitializer {
     private static float brumeAffichee;
     private static int jumpscare;
     private static int visage;
-    private static boolean cinematiqueEnAttente;
+    /** Cinématique à jouer dès que possible ; -1 si aucune. */
+    private static int cinematiqueEnAttente = -1;
 
     @Override
     public void onInitializeClient() {
@@ -76,7 +77,7 @@ public class GuetteurClient implements ClientModInitializer {
             return c.id().getNamespace().equals(Guetteur.MOD_ID) && Decorations.BLOCS.containsKey(nom) ? new DecorModel(nom) : null;
         }));
 
-        ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = true);
+        ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = payload.film());
 
         UseBlockCallback.EVENT.register((joueur, monde, main, impact) -> monde.isClientSide && !joueur.isCreative() && !joueur.isSpectator()
                 && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
@@ -99,14 +100,14 @@ public class GuetteurClient implements ClientModInitializer {
             brume = false;
             brumeAffichee = 0;
             jumpscare = 0;
-            cinematiqueEnAttente = false;
+            cinematiqueEnAttente = -1;
             client.execute(Carte::vider);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Attend la fin du chargement du terrain.
-            if (cinematiqueEnAttente && client.level != null && client.screen == null) {
-                cinematiqueEnAttente = false;
-                client.setScreen(new CinematiqueScreen(null));
+            if (cinematiqueEnAttente >= 0 && client.level != null && client.screen == null) {
+                client.setScreen(new CinematiqueScreen(null, cinematiqueEnAttente));
+                cinematiqueEnAttente = -1;
             }
             Ambiance.tickClient(client);
             if (client.isPaused()) {

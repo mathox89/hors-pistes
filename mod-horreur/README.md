@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.4.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.5.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.1.0.jar` (dossier `mod-noel`).
 
@@ -135,7 +135,7 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 - `/guetteur phase <0-3>` : règle la phase
 - `/guetteur histoire <0-15>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite)
 - `/gamerule guetteurHistoire false` : désactive l'histoire
-- `/guetteur cinematique` : rejoue la cinématique
+- `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fin
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
 - `/gamerule guetteurCreaturesDeNoel false` : ne garde que le Guetteur ; lutins et mère Noël ne se transforment plus

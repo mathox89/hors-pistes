@@ -264,5 +264,15 @@
   "guide.guetteur.guirlande_lumineuse": "Decoration for your house or outside.",
   "guide.guetteur.guirlande_sapin": "Decoration for your house or outside.",
   "guide.guetteur.pile_cadeaux": "Decoration. Needs one gift of each colour.",
-  "key.guetteur.guide": "Crafting guide"
+  "key.guetteur.guide": "Crafting guide",
+  "cinematique.guetteur.fin.0": "The Shadow could not bear the light of the tree. It came apart like smoke.",
+  "cinematique.guetteur.fin.1": "For the first time in years, the sun rose on a Christmas morning.",
+  "cinematique.guetteur.fin.2": "Lila, Tom and Nino are home. Their gifts were waiting under the great tree.",
+  "cinematique.guetteur.fin.3": "Anselme is no longer a monster. Martha was still waiting, as on the first night.",
+  "cinematique.guetteur.fin.4": "At the factory, the elves are singing again. Even at night.",
+  "cinematique.guetteur.fin.5": "Elias rests in peace. Thanks to you, the lantern will never go out again.",
+  "cinematique.guetteur.fin.6": "That evening, the whole village celebrated Christmas. And there was a seat left for you, watchman.",
+  "cinematique.guetteur.fin.5.ombre": "Elias never saw that morning. Every evening, someone lights a lantern on his grave.",
+  "cinematique.guetteur.fin.titre": "The End",
+  "cinematique.guetteur.fin.merci": "Merry Christmas, and thank you for playing!"
 }

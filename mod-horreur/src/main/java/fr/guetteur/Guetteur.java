@@ -166,7 +166,7 @@ public class Guetteur implements ModInitializer {
             // Toutes nos fabrications apparaissent aussi dans le livre de recettes du jeu.
             joueur.awardRecipes(serveur.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(MOD_ID)).toList());
             if (!joueur.getAttachedOrElse(CINEMATIQUE, false) && joueur.serverLevel().getGameRules().getBoolean(HISTOIRE)) {
-                jouerCinematique(joueur);
+                jouerCinematique(joueur, CinematiquePayload.DEBUT);
             }
         });
 
@@ -228,9 +228,12 @@ public class Guetteur implements ModInitializer {
                                 })))
                         .then(evenement)
                         .then(Commands.literal("cinematique").executes(c -> {
-                            jouerCinematique(c.getSource().getPlayerOrException());
+                            jouerCinematique(c.getSource().getPlayerOrException(), CinematiquePayload.DEBUT);
                             return 1;
-                        }))
+                        }).then(Commands.literal("fin").executes(c -> {
+                            jouerFin(c.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                         .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.JOYEUX_NOEL))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
@@ -254,16 +257,20 @@ public class Guetteur implements ModInitializer {
                         .then(invoquer)));
     }
 
-    private static void jouerCinematique(ServerPlayer joueur) {
+    static void jouerFin(ServerPlayer joueur) {
+        jouerCinematique(joueur, joueur.getAttachedOrElse(PARDON, true) ? CinematiquePayload.FIN_PARDON : CinematiquePayload.FIN_OMBRE);
+    }
+
+    private static void jouerCinematique(ServerPlayer joueur, int film) {
         if (!ServerPlayNetworking.canSend(joueur, CinematiquePayload.TYPE)) {
             return;
         }
         joueur.setAttached(CINEMATIQUE, true);
         if (!joueur.server.isSingleplayer()) {
             // En solo le jeu est en pause ; sur un serveur, le joueur ne doit pas mourir devant l'écran.
-            joueur.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 4, false, false));
+            joueur.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 70, 4, false, false));
         }
-        ServerPlayNetworking.send(joueur, new CinematiquePayload());
+        ServerPlayNetworking.send(joueur, new CinematiquePayload(film));
     }
 
     private static int invoquer(CommandSourceStack source, Creature creature) throws CommandSyntaxException {

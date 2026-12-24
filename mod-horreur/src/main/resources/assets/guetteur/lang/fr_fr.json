@@ -264,5 +264,15 @@
   "guide.guetteur.guirlande_lumineuse": "Décoration à poser dans ta maison ou dehors.",
   "guide.guetteur.guirlande_sapin": "Décoration à poser dans ta maison ou dehors.",
   "guide.guetteur.pile_cadeaux": "Décoration. Il faut un cadeau de chaque couleur.",
-  "key.guetteur.guide": "Guide des crafts"
+  "key.guetteur.guide": "Guide des crafts",
+  "cinematique.guetteur.fin.0": "L'Ombre n'a pas supporté la lumière du sapin. Elle s'est défaite comme de la fumée.",
+  "cinematique.guetteur.fin.1": "Pour la première fois depuis des années, le soleil s'est levé sur un matin de Noël.",
+  "cinematique.guetteur.fin.2": "Lila, Tom et Nino sont rentrés. Leurs cadeaux les attendaient sous le grand sapin.",
+  "cinematique.guetteur.fin.3": "Anselme n'est plus un monstre. Marthe l'attendait encore, comme au premier soir.",
+  "cinematique.guetteur.fin.4": "À la fabrique, les lutins chantent de nouveau. Même la nuit.",
+  "cinematique.guetteur.fin.5": "Élias repose en paix. Grâce à toi, la lanterne ne s'éteindra plus jamais.",
+  "cinematique.guetteur.fin.6": "Ce soir-là, tout le village a fêté Noël. Et il restait une place pour toi, veilleur.",
+  "cinematique.guetteur.fin.5.ombre": "Élias n'a pas vu ce matin-là. Chaque soir, quelqu'un allume une lanterne sur sa tombe.",
+  "cinematique.guetteur.fin.titre": "Fin",
+  "cinematique.guetteur.fin.merci": "Joyeux Noël, et merci d'avoir joué !"
 }
