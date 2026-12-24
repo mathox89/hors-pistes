@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-1.1.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-1.2.0.jar`.
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 
@@ -65,4 +65,5 @@ La peur est désactivée en mode créatif, spectateur et paisible.
 ## Compiler
 
 Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/libs/`.
-Les textures sont générées par `python3 outils/textures.py`.
+Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
+Les autres textures sont générées par `python3 outils/textures.py`.

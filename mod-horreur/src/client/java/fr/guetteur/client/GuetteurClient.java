@@ -1,14 +1,17 @@
 package fr.guetteur.client;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import fr.guetteur.Guetteur;
 import fr.guetteur.JumpscarePayload;
 import fr.guetteur.PeurPayload;
+import fr.guetteur.RodeurEntity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.DeltaTracker;
@@ -17,15 +20,14 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 public class GuetteurClient implements ClientModInitializer {
     private static final ResourceLocation VIGNETTE = Guetteur.id("textures/gui/vignette.png");
     /** Dans l'ordre des numéros de {@link JumpscarePayload}. */
-    private static final ResourceLocation[] VISAGES = {
-        Guetteur.id("textures/gui/jumpscare.png"),
-        Guetteur.id("textures/gui/jumpscare_pere_noel.png"),
-        Guetteur.id("textures/gui/jumpscare_krampus.png")
-    };
+    private static final RodeurRenderer<?>[] RENDUS = new RodeurRenderer<?>[3];
+    private static final Vector3f LUEUR_BASSE = new Vector3f(0.25F, 0.75F, 0.6F).normalize();
+    private static final Vector3f LUEUR_COTE = new Vector3f(-0.9F, -0.1F, 0.25F).normalize();
     private static final int DUREE_JUMPSCARE = 22;
 
     private static int peur;
@@ -37,22 +39,16 @@ public class GuetteurClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityModelLayerRegistry.registerModelLayer(GuetteurModel.COUCHE, GuetteurModel::creer);
-        EntityModelLayerRegistry.registerModelLayer(PereNoelModel.COUCHE, PereNoelModel::creer);
-        EntityModelLayerRegistry.registerModelLayer(KrampusModel.COUCHE, KrampusModel::creer);
-        EntityRendererRegistry.register(Guetteur.ENTITE,
-                c -> new RodeurRenderer<>(c, new GuetteurModel(c.bakeLayer(GuetteurModel.COUCHE)), 0.4F, "guetteur"));
-        EntityRendererRegistry.register(Guetteur.PERE_NOEL,
-                c -> new RodeurRenderer<>(c, new PereNoelModel(c.bakeLayer(PereNoelModel.COUCHE)), 0.8F, "pere_noel"));
-        EntityRendererRegistry.register(Guetteur.KRAMPUS,
-                c -> new RodeurRenderer<>(c, new KrampusModel(c.bakeLayer(KrampusModel.COUCHE)), 0.5F, "krampus"));
+        EntityRendererRegistry.register(Guetteur.ENTITE, c -> retenir(0, new RodeurRenderer<>(c, GuetteurModel::new, 0.4F, "guetteur")));
+        EntityRendererRegistry.register(Guetteur.PERE_NOEL, c -> retenir(1, new RodeurRenderer<>(c, PereNoelModel::new, 0.8F, "pere_noel")));
+        EntityRendererRegistry.register(Guetteur.KRAMPUS, c -> retenir(2, new RodeurRenderer<>(c, KrampusModel::new, 0.5F, "krampus")));
 
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();
             brume = payload.brume();
         });
         ClientPlayNetworking.registerGlobalReceiver(JumpscarePayload.TYPE, (payload, contexte) -> {
-            visage = Mth.clamp(payload.visage(), 0, VISAGES.length - 1);
+            visage = Mth.clamp(payload.visage(), 0, RENDUS.length - 1);
             jumpscare = DUREE_JUMPSCARE;
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GHAST_SCREAM, 0.5F, 1F));
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDERMAN_SCREAM, 0.6F, 1F));
@@ -96,21 +92,43 @@ public class GuetteurClient implements ClientModInitializer {
         }
 
         if (jumpscare > 0) {
-            float ecoule = DUREE_JUMPSCARE - jumpscare + delta.getGameTimeDeltaPartialTick(false);
-            float fondu = Mth.clamp(jumpscare / 8F, 0, 1);
-            // Surgit très vite, puis continue d'avancer lentement.
-            float zoom = 0.6F + 0.7F * Math.min(1, ecoule / 3F) + ecoule * 0.015F;
-            int taille = (int) (hauteur * zoom);
-            int x = (largeur - taille) / 2 + (int) (Mth.sin(ecoule * 5F) * 4);
-            int y = (hauteur - taille) / 2 + (int) (Mth.cos(ecoule * 6F) * 4);
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 4000);
-            g.fill(0, 0, largeur, hauteur, (int) (fondu * 255) << 24);
-            RenderSystem.enableBlend();
-            g.setColor(1, 1, 1, fondu);
-            g.blit(VISAGES[visage], x, y, taille, taille, 0, 0, 256, 256, 256, 256);
-            g.setColor(1, 1, 1, 1);
-            g.pose().popPose();
+            jumpscare(g, DUREE_JUMPSCARE - jumpscare + delta.getGameTimeDeltaPartialTick(false));
         }
+    }
+
+    private static <T extends RodeurEntity> RodeurRenderer<T> retenir(int numero, RodeurRenderer<T> rendu) {
+        RENDUS[numero] = rendu;
+        return rendu;
+    }
+
+    /** La vraie tête de la créature se jette sur l'écran, éclairée par en dessous. */
+    private static void jumpscare(GuiGraphics g, float ecoule) {
+        int largeur = g.guiWidth();
+        int hauteur = g.guiHeight();
+        float reste = DUREE_JUMPSCARE - ecoule;
+        float eclat = Mth.clamp((reste - 3) / 5F, 0, 1);
+        float elan = Math.min(1, ecoule / 3F);
+        float taille = hauteur * (0.45F + 0.75F * elan + ecoule * 0.015F);
+        float tremblement = hauteur * 0.012F;
+        float ouverture = Mth.clamp(ecoule / 4F, 0, 1);
+        float penche = Mth.sin(ecoule * 2.6F) * 0.07F;
+        int gris = (int) (eclat * 255);
+        int couleur = 0xFF000000 | gris << 16 | gris << 8 | gris;
+        RodeurRenderer<?> rendu = RENDUS[visage];
+
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(0, 0, 4000);
+        g.fill(0, 0, largeur, hauteur, (int) (Mth.clamp(reste / 3F, 0, 1) * 255) << 24);
+        g.flush();
+        pose.translate(largeur / 2F + Mth.sin(ecoule * 5F) * tremblement, hauteur / 2F + Mth.cos(ecoule * 6F) * tremblement, 2000);
+        pose.scale(taille, taille, taille);
+        pose.mulPose(Axis.YP.rotation(Mth.PI));
+        RenderSystem.setShaderLights(LUEUR_BASSE, LUEUR_COTE);
+        rendu.getModel().dessinerTete(pose, g.bufferSource().getBuffer(rendu.peau()), ouverture, penche, couleur);
+        rendu.getModel().dessinerYeuxTete(pose, g.bufferSource().getBuffer(rendu.yeux()), ouverture, penche, couleur);
+        g.flush();
+        Lighting.setupFor3DItems();
+        pose.popPose();
     }
 }

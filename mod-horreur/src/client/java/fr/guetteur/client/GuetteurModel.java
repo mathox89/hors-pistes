@@ -1,48 +1,28 @@
 package fr.guetteur.client;
 
-import fr.guetteur.Guetteur;
 import fr.guetteur.GuetteurEntity;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 public class GuetteurModel extends RodeurModel<GuetteurEntity> {
-    public static final ModelLayerLocation COUCHE = new ModelLayerLocation(Guetteur.id("guetteur"), "main");
-
-    public GuetteurModel(ModelPart racine) {
-        super(racine, 20, 14);
-    }
-
-    public static LayerDefinition creer() {
-        MeshDefinition maillage = new MeshDefinition();
-        PartDefinition r = maillage.getRoot();
-        r.addOrReplaceChild("tete", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -9, -4, 8, 9, 8), PartPose.offset(0, -10, 0));
-        r.addOrReplaceChild("corps", CubeListBuilder.create().texOffs(0, 18).addBox(-4, 0, -2, 8, 14, 4), PartPose.offset(0, -10, 0));
-        r.addOrReplaceChild("bras_droit", CubeListBuilder.create().texOffs(32, 18).addBox(-2, -1, -1, 2, 26, 2), PartPose.offset(-4, -8, 0));
-        r.addOrReplaceChild("bras_gauche", CubeListBuilder.create().texOffs(32, 18).mirror().addBox(0, -1, -1, 2, 26, 2), PartPose.offset(4, -8, 0));
-        r.addOrReplaceChild("jambe_droite", CubeListBuilder.create().texOffs(0, 37).addBox(-1.5F, 0, -1.5F, 3, 20, 3), PartPose.offset(-2.2F, 4, 0));
-        r.addOrReplaceChild("jambe_gauche", CubeListBuilder.create().texOffs(0, 37).mirror().addBox(-1.5F, 0, -1.5F, 3, 20, 3), PartPose.offset(2.2F, 4, 0));
-        return LayerDefinition.create(maillage, 64, 64);
+    public GuetteurModel(Maillage m) {
+        super(m);
     }
 
     @Override
     protected void poser(GuetteurEntity e, float pas, float age) {
+        this.torse.xRot += 0.16F;
+        this.tete.xRot = -0.12F;
         if (e.enChasse()) {
-            // Bras tendus vers la proie, tête secouée de spasmes.
+            this.torse.xRot += 0.22F;
             tendreBras(age);
-            this.tete.zRot = Mth.sin(age * 1.9F) * 0.15F;
+            this.machoire.xRot = 0.6F + Mth.sin(age * 0.9F) * 0.12F;
+            // Secousses brèves et irrégulières de la tête.
+            float spasme = Mth.sin(age * 0.37F) * Mth.sin(age * 0.23F);
+            this.tete.zRot = spasme > 0.55F ? Mth.sin(age * 4) * 0.25F : 0;
         } else {
-            this.brasDroit.xRot = -pas * 0.4F;
-            this.brasGauche.xRot = pas * 0.4F;
-            this.brasDroit.zRot = 0.04F + Mth.sin(age * 0.05F) * 0.02F;
-            this.brasGauche.zRot = -this.brasDroit.zRot;
-            // Tête penchée, comme s'il t'étudiait.
-            this.tete.zRot = 0.22F;
+            this.machoire.xRot = 0.08F;
+            // Tête penchée, immobile : il observe.
+            this.tete.zRot = 0.22F + Mth.sin(age * 0.03F) * 0.06F;
         }
     }
 }

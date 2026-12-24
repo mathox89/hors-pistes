@@ -1,0 +1,153 @@
+package fr.guetteur.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.guetteur.Guetteur;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.server.packs.resources.ResourceManager;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
+/** Corps sculpté par {@code outils/creatures.py} : des os emboîtés, chacun portant sa surface. */
+public final class Maillage {
+    /** Listes de faces d'un os, dans l'ordre du fichier. */
+    public static final int COMPLET = 0;
+    public static final int LOIN = 1;
+    public static final int YEUX = 2;
+
+    private static final int TAILLE_SOMMET = 8;
+
+    private final Map<String, Os> os = new LinkedHashMap<>();
+    private final Os racine;
+    /** Sommets transformés de l'os en cours : position puis normale. */
+    private final float[] tampon;
+
+    private Maillage(DataInputStream f) throws IOException {
+        int nombre = f.readInt();
+        int maximum = 0;
+        Os premier = null;
+        for (int i = 0; i < nombre; i++) {
+            String nom = f.readUTF();
+            Os parent = this.os.get(f.readUTF());
+            Os o = new Os(f);
+            this.os.put(nom, o);
+            if (parent == null) {
+                premier = o;
+            } else {
+                parent.enfants.add(o);
+            }
+            maximum = Math.max(maximum, o.sommets.length / TAILLE_SOMMET);
+        }
+        this.racine = premier;
+        this.tampon = new float[maximum * 6];
+    }
+
+    public static Maillage charger(ResourceManager ressources, String nom) {
+        try (DataInputStream f = new DataInputStream(new BufferedInputStream(ressources.open(Guetteur.id("maillages/" + nom + ".bin"))))) {
+            return new Maillage(f);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Maillage illisible : " + nom, e);
+        }
+    }
+
+    public Os os(String nom) {
+        return this.os.get(nom);
+    }
+
+    public void reinitialiser() {
+        this.os.values().forEach(Os::reinitialiser);
+    }
+
+    public void dessiner(PoseStack pose, VertexConsumer sortie, int liste, int lumiere, int teinte, int couleur) {
+        dessiner(this.racine, pose, sortie, liste, lumiere, teinte, couleur);
+    }
+
+    /** Dessine cet os et tous ceux qu'il porte. */
+    public void dessiner(Os o, PoseStack pose, VertexConsumer sortie, int liste, int lumiere, int teinte, int couleur) {
+        pose.pushPose();
+        pose.translate(o.x / 16, o.y / 16, o.z / 16);
+        pose.mulPose(new Quaternionf().rotationZYX(o.zRot, o.yRot, o.xRot));
+        int[] faces = o.faces[liste];
+        if (faces.length > 0) {
+            transformer(o.sommets, pose.last());
+            float[] t = this.tampon;
+            for (int s : faces) {
+                int a = s * 6;
+                int b = s * TAILLE_SOMMET;
+                sortie.addVertex(t[a], t[a + 1], t[a + 2], couleur, o.sommets[b + 6], o.sommets[b + 7], teinte, lumiere, t[a + 3], t[a + 4], t[a + 5]);
+            }
+        }
+        for (Os enfant : o.enfants) {
+            dessiner(enfant, pose, sortie, liste, lumiere, teinte, couleur);
+        }
+        pose.popPose();
+    }
+
+    private void transformer(float[] s, PoseStack.Pose pose) {
+        Matrix4f m = pose.pose();
+        Matrix3f n = pose.normal();
+        float[] t = this.tampon;
+        for (int i = 0, j = 0; i < s.length; i += TAILLE_SOMMET, j += 6) {
+            float x = s[i];
+            float y = s[i + 1];
+            float z = s[i + 2];
+            t[j] = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
+            t[j + 1] = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
+            t[j + 2] = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
+            x = s[i + 3];
+            y = s[i + 4];
+            z = s[i + 5];
+            t[j + 3] = n.m00() * x + n.m10() * y + n.m20() * z;
+            t[j + 4] = n.m01() * x + n.m11() * y + n.m21() * z;
+            t[j + 5] = n.m02() * x + n.m12() * y + n.m22() * z;
+        }
+    }
+
+    /** Position et angles modifiables à chaque image ; mêmes conventions que les modèles du jeu. */
+    public static final class Os {
+        private final float[] repos = new float[6];
+        private final float[] sommets;
+        private final int[][] faces = new int[3][];
+        private final List<Os> enfants = new ArrayList<>();
+        public float x;
+        public float y;
+        public float z;
+        public float xRot;
+        public float yRot;
+        public float zRot;
+
+        private Os(DataInputStream f) throws IOException {
+            for (int i = 0; i < 6; i++) {
+                this.repos[i] = f.readFloat();
+            }
+            this.sommets = new float[f.readInt() * TAILLE_SOMMET];
+            for (int i = 0; i < this.sommets.length; i++) {
+                this.sommets[i] = f.readFloat();
+            }
+            for (int l = 0; l < 3; l++) {
+                this.faces[l] = new int[f.readInt() * 4];
+                for (int i = 0; i < this.faces[l].length; i++) {
+                    this.faces[l][i] = f.readInt();
+                }
+            }
+            reinitialiser();
+        }
+
+        private void reinitialiser() {
+            this.x = this.repos[0];
+            this.y = this.repos[1];
+            this.z = this.repos[2];
+            this.xRot = this.repos[3];
+            this.yRot = this.repos[4];
+            this.zRot = this.repos[5];
+        }
+    }
+}
