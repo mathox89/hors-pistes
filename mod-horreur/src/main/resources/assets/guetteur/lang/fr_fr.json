@@ -356,5 +356,14 @@
   "histoire.guetteur.cortege": "« Ho, ho, ho... Merry Christmas... »",
   "subtitles.guetteur.joyeux_noel": "« Ho, ho, ho... Merry Christmas... »",
   "gamerule.guetteurBrouillard": "Le Guetteur : brouillard permanent",
-  "guide.guetteur.lampe_torche": "Prends-la en main pour percer le brouillard. Clic droit : allumer ou éteindre."
+  "guide.guetteur.lampe_torche": "Prends-la en main pour percer le brouillard. Clic droit : allumer ou éteindre.",
+  "entity.guetteur.noyee": "La Noyée du lac",
+  "item.guetteur.noyee_spawn_egg": "Œuf d'apparition de la Noyée",
+  "item.guetteur.coeur_glace": "Cœur de glace",
+  "item.guetteur.coeur_glace.desc": "Clic droit : gèle les monstres autour de toi pendant 6 secondes (une fois par minute)",
+  "subtitles.guetteur.noyee": "Quelqu'un sanglote dans l'eau",
+  "subtitles.guetteur.noyee_cri": "La Noyée t'a entendu",
+  "grotte.guetteur.titre": "Sous le lac",
+  "grotte.guetteur.sous_titre": "Elle ne te voit pas. Elle t'entend.",
+  "grotte.guetteur.conseil": "Accroupis-toi pour avancer sans bruit. Si elle te poursuit, ne bouge plus dès qu'elle est loin : elle perdra ta trace."
 }

@@ -356,5 +356,14 @@
   "histoire.guetteur.cortege": "\"Ho, ho, ho... Merry Christmas...\"",
   "subtitles.guetteur.joyeux_noel": "\"Ho, ho, ho... Merry Christmas...\"",
   "gamerule.guetteurBrouillard": "The Watcher: permanent fog",
-  "guide.guetteur.lampe_torche": "Hold it to see through the fog. Right click: switch on or off."
+  "guide.guetteur.lampe_torche": "Hold it to see through the fog. Right click: switch on or off.",
+  "entity.guetteur.noyee": "The Drowned Woman",
+  "item.guetteur.noyee_spawn_egg": "Drowned Woman Spawn Egg",
+  "item.guetteur.coeur_glace": "Heart of Ice",
+  "item.guetteur.coeur_glace.desc": "Right click: freezes monsters around you for 6 seconds (once a minute)",
+  "subtitles.guetteur.noyee": "Someone sobs in the water",
+  "subtitles.guetteur.noyee_cri": "The Drowned Woman heard you",
+  "grotte.guetteur.titre": "Beneath the Lake",
+  "grotte.guetteur.sous_titre": "She cannot see you. She hears you.",
+  "grotte.guetteur.conseil": "Sneak to move silently. If she chases you, stop moving once she is far: she will lose your trail."
 }

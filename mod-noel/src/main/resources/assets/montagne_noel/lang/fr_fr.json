@@ -1,1 +1,11 @@
-{ "generator.montagne_noel.montagne_noel": "Montagne de Noël" }
+{
+  "generator.montagne_noel.montagne_noel": "Montagne de Noël",
+  "panneau.montagne_noel.grotte.0": "N'ENTRE PAS",
+  "panneau.montagne_noel.grotte.1": "Elle ne voit rien.",
+  "panneau.montagne_noel.grotte.2": "Elle entend tout.",
+  "livre.montagne_noel.lac.titre": "Le carnet d'Anna",
+  "livre.montagne_noel.lac.page.1": "24 décembre\n\nLes lumières du village se sont éteintes d'un coup. J'ai voulu couper par le lac pour rentrer plus vite.\n\nLa glace a craqué sous moi.",
+  "livre.montagne_noel.lac.page.2": "L'eau m'a emportée jusqu'ici, sous le lac.\n\nIl fait si noir que je ne sais plus si mes yeux sont ouverts.\n\nJ'appelle. Personne ne répond.",
+  "livre.montagne_noel.lac.page.3": "Des gens sont descendus me chercher.\n\nJ'entendais leurs pas, leurs voix. Je voulais juste qu'ils restent.\n\nMaintenant ils restent.",
+  "livre.montagne_noel.lac.page.4": "Mon cœur a gelé en dernier.\n\nPrends-le, si tu es venu sans bruit.\n\nIl gèlera ceux qui te poursuivent."
+}

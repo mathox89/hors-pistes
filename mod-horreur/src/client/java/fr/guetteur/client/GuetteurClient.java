@@ -10,6 +10,7 @@ import fr.guetteur.ObjectifPayload;
 import fr.guetteur.PereNoelEntity;
 import fr.guetteur.PeurPayload;
 import fr.guetteur.RodeurEntity;
+import fr.guetteur.Sons;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -41,7 +42,7 @@ import org.lwjgl.glfw.GLFW;
 public class GuetteurClient implements ClientModInitializer {
     private static final ResourceLocation VIGNETTE = Guetteur.id("textures/gui/vignette.png");
     /** Dans l'ordre des numéros de {@link JumpscarePayload}. */
-    static final RodeurRenderer<?>[] RENDUS = new RodeurRenderer<?>[5];
+    static final RodeurRenderer<?>[] RENDUS = new RodeurRenderer<?>[Sons.SURSAUTS.length];
 
     static final KeyMapping GUIDE = new KeyMapping("key.guetteur.guide", GLFW.GLFW_KEY_G, "key.categories.guetteur");
 
@@ -61,6 +62,7 @@ public class GuetteurClient implements ClientModInitializer {
         EntityRendererRegistry.register(Guetteur.KRAMPUS, c -> retenir(2, new RodeurRenderer<>(c, KrampusModel::new, 0.5F, "krampus")));
         EntityRendererRegistry.register(Guetteur.LUTIN_HORREUR, c -> retenir(3, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.3F, 0.85F), 0.35F, "lutin_horreur")));
         EntityRendererRegistry.register(Guetteur.MERE_NOEL_HORREUR, c -> retenir(4, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.18F, 0.7F), 0.5F, "mere_noel_horreur")));
+        EntityRendererRegistry.register(Guetteur.NOYEE, c -> retenir(5, new RodeurRenderer<>(c, NoyeeModel::new, 0.4F, "noyee")));
         EntityRendererRegistry.register(Guetteur.LUTIN, c -> new RodeurRenderer<>(c, m -> new HabitantModel<>(m, true), 0.35F, "lutin"));
         EntityRendererRegistry.register(Guetteur.MERE_NOEL, c -> new RodeurRenderer<>(c, m -> new HabitantModel<>(m, false), 0.5F, "mere_noel"));
         EntityRendererRegistry.register(Guetteur.RENNE, RenneRenderer::new);

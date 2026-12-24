@@ -6,7 +6,7 @@ au sommet.
 ## Installation
 
 1. Installer Fabric Loader pour Minecraft 1.21.1.
-2. Mettre `montagne-noel-1.2.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
+2. Mettre `montagne-noel-1.3.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
 3. Solo > Créer un nouveau monde > onglet **Monde** > **Type : Montagne de Noël**.
 
 Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properties`, avant la création du monde.
@@ -20,6 +20,8 @@ Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properti
 - **La maison du père Noël** (-84, 212, -17), juste à côté.
 - **Le lac gelé**, en contrebas : on y commence la partie. Un sentier balisé de lanternes rejoint la route qui monte au village.
   Une fois le village trouvé, c'est là qu'on réapparaît.
+- **La grotte de glace**, sous le lac : une crevasse sur la rive, à droite du sentier, descend jusqu'à une grande salle et à un nid où
+  attend un coffre. Avec le Guetteur 2.12, la Noyée y rôde.
 - **La neige** tombe en permanence.
 - **La route** part de la porte sud et fait le tour de la montagne jusqu'à la vallée, balisée par des lanternes.
 - **La forêt** : sapins de toutes tailles, arbres morts, troncs tombés, rochers. Elle s'éclaircit avec l'altitude.
@@ -31,6 +33,7 @@ Avec le mod **Guetteur** 2.0 (facultatif), lutins, mère Noël, rennes et décor
 ces bâtiments sont décorés avec des blocs du jeu et restent vides.
 
 Le relief a changé en 1.1 (fabrique) et en 1.2 (lac de départ) : créer un nouveau monde pour les voir.
+La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2.
 
 ## Code
 

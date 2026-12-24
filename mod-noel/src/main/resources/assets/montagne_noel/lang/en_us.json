@@ -1,1 +1,11 @@
-{ "generator.montagne_noel.montagne_noel": "Christmas Mountain" }
+{
+  "generator.montagne_noel.montagne_noel": "Christmas Mountain",
+  "panneau.montagne_noel.grotte.0": "KEEP OUT",
+  "panneau.montagne_noel.grotte.1": "She sees nothing.",
+  "panneau.montagne_noel.grotte.2": "She hears all.",
+  "livre.montagne_noel.lac.titre": "Anna's Notebook",
+  "livre.montagne_noel.lac.page.1": "December 24\n\nThe village lights went out all at once. I cut across the lake to get home faster.\n\nThe ice cracked beneath me.",
+  "livre.montagne_noel.lac.page.2": "The water carried me here, under the lake.\n\nIt is so dark I no longer know if my eyes are open.\n\nI call out. No one answers.",
+  "livre.montagne_noel.lac.page.3": "People came down to look for me.\n\nI heard their steps, their voices. I only wanted them to stay.\n\nNow they stay.",
+  "livre.montagne_noel.lac.page.4": "My heart froze last.\n\nTake it, if you came without a sound.\n\nIt will freeze those who hunt you."
+}

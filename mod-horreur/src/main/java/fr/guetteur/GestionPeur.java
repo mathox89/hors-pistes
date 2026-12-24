@@ -137,6 +137,9 @@ public final class GestionPeur {
         if (Histoire.epreuve(joueur)) {
             return; // Elle a sa propre mise en scène.
         }
+        if (Grotte.chaqueSeconde(monde, joueur)) {
+            return;
+        }
         Montagne.bruits(monde, joueur);
         boolean recherche = Montagne.chercheVillage(joueur);
         if (recherche || !monde.isNight() || Histoire.attendue(joueur) == null) {
@@ -218,13 +221,14 @@ public final class GestionPeur {
 
     /** Chasse toutes les créatures autour du joueur, sauf une éventuelle. */
     static void disperser(ServerPlayer joueur, RodeurEntity sauf) {
-        for (RodeurEntity r : joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80), e -> e != sauf && e.isAlive())) {
+        for (RodeurEntity r : joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80), e -> e != sauf && e.isAlive() && !(e instanceof NoyeeEntity))) {
             r.disparaitre();
         }
     }
 
+    /** La Noyée ne compte pas : elle reste dans sa grotte. */
     static boolean dejaPresent(ServerPlayer joueur) {
-        return !joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80)).isEmpty();
+        return !joueur.serverLevel().getEntitiesOfClass(RodeurEntity.class, joueur.getBoundingBox().inflate(80), e -> !(e instanceof NoyeeEntity)).isEmpty();
     }
 
     /** Épaisseur de neige à cet endroit : on se tient dessus, pas dedans. */

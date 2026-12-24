@@ -69,6 +69,11 @@ public class Guetteur implements ModInitializer {
             EntityType.Builder.of(KrampusEntity::new, MobCategory.MONSTER)
                     .sized(0.7F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).noSave().build("krampus"));
 
+    public static final EntityType<NoyeeEntity> NOYEE = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE, id("noyee"),
+            EntityType.Builder.of(NoyeeEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10).noSave().build("noyee"));
+
     public static final EntityType<LutinEntity> LUTIN = Registry.register(
             BuiltInRegistries.ENTITY_TYPE, id("lutin"),
             EntityType.Builder.of(LutinEntity::new, MobCategory.MISC)
@@ -98,6 +103,7 @@ public class Guetteur implements ModInitializer {
     public static final Item OEUF_PERE_NOEL = item("pere_noel_spawn_egg", new SpawnEggItem(PERE_NOEL, 0xA01418, 0xF2F2F2, new Item.Properties()));
     public static final Item OEUF_KRAMPUS = item("krampus_spawn_egg", new SpawnEggItem(KRAMPUS, 0x1C1614, 0xB01010, new Item.Properties()));
     public static final List<Item> OEUFS = List.of(
+            item("noyee_spawn_egg", new SpawnEggItem(NOYEE, 0x7C929E, 0x0D0F13, new Item.Properties())),
             item("renne_spawn_egg", new SpawnEggItem(RENNE, 0x70523C, 0xBAA892, new Item.Properties())),
             item("lutin_spawn_egg", new SpawnEggItem(LUTIN, 0x1A5C2C, 0xE2AC92, new Item.Properties())),
             item("lutin_horreur_spawn_egg", new SpawnEggItem(LUTIN_HORREUR, 0x1E3A22, 0x8E8E84, new Item.Properties())),
@@ -118,6 +124,7 @@ public class Guetteur implements ModInitializer {
     public static final DataComponentType<Boolean> ALLUMEE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("allumee"),
             DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Item LAMPE = item("lampe_torche", new LampeItem(new Item.Properties().stacksTo(1)));
+    public static final Item COEUR_GLACE = item("coeur_glace", new CoeurGlaceItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final AttachmentType<Boolean> LAMPE_RECUE = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("lampe_recue"));
 
@@ -199,6 +206,7 @@ public class Guetteur implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ENTITE, GuetteurEntity.attributs());
         FabricDefaultAttributeRegistry.register(PERE_NOEL, PereNoelEntity.attributs());
         FabricDefaultAttributeRegistry.register(KRAMPUS, KrampusEntity.attributs());
+        FabricDefaultAttributeRegistry.register(NOYEE, NoyeeEntity.attributs());
         FabricDefaultAttributeRegistry.register(LUTIN, HabitantEntity.attributs(0.25));
         FabricDefaultAttributeRegistry.register(MERE_NOEL, HabitantEntity.attributs(0.2));
         FabricDefaultAttributeRegistry.register(LUTIN_HORREUR, LutinHorreurEntity.attributs());
@@ -230,6 +238,7 @@ public class Guetteur implements ModInitializer {
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("epee"), RecetteEpee.TYPE);
         Evenements.initialiser();
         ServerLifecycleEvents.SERVER_STARTED.register(serveur -> {
+            Grotte.vider();
             if (serveur.getGameRules().getBoolean(GARDER_INVENTAIRE)) {
                 serveur.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, serveur);
             }
@@ -247,6 +256,7 @@ public class Guetteur implements ModInitializer {
             e.accept(JOURNAL);
             e.accept(LANTERNE);
             e.accept(LAMPE);
+            e.accept(COEUR_GLACE);
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(e -> {
             e.accept(EPEE_VERTE);
@@ -326,7 +336,7 @@ public class Guetteur implements ModInitializer {
                                     Montagne.jouer(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "numero"));
                                     return 1;
                                 })))
-                        .then(Commands.literal("jumpscare").then(Commands.argument("numero", IntegerArgumentType.integer(0, 4))
+                        .then(Commands.literal("jumpscare").then(Commands.argument("numero", IntegerArgumentType.integer(0, Sons.SURSAUTS.length - 1))
                                 .executes(c -> {
                                     ServerPlayNetworking.send(c.getSource().getPlayerOrException(), new JumpscarePayload(IntegerArgumentType.getInteger(c, "numero"), false));
                                     return 1;

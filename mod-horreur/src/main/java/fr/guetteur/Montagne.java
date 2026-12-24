@@ -40,6 +40,7 @@ final class Montagne {
         EN_ROUTE.remove(joueur.getUUID());
         CORTEGES.remove(joueur.getUUID());
         CROISES.remove(joueur.getUUID());
+        Grotte.oublier(joueur);
     }
 
     // ------------------------------------------------------------ Bruits

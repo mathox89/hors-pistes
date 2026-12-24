@@ -65,6 +65,8 @@ public abstract class RodeurEntity extends Monster {
     private double retard;
     /** Ticks écoulés depuis qu'un joueur s'est approché du cortège. */
     private int salut;
+    /** Ticks à passer pris dans la glace. */
+    private int gel;
 
     protected RodeurEntity(EntityType<? extends RodeurEntity> type, Level monde) {
         super(type, monde);
@@ -213,6 +215,10 @@ public abstract class RodeurEntity extends Monster {
     @Override
     public void tick() {
         super.tick();
+        if (this.gel > 0) {
+            this.gel--;
+            this.setTicksFrozen(getTicksRequiredToFreeze() + 4);
+        }
         if (this.level().isClientSide) {
             this.courburePrecedente = this.courbure;
             AABB boite = this.getBoundingBox();
@@ -220,6 +226,22 @@ public abstract class RodeurEntity extends Monster {
             boolean plafondBas = garde > 0 && !this.level().noCollision(this, boite.setMinY(boite.maxY).setMaxY(boite.maxY + garde));
             this.courbure = Mth.approach(this.courbure, plafondBas ? 1 : 0, 0.2F);
         }
+    }
+
+    /** Pris dans la glace : ni pas, ni coup, ni cri. */
+    void geler(int duree) {
+        this.gel = duree;
+        this.getNavigation().stop();
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || this.gel > 0;
+    }
+
+    @Override
+    public boolean canFreeze() {
+        return false;
     }
 
     public float courbure(float delta) {

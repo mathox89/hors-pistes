@@ -147,6 +147,7 @@ public class GenerateurMontagne extends ChunkGenerator {
                 c[sol + 1 - MIN_Y] = neige(couches);
             }
         }
+        GrotteGlace.sculpter(x, z, c, MIN_Y);
         return c;
     }
 
@@ -176,6 +177,7 @@ public class GenerateurMontagne extends ChunkGenerator {
         super.applyBiomeDecoration(monde, chunk, structures);
         Foret.planter(monde, chunk);
         Village.poser(monde, chunk);
+        GrotteGlace.decorer(monde, chunk.getPos());
     }
 
     @Override

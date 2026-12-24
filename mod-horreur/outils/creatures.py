@@ -222,7 +222,48 @@ def globe(p, s, t):
     return meler(uni(p, (172, 158, 140)), (130, 16, 18), v * 0.8), s * 0
 
 
-LUMINEUX = {oeil_blanc, oeil_rouge}
+def oeil_givre(p, s, t):
+    """Œil d'aveugle, laiteux, sans pupille."""
+    v = veines(p, 2.2, 213, 8)
+    return meler(uni(p, (168, 206, 222)), (70, 104, 130), v * 0.8), s * 0
+
+
+def peau_noyee(p, s, t):
+    """Chair gorgée d'eau puis gelée : bleu gris, marbrée, givrée par plaques."""
+    n = fbm(p, 0.9, 401, 5)
+    c = uni(p, (124, 146, 158)) + n[..., None] * 26
+    c = meler(c, (66, 78, 104), rampe(0.0, 0.5, fbm(p, 0.4, 403)) * 0.65)
+    c = meler(c, (88, 104, 92), rampe(0.15, 0.6, fbm(p, 0.5, 405)) * 0.4)
+    v = veines(p, 0.42, 407, 15)
+    c = meler(c, (34, 34, 66), v * 0.7)
+    givre = rampe(0.12, 0.5, fbm(p, (1.3, 1.6, 1.3), 409, 4))
+    c = meler(c, (206, 226, 236), givre * 0.6)
+    f = veines(p, 1.0, 411, 26)
+    c = meler(c, (40, 46, 62), f * 0.45)
+    return c, n * 0.5 + v * 0.35 + givre * 0.35 - f * 0.5
+
+
+def linceul(p, s, t):
+    """Chemise de nuit trempée, raidie par le gel."""
+    plis = fbm(p, (1.1, 0.16, 1.1), 421, 4)
+    c = uni(p, (138, 148, 150)) * (1 + 0.42 * plis[..., None])
+    c = meler(c, (58, 66, 62), rampe(0.05, 0.5, fbm(p, 0.35, 423)) * 0.6)
+    c = meler(c, (214, 230, 238), rampe(0.2, 0.55, fbm(p, 1.2, 425)) * 0.55)
+    return sang(c, p, 427, -0.12, 0.28), plis * 1.1
+
+
+def glace(p, s, t):
+    n = fbm(p, (0.9, 0.5, 0.9), 431, 4)
+    c = uni(p, (128, 178, 206)) + n[..., None] * 46
+    c = meler(c, (232, 246, 252), rampe(0.45, 1.0, np.clip(t, 0, 1)) * 0.6 + rampe(0.1, 0.4, n) * 0.3)
+    return c, n * 0.4
+
+
+def cheveu_mouille(p, s, t):
+    return meler(uni(p, (13, 15, 19)), (92, 112, 124), rampe(0.72, 1, np.clip(t, 0, 1)) * 0.5), s * 0
+
+
+LUMINEUX = {oeil_blanc, oeil_rouge, oeil_givre}
 
 
 # ---------------------------------------------------------------- Géométrie
@@ -315,7 +356,7 @@ class Creature:
             P[..., 1] = np.maximum(P[..., 1], plafond)
         self.surface(os, P, np.broadcast_to(centre, P.shape), mat, **o)
 
-    def dents(self, os, y, cz, rx, rz, sens, longueur, n, ouverture=1.25, rayon=0.34, avance=0.0):
+    def dents(self, os, y, cz, rx, rz, sens, longueur, n, ouverture=1.25, rayon=0.34, avance=0.0, mat=None):
         """Rangée de crocs irréguliers le long d'un arc ; sens = 1 vers le bas, -1 vers le haut."""
         for i in range(n):
             a = -ouverture + 2 * ouverture * i / (n - 1) + self.rng.uniform(-0.04, 0.04)
@@ -323,7 +364,7 @@ class Creature:
             x, z = math.sin(a) * rx, cz - math.cos(a) * rz
             dx, dz = self.rng.uniform(-0.18, 0.18, 2)
             self.tube(os, [(x, y - sens * 0.3, z), (x + dx, y + sens * l * 0.5, z - 0.12 - avance), (x + dx * 0.4, y + sens * l, z + 0.12)],
-                      [rayon, rayon * 0.72, 0.03], dent, 6, 2, partage="dent%d" % (i % 4), finesse=2.2)
+                      [rayon, rayon * 0.72, 0.03], mat or dent, 6, 2, partage="dent%d" % (i % 4), finesse=2.2)
 
     def meche(self, os, depart, direction, longueur, epaisseur, mat, chute=0.3, onde=0.25):
         p = np.asarray(depart, float)
@@ -830,7 +871,90 @@ def krampus():
     c.exporter()
 
 
+# ---------------------------------------------------------------- La Noyée du lac
+
+def noyee():
+    c = Creature("noyee", 57)
+    squelette(c, 5, 13, (0, -13.6, -0.4), (3.5, -11.4, 0.2), 10.5, 10.5, 1.6, 9.5, 8.5, (0, -2.5, 0.9))
+    P = peau_noyee
+    c.tube("bassin", [(0, -2, 0), (0, 0, 0), (0, 1.6, 0)], [(2.2, 1.6), (2.8, 1.9), (1.6, 1.3)], P, 14, 4, relief=0.3)
+    c.tube("torse", [(0, 0.6, 0), (0, -2.8, 0.3), (0, -6, 0.2), (0, -9.2, 0), (0, -11.6, 0.1), (0, -12.8, 0)],
+           [(2.3, 1.6), (1.7, 1.15), (2.6, 1.9), (3.0, 2.1), (2.6, 1.5), (1.0, 0.9)], P, 18, 6, relief=0.3)
+    cotes(c, P, 6, -10.8, 1.15, 3.1, 2.25, 0.3)
+    # Chemise de nuit déchirée : lambeaux raides autour des hanches, haut plaqué sur les côtes
+    c.tube("torse", [(0, 0.9, 0), (0, -2.8, 0.2), (0, -6, 0.1), (0, -8.6, 0)], [(3.0, 2.3), (2.35, 1.75), (3.0, 2.4), (3.35, 2.5)], linceul, 22, 6, relief=0.5, freq=0.5)
+    c.tube("bassin", [(0, -3.4, 0.2), (0, 1.5, 0), (0, 4.6, 0.1)], [(2.5, 1.95), (3.5, 2.8), (3.9, 3.2)], linceul, 24, 5, relief=0.6, freq=0.45)
+    for i in range(15):
+        a = 2 * math.pi * i / 15 + c.rng.uniform(-0.12, 0.12)
+        x, z, l = math.sin(a) * 3.75, math.cos(a) * 3.1, c.rng.uniform(3.0, 7.5)
+        c.tube("bassin", [(x, 4.0, z), (x * 1.06, 4.4 + l * 0.5, z * 1.08), (x * 1.0 + c.rng.uniform(-0.5, 0.5), 4.6 + l, z * 1.1)], [(0.85, 0.22), (0.62, 0.16), (0.08, 0.05)], linceul, 7, 3)
+    for k in (-1, 1):
+        c.tube("torse", [(k * 0.4, -11.3, -1.5), (k * 2.0, -11.8, -1.4), (k * 3.6, -11.6, -0.2)], [0.26, 0.32, 0.36], P, 7, 3)
+        c.tube("torse", [(k * 2.4, -8.4, -2.0), (k * 2.3, -10.4, -1.7), (k * 1.9, -12.0, -0.6), (k * 1.8, -11.0, 1.5)], [(0.55, 0.2)] * 4, linceul, 7, 3)
+        for j in range(2):
+            c.tube("torse", [(k * (0.5 + j * 0.5), -11.4, -1.1 + j * 1.2), (k * (0.6 + j * 0.3), -13.2, -0.7 + j * 0.9), (k * 0.8, -14.8, -0.4 + j * 0.8)], [0.26, 0.2, 0.22], P, 6, 3)
+    c.tube("torse", [(0, -11.7, 0.1), (0, -13.3, 0), (0, -15.4, -0.2)], [(1.05, 1.0), (0.82, 0.85), (1.05, 1.05)], P, 12, 4, relief=0.15)
+    # Éclats de glace qui percent le dos et les épaules
+    for i in range(19):
+        x, y = c.rng.uniform(-2.5, 2.5), c.rng.uniform(-12, -2.5)
+        l = c.rng.uniform(1.8, 5.2) * (1.25 - abs(x) * 0.2)
+        d = np.array([x * 0.22 + c.rng.uniform(-0.25, 0.25), c.rng.uniform(-0.95, -0.1), 1.0])
+        d /= np.linalg.norm(d)
+        p, r = np.array([x, y, 1.5]), c.rng.uniform(0.35, 0.72)
+        c.tube("torse", [p, p + d * l * 0.55, p + d * l], [r, r * 0.7, 0.03], glace, 5, 2, finesse=1.3)
+    # Visage : joues crevées, orbites creuses, yeux laiteux, bouche décrochée
+    visage = [((k * 1.2, -4.9, -3.5), 0.95, -1.15) for k in (-1, 1)] + [((k * 1.3, -6.1, -3.3), 0.85, 0.45) for k in (-1, 1)] \
+        + [((k * 2.0, -3.6, -2.5), 0.9, 0.55) for k in (-1, 1)] + [((k * 2.15, -2.2, -1.7), 1.1, -0.75) for k in (-1, 1)] \
+        + [((0, -4.1, -3.9), 0.5, 0.5), ((0, -3.4, -3.9), 0.36, -0.35), ((0, -7.6, -2.3), 1.9, 0.3)] + [((k * 2.5, -6.8, -0.6), 1.2, -0.4) for k in (-1, 1)]
+    cernes = [((k * 1.2, -4.7, -3.1), 1.45, (26, 24, 46), 0.85) for k in (-1, 1)]
+    larmes = [((k * 1.25 + d, -3.7 + j * 0.4, -3.5), 0.24, (16, 20, 34), 0.8) for k in (-1, 1) for d in (-0.35, 0.2) for j in range(5)]
+    c.boule("tete", (0, -4.9, -0.4), (2.6, 4.1, 3.15), P, 52, 40, visage, 0.14, 0.9, plancher=-1.9, finesse=2.6,
+            taches=cernes + larmes + [((0, -1.7, -1.0), 2.3, (14, 14, 28), 1.0), ((0, -3.35, -3.5), 0.35, (14, 14, 26), 0.9)])
+    for k in (-1, 1):
+        c.boule("tete", (k * 1.2, -4.85, -2.5), (0.64,) * 3, oeil_givre, 12, 9, finesse=1.8)
+    c.dents("tete", -1.9, -0.6, 1.6, 2.35, 1, 0.95, 15, 1.25, 0.17, mat=glace)
+    c.boule("machoire", (0, 0.9, -1.4), (1.65, 1.25, 2.4), P, 32, 18, [((0, 1.8, -3.4), 0.7, 0.5), ((1.1, 1.6, -2.3), 0.8, -0.3), ((-1.1, 1.6, -2.3), 0.8, -0.3)], 0.14, plafond=0.5, finesse=2.4,
+            taches=[((0, 0.5, -1.4), 2.0, (12, 14, 30), 1.0)])
+    c.dents("machoire", 0.55, -1.3, 1.35, 2.05, -1, 0.9, 13, 1.2, 0.15, mat=glace)
+    for k in (-1, 1):
+        for j in range(4):
+            c.tube("machoire", [(k * 1.75, -0.9, 0.4 - j * 0.55), (k * 1.5, 0.1, 0.1 - j * 0.6), (k * 1.65, 1.0, -0.1 - j * 0.6)], [0.22, 0.08, 0.2], P, 6, 3)
+    # Longs cheveux trempés : ils partent de la raie, collent au crâne puis pendent droit ; quelques-uns barrent le visage
+    for i in range(330):
+        a = c.rng.uniform(-math.pi, math.pi)
+        face = abs(a) > 2.0
+        if face and c.rng.random() < 0.87:
+            continue
+        s, k, e = math.sin(a), math.cos(a), c.rng.uniform(1.0, 1.12)
+        raie = c.rng.uniform(-2.4, 2.4)
+        bas = c.rng.uniform(3, 12) if not face else c.rng.uniform(-2.5, 5)
+        dx, dz = c.rng.uniform(-0.5, 0.5, 2)
+        r = c.rng.uniform(0.15, 0.3) * (0.7 if face else 1)
+        pts = [(0.12 * np.sign(s), -9.0 + 0.09 * raie ** 2, raie * 0.8 if not face else -1.9), (s * 1.9 * e, -8.2, k * 2.3 * e - 0.3), (s * 2.75 * e, -5.4, k * 3.35 * e - 0.35),
+               (s * 2.75 * e, -1.5, k * 3.3 * e - 0.3), (s * 2.8 * e + dx * 0.5, (bas - 1.5) / 2, k * 3.1 * e + dz * 0.5), (s * 2.7 * e + dx, bas, k * 3.0 * e + dz)]
+        c.tube("tete", pts, [r * 0.8, r, r, r * 0.9, r * 0.7, r * 0.12], cheveu_mouille, 3, 2, partage="cheveu%d" % (i % 6))
+    c.boule("tete", (0, -5.6, 0.35), (2.75, 3.6, 2.85), cheveu_mouille, 24, 18, plancher=-3.4)
+    for nom, k in (("droit", -1), ("gauche", 1)):
+        c.boule("bras_" + nom, (0, 0.2, 0), (0.95, 1.0, 0.95), P, 12, 9, relief=0.2)
+        c.tube("bras_" + nom, [(0, -0.4, 0), (0, 3, 0.1), (0, 7, 0), (0, 10.5, 0)], [0.8, (0.66, 0.78), 0.48, 0.6], P, 11, 5, relief=0.2)
+        c.boule("avant_bras_" + nom, (0, 0, 0.15), (0.66, 0.78, 0.78), P, 10, 8, relief=0.12)
+        c.tube("avant_bras_" + nom, [(0, 0, 0), (0, 3, 0), (0, 7, 0), (0, 10.7, 0)], [0.6, (0.64, 0.74), 0.4, (0.36, 0.52)], P, 11, 5, relief=0.18)
+        c.main("main_" + nom, k, 0.92, P, 4.9)
+        for i in range(5):  # glaçons sous l'avant-bras
+            y = 1.5 + i * 1.9
+            c.tube("avant_bras_" + nom, [(0, y, 0.45), (k * 0.1, y + 0.5, 1.1), (k * 0.1, y + 0.9, 1.5 + c.rng.uniform(0, 0.9))], [0.26, 0.17, 0.02], glace, 5, 2)
+        c.tube("cuisse_" + nom, [(0, -0.8, 0), (0, 2.5, 0), (0, 6, 0), (0, 9.5, 0)], [(1.2, 1.35), (1.1, 1.3), 0.74, 0.78], P, 13, 5, relief=0.25)
+        c.boule("tibia_" + nom, (0, 0, -0.3), (0.82, 0.92, 0.84), P, 10, 8, relief=0.15)
+        c.tube("tibia_" + nom, [(0, 0, 0), (0, 2.6, 0.35), (0, 6, 0.1), (0, 8.5, 0)], [0.74, (0.74, 0.96), 0.48, 0.54], P, 11, 5, relief=0.2)
+        c.tube("pied_" + nom, [(0, 0.1, 0.8), (0, 0.15, -0.4), (0, 0.45, -2.0), (0, 0.7, -3.1)], [(0.5, 0.62), (0.7, 0.75), (0.95, 0.45), (0.8, 0.22)], P, 10, 4, relief=0.1)
+        for i in range(4):
+            x = -0.7 + i * 0.46
+            c.tube("pied_" + nom, [(x, 0.6, -2.7), (x * 1.15, 0.55, -3.6), (x * 1.2, 0.85, -4.2)], [0.24, 0.2, 0.03], griffe, 6, 2, partage="orteil")
+    c.exporter()
+
+
 if __name__ == "__main__":
     guetteur()
     pere_noel()
     krampus()
+    noyee()

@@ -5,9 +5,9 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.11.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.12.0.jar`.
 
-Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.2.0.jar` (dossier `mod-noel`).
+Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.3.0.jar` (dossier `mod-noel`).
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 
@@ -50,6 +50,7 @@ s'use. Il se répare à l'enclume avec des éclats d'ombre.
 | **Krampus** | Rapide, bondit, traîne ses chaînes | La lumière des torches et des lanternes le repousse |
 | **Lutin possédé** | Rit, puis saute au visage | Le vaincre ou tenir 35 secondes : il redevient lui-même |
 | **Mère Noël possédée** | Ses coups étourdissent ; son mari vient parfois l'aider | La vaincre ou tenir 45 secondes |
+| **La Noyée du lac** | Aveugle, elle chasse au bruit et court à quatre pattes ; ne quitte pas la grotte de glace | Avancer accroupi, ou ne plus bouger quand elle est loin |
 
 Toutes disparaissent à la lumière du jour et craignent le talisman. Elles se courbent pour passer les portes et les tunnels.
 
@@ -140,6 +141,13 @@ Journal perdu : un livre et du charbon de bois. Lanterne perdue : une lanterne d
 Il y a du brouillard en permanence dehors ; il s'épaissit autour du lac au début, puis certaines nuits à partir de la phase 2.
 Chaque joueur reçoit une **lampe torche** : tenue en main, elle éclaire ce qu'il regarde et perce un peu le brouillard (clic droit pour
 l'allumer ou l'éteindre). Recette : une vitre, une torche et un lingot de fer, en colonne.
+
+## La grotte de glace
+
+Avec la Montagne de Noël, une crevasse bleue s'ouvre au bord du lac de départ, à droite du sentier. Elle descend sous le lac, dans une
+grande salle où rôde la **Noyée**. Elle ne voit rien : marcher, courir ou casser des blocs l'attire, avancer accroupi non. Après deux coups
+elle disparaît, et revient au bout d'une quarantaine de secondes (dix minutes si on la tue). Tout au fond, son nid cache un coffre avec le
+**Cœur de glace** : clic droit pour geler les monstres à moins de 14 blocs pendant 6 secondes, une fois par minute.
 
 ## Dans la forêt
 

@@ -7,7 +7,8 @@ Tout en haut de la montagne, une lanterne magique protégeait un village où l'o
 
 ## Ce qu'il y a dedans
 - **Une histoire complète** : chapitres, quêtes, carte à l'écran, cinématiques de début et de fin
-- **Des monstres sculptés en 3D** : le Guetteur, Krampus, le père Noël monstrueux, la mère Noël et les lutins possédés
+- **Des monstres sculptés en 3D** : le Guetteur, Krampus, le père Noël monstrueux, la mère Noël et les lutins possédés, la Noyée du lac
+- **Une grotte de glace** sous le lac : la Noyée ne te voit pas, elle t'entend
 - **Un système de peur** : rester dans le noir attire les monstres
 - **Un départ dans la tempête** : perdu sur un lac gelé, lampe torche en main, il faut trouver le village dans le brouillard
 - **Un boss final en 3 phases** : l'Ombre disparaît, puis se cache parmi ses doubles

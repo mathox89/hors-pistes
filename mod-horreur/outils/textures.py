@@ -63,6 +63,10 @@ pixels(["....bb....bb....", "...b........b...", "...b........b...", "....b......
         ".....gyyyyg.....", "....gyooooyg....", "...gyowwwwoyg...", "...gowwaawwog...", "...gowwaawwog...", "...gyowwwwoyg...",
         "....gyooooyg....", ".....gyyyyg.....", "......gggg......", "................"],
        {"b": (84, 60, 40), "g": (140, 92, 20), "y": (246, 204, 70), "o": (190, 134, 34), "w": (214, 190, 245), "a": (88, 40, 140)}, "talisman")
+pixels(["................", "................", "...kkk...kkk....", "..kbbbk.kwbbk...", ".kbwbbbkbwwbbk..", ".kbwwbbbbbwbbk..",
+        ".kbbbcbbrbbbdk..", ".kbbbbcrrrbbdk..", "..kbwbbrrbbdk...", "..kbbbcbbcddk...", "...kbbwbbbdk....", "....kbbbcdk.....",
+        ".....kbddk......", "......kdk.......", ".......k........", "................"],
+       {"k": (22, 40, 70), "b": (112, 176, 220), "w": (232, 248, 255), "c": (168, 214, 240), "d": (62, 112, 168), "r": (168, 26, 44)}, "coeur_glace")
 pixels(["................", "...bbbbbbbbb....", "..bllllllllbp...", "..blddddddlbp...", "..bldwllwdlbp...", "..bldlwwldlbp...",
         "..bldlrrldlbp...", "..bldlwwldlbp...", "..bldwllwdlbp...", "..blddddddlbp...", "..bllllllllbp...", "..bllllllllbp...",
         "..bbbbbbbbbbp...", "...pppppppppp...", "....bbbbbbbbb...", "................"],

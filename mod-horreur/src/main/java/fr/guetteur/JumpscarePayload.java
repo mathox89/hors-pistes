@@ -5,7 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** @param visage 0 : Guetteur, 1 : père Noël, 2 : Krampus, 3 : lutin, 4 : mère Noël
+/** @param visage 0 : Guetteur, 1 : père Noël, 2 : Krampus, 3 : lutin, 4 : mère Noël, 5 : la Noyée
  * @param bref une simple apparition, quand un monstre arrive : elle ne cache pas l'écran */
 public record JumpscarePayload(int visage, boolean bref) implements CustomPacketPayload {
     public static final Type<JumpscarePayload> TYPE = new Type<>(Guetteur.id("jumpscare"));

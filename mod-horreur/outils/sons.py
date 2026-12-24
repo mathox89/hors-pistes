@@ -454,6 +454,8 @@ def cri(visage, t):
         h, bouche, r = (260 + 240 * arc) * (1 + 0.16 * np.sign(np.sin(2 * np.pi * 15 * t))), GORGE_A, 0.3
     elif visage == 3:  # Lutin : un gosse qui rit en hurlant
         h, bouche, r = (520 + 520 * arc) * (1 + 0.22 * np.sin(2 * np.pi * 8.5 * t)), ((800, 120, 1), (1500, 200, 0.9), (3100, 300, 0.5)), 0.2
+    elif visage == 5:  # Noyée : un hurlement aspiré, étranglé d'eau
+        h, bouche, r = (360 + 700 * rampe_douce(0, 0.3, a) - 420 * rampe_douce(0.55, 1, a)) * (1 + 0.1 * np.sin(2 * np.pi * (11 + 9 * a) * t)), ((620, 80, 1), (1700, 160, 0.8), (3300, 260, 0.55)), 0.35
     else:              # Mère Noël : une plainte de femme qui monte jusqu'à se briser
         h, bouche, r = (300 + 640 * rampe_douce(0, 0.45, a) - 300 * a ** 4) * (1 + 0.035 * np.sin(2 * np.pi * 7 * t)), ((700, 90, 1), (1250, 140, 0.8), (2900, 260, 0.5)), 0.15
     x = sum(voix(h * e, bouche, 0.45, r) * k for e, k in ((1, 1), (1.059, 0.7), (1.5, 0.35), (0.5, 0.7)))
@@ -533,13 +535,45 @@ def joyeux_noel():
 def sursauts(declares):
     global rng
     rng = np.random.default_rng(88)
-    for i in range(5):
+    for i in range(6):
         ecrire(f"sursaut{i}", sursaut(i), 0.97)
         declares[f"sursaut{i}"] = {"sounds": [{"name": f"guetteur:sursaut{i}", "preload": True}]}
     ecrire("sursaut_bref", sursaut_bref(), 0.9)
     declares["sursaut_bref"] = {"sounds": [{"name": "guetteur:sursaut_bref", "preload": True}]}
     ecrire("joyeux_noel", joyeux_noel(), 0.95)
     declares["joyeux_noel"] = {"sounds": ["guetteur:joyeux_noel"]}
+
+
+def sanglot():
+    """Une femme qui pleure la bouche pleine d'eau, dans une grotte."""
+    x = np.zeros(int(4.2 * F))
+    quand = 0.1
+    base = rng.uniform(270, 330)
+    for i in range(rng.integers(3, 6)):
+        t = temps(rng.uniform(0.35, 0.75))
+        a = t / t[-1]
+        h = base * (1.12 - 0.3 * a) * (1 + 0.03 * np.sin(2 * np.pi * 6.5 * t))
+        eau = 0.6 + 0.4 * np.sin(2 * np.pi * (17 + 5 * np.sin(9 * t)) * t)
+        poser(x, voix(h, ((480, 70, 1), (1050, 130, 0.5), (2700, 240, 0.25)), 0.9, 0.3) * np.sin(np.pi * a ** 0.6) * eau * 0.6, quand)
+        quand += t[-1] + rng.uniform(0.02, 0.3)
+    for _ in range(9):  # gouttes
+        t = temps(0.12)
+        f0 = rng.uniform(700, 1700)
+        poser(x, np.sin(2 * np.pi * (f0 * t + f0 * 2.2 * t ** 2)) * np.exp(-t * 38) * rng.uniform(0.08, 0.25), rng.uniform(0, 3.9))
+    return reverberer(x, 2.8, 0.45, 3200)
+
+
+def noyee(declares):
+    global rng
+    rng = np.random.default_rng(131)
+    for i in range(3):
+        ecrire(f"noyee{i}", sanglot(), 0.8)
+    declares["noyee"] = {"sounds": [f"guetteur:noyee{i}" for i in range(3)]}
+    t = temps(1.7)
+    x = np.zeros(int(2.6 * F))
+    poser(x, cri(5, t), 0.02)
+    ecrire("noyee_cri", reverberer(x, 2.2, 0.3, 4500), 0.9)
+    declares["noyee_cri"] = {"sounds": ["guetteur:noyee_cri"]}
 
 
 if __name__ == "__main__":
@@ -557,6 +591,7 @@ if __name__ == "__main__":
     pere_noel(declares)
     montagne(declares)
     sursauts(declares)
+    noyee(declares)
     for nom, son in declares.items():
         if nom.startswith(("ambiance", "sursaut")):
             continue

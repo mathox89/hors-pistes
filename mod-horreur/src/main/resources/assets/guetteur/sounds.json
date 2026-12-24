@@ -181,5 +181,27 @@
       "guetteur:joyeux_noel"
     ],
     "subtitle": "subtitles.guetteur.joyeux_noel"
+  },
+  "noyee": {
+    "sounds": [
+      "guetteur:noyee0",
+      "guetteur:noyee1",
+      "guetteur:noyee2"
+    ],
+    "subtitle": "subtitles.guetteur.noyee"
+  },
+  "noyee_cri": {
+    "sounds": [
+      "guetteur:noyee_cri"
+    ],
+    "subtitle": "subtitles.guetteur.noyee_cri"
+  },
+  "sursaut5": {
+    "sounds": [
+      {
+        "name": "guetteur:sursaut5",
+        "preload": true
+      }
+    ]
   }
 }

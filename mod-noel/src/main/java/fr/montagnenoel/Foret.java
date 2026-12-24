@@ -59,7 +59,7 @@ final class Foret {
         int x = cx * CASE + (int) (Bruit.alea(cx, 201, cz) * CASE);
         int z = cz * CASE + (int) (Bruit.alea(cx, 202, cz) * CASE);
         double r = Relief.rayon(x, z);
-        if (r < Relief.RAYON_PLATEAU + 4 || Relief.distanceChemin(x + 0.5, z + 0.5) < 5) {
+        if (r < Relief.RAYON_PLATEAU + 4 || Relief.distanceChemin(x + 0.5, z + 0.5) < 5 || GrotteGlace.entree(x, z)) {
             return;
         }
         double h = Relief.hauteur(x + 0.5, z + 0.5);

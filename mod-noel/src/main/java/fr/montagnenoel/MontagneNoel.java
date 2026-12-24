@@ -29,6 +29,7 @@ public class MontagneNoel implements ModInitializer {
                 monde.setDefaultSpawnPos(BlockPos.containing(p[0], Relief.NIVEAU_LAC_ARRIVEE, p[1]), angle);
                 monde.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(1, serveur);
             }
+            GrotteGlace.creuser(monde);
             // Il neige sans fin, sans que la neige ne recouvre peu à peu les chemins.
             monde.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, serveur);
             monde.getGameRules().getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT).set(0, serveur);
