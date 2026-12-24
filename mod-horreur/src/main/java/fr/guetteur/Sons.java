@@ -6,7 +6,9 @@ import net.minecraft.sounds.SoundEvent;
 
 /** Sons fabriqués par {@code outils/sons.py} et déclarés dans {@code sounds.json}. */
 public final class Sons {
-    public static final SoundEvent MUSIQUE_NOEL = son("musique_noel");
+    public static final SoundEvent MUSIQUE_NOEL = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            // Portée fixe : on l'entend venir de loin, même à faible volume (réglé dans sounds.json).
+            Guetteur.id("musique_noel"), SoundEvent.createFixedRangeEvent(Guetteur.id("musique_noel"), 48));
     static final SoundEvent RITUEL = son("rituel");
     public static final SoundEvent CHAINES = son("chaines");
     public static final SoundEvent GRELOTS = son("grelots");

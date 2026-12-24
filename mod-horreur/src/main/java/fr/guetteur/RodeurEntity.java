@@ -194,7 +194,7 @@ public abstract class RodeurEntity extends Monster {
         this.ticksEtat++;
         // Quelques ticks de retard : le client doit déjà connaître la créature pour attacher le son.
         if (musique() != null && this.tickCount % DUREE_MUSIQUE == 10) {
-            this.level().playSound(null, this, musique(), SoundSource.HOSTILE, 3F, 1F);
+            this.level().playSound(null, this, musique(), SoundSource.HOSTILE, 1F, 1F);
         }
 
         // Habitant transformé : le jour ou la paix le rendent à lui-même, même à l'abri.

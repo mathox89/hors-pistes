@@ -139,7 +139,7 @@ def rituel():
 if __name__ == "__main__":
     ecrire("musique_noel", boite_a_musique())
     ecrire("rituel", rituel())
-    declares = {"musique_noel": {"sounds": [{"name": "guetteur:musique_noel", "stream": True}]},
+    declares = {"musique_noel": {"sounds": [{"name": "guetteur:musique_noel", "stream": True, "volume": 0.35, "attenuation_distance": 48}]},
                 "rituel": {"sounds": [{"name": "guetteur:rituel", "stream": True}]}}
     for nom, fabrique in (("chaines", chaine), ("grelots", grelots)):
         for i in range(4):

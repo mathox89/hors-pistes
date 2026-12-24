@@ -3,7 +3,9 @@
     "sounds": [
       {
         "name": "guetteur:musique_noel",
-        "stream": true
+        "stream": true,
+        "volume": 0.35,
+        "attenuation_distance": 48
       }
     ],
     "subtitle": "subtitles.guetteur.musique_noel"

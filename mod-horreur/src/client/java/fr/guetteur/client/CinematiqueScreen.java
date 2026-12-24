@@ -46,7 +46,7 @@ public class CinematiqueScreen extends Screen {
         if (this.debut < 0) {
             this.debut = Util.getMillis();
             this.minecraft.getMusicManager().stopPlaying();
-            this.musique = SimpleSoundInstance.forUI(Sons.MUSIQUE_NOEL, 1, 0.8F);
+            this.musique = SimpleSoundInstance.forMusic(Sons.MUSIQUE_NOEL);
             this.minecraft.getSoundManager().play(this.musique);
         }
     }
