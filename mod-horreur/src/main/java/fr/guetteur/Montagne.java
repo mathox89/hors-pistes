@@ -87,18 +87,16 @@ final class Montagne {
                 && !(Route.montagne(monde) && Math.hypot(joueur.getX(), joueur.getZ()) < RAYON_VILLAGE);
     }
 
-    /** Ils passent devant le joueur, de gauche à droite ou l'inverse, à une vingtaine de blocs. */
+    /** Ils partent de loin, cachés par le brouillard : on entend sa voix avant de voir sa silhouette entre les arbres. */
     static boolean cortege(ServerLevel monde, ServerPlayer joueur) {
         if (GestionPeur.dejaPresent(joueur) || !monde.getGameRules().getBoolean(Guetteur.NOEL)) {
             return false;
         }
         RandomSource hasard = joueur.getRandom();
         for (int essai = 0; essai < 40; essai++) {
-            int cote = hasard.nextBoolean() ? 1 : -1;
-            float lacet = joueur.getYRot() + hasard.nextInt(50) - 25;
-            Vec3 depart = joueur.position().add(Vec3.directionFromRotation(0, lacet + 42 * cote).scale(17 + hasard.nextInt(6)));
-            Vec3 arrivee = joueur.position().add(Vec3.directionFromRotation(0, lacet - 42 * cote).scale(17));
-            Vec3 cap = arrivee.subtract(depart).multiply(1, 0, 1).normalize();
+            Vec3 direction = Vec3.directionFromRotation(0, joueur.getYRot() + hasard.nextInt(80) - 40);
+            Vec3 depart = joueur.position().add(direction.scale(40 - essai / 4));
+            Vec3 cap = direction.scale(-1);
             RodeurEntity pere = marcheur(monde, joueur, Guetteur.PERE_NOEL, depart, cap);
             if (pere == null) {
                 continue;
@@ -126,7 +124,7 @@ final class Montagne {
             return null;
         }
         BlockPos pos = monde.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, colonne);
-        RodeurEntity m = Math.abs(pos.getY() - joueur.getY()) > 9 || !GestionPeur.placeLibre(monde, pos) ? null : type.create(monde);
+        RodeurEntity m = Math.abs(pos.getY() - joueur.getY()) > 14 || !GestionPeur.placeLibre(monde, pos) ? null : type.create(monde);
         if (m != null) {
             GestionPeur.creer(m, joueur, pos, 0);
             float lacet = (float) Math.toDegrees(Math.atan2(-cap.x, cap.z));

@@ -480,7 +480,7 @@ def sursauts(declares):
 
 
 # Voix des créatures, fabriquées à part par voix.py : nom et nombre de prises.
-VOIX = {"joyeux_noel": 3, "rire_noel": 3, "souffle_noel": 3, "hurlement_noel": 2, "guetteur_murmure": 3, "guetteur_cri": 2, "krampus_grogne": 3, "krampus_cri": 2, "lutin_rire": 4, "lutin_cri": 2, "mere_rire": 3, "mere_fredonne": 1, "mere_cri": 2, "noyee": 3, "noyee_cri": 1}
+VOIX = {"joyeux_noel": 3, "joyeux_noel_loin": 2, "rire_noel": 3, "souffle_noel": 3, "hurlement_noel": 2, "guetteur_murmure": 3, "guetteur_cri": 2, "krampus_grogne": 3, "krampus_cri": 2, "lutin_rire": 4, "lutin_cri": 2, "mere_rire": 3, "mere_fredonne": 1, "mere_cri": 2, "noyee": 3, "noyee_cri": 1}
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -65,6 +66,13 @@ public abstract class RodeurEntity extends Monster {
     private double retard;
     /** Ticks écoulés depuis qu'un joueur s'est approché du cortège. */
     private int salut;
+    /** Ticks passés arrêté entre les arbres à fixer le joueur ; il ne le fait qu'une fois. */
+    private int arret;
+    /** Vrai une fois arrivé à hauteur du joueur. */
+    private boolean croise;
+    /** Où il était une seconde plus tôt, et depuis combien de secondes il piétine. */
+    private Vec3 trace = Vec3.ZERO;
+    private int coince;
     /** Ticks à passer pris dans la glace. */
     private int gel;
 
@@ -329,46 +337,88 @@ public abstract class RodeurEntity extends Monster {
         return this.cap != null;
     }
 
-    /** Ce que dit celui qui mène le cortège. */
-    protected void saluer() {
+    /** Ce que dit celui qui mène le cortège, à {@code distance} blocs du joueur le plus proche. */
+    protected void saluer(double distance) {
     }
 
     private void defiler() {
         if (this.meneur != null) {
             if (this.meneur.isRemoved()) {
                 disparaitre();
-            } else if (this.meneur.salut > 0) {
-                fixer(this.level().getNearestPlayer(this, 32));
+            } else if (this.meneur.salut > 0 || this.meneur.enArret()) {
+                fixer(this.level().getNearestPlayer(this, 48));
             } else if (this.ticksEtat % 10 == 1) {
-                Vec3 but = this.meneur.position().subtract(this.cap.scale(this.retard));
+                Vec3 but = this.meneur.position().subtract(this.meneur.cap.scale(this.retard));
                 this.getNavigation().moveTo(but.x, but.y, but.z, this.distanceToSqr(but) > 9 ? 0.95 : 0.7);
             }
             return;
         }
         Player joueur = this.level().getNearestPlayer(this, 60);
-        if (joueur == null || this.ticksEtat > 20 * 45) {
+        double distance = joueur == null ? 0 : this.distanceTo(joueur);
+        if (joueur == null || this.ticksEtat > 20 * 75 || this.croise && distance > 34) {
             disparaitre();
             return;
         }
-        if (this.ticksEtat % 180 == 30 && this.salut == 0) {
-            saluer();
-        }
-        if (this.salut > 0 || !joueur.isSpectator() && this.distanceTo(joueur) < 7 && this.hasLineOfSight(joueur)) {
+        if (this.salut > 0 || !joueur.isSpectator() && distance < 7 && this.hasLineOfSight(joueur)) {
             // Ils s'arrêtent, se tournent tous les trois, il souhaite un joyeux Noël... et il n'y a plus personne.
             if (this.salut++ == 12) {
-                saluer();
+                saluer(distance);
             }
             fixer(joueur);
-            if (this.salut > 95) {
+            if (this.salut > 105) {
                 disparaitre();
             }
             return;
         }
+        if (enArret()) {
+            // Entre deux arbres, il s'immobilise et tourne lentement la tête vers le joueur.
+            if (this.arret++ == 25) {
+                saluer(distance);
+            }
+            fixer(joueur);
+            return;
+        }
+        if (this.arret == 0 && distance < 19 && this.hasLineOfSight(joueur)) {
+            this.arret = 1;
+            return;
+        }
+        if (this.ticksEtat % 190 == 20) {
+            saluer(distance);
+        }
         if (this.ticksEtat % 20 == 1) {
+            // Il vient de loin, en visant à côté du joueur ; une fois à sa hauteur, il poursuit tout droit.
+            Vec3 vers = joueur.position().subtract(this.position()).multiply(1, 0, 1);
+            this.croise |= vers.length() < 16;
+            if (!this.croise) {
+                Vec3 ecart = new Vec3(-vers.z, 0, vers.x).normalize().scale((this.getId() & 1) == 0 ? 12 : -12);
+                this.cap = vers.add(ecart).normalize();
+            }
+            this.coince = this.position().distanceToSqr(this.trace) < 0.25 ? this.coince + 1 : 0;
+            this.trace = this.position();
+            if (this.coince > 1 && (distance > 24 || !this.hasLineOfSight(joueur))) {
+                contourner();
+            }
             Vec3 but = this.position().add(this.cap.scale(12));
             int y = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(but.x), Mth.floor(but.z));
-            this.getNavigation().moveTo(but.x, y, but.z, 0.72);
+            this.getNavigation().moveTo(but.x, y, but.z, 0.8);
         }
+    }
+
+    /** Bloqué par un trou ou un rocher et hors de vue : il reprend sa route un peu plus loin. */
+    private void contourner() {
+        for (int pas = 4; pas <= 12; pas += 2) {
+            BlockPos lieu = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(this.position().add(this.cap.scale(pas))));
+            if (Math.abs(lieu.getY() - this.getY()) < 9 && GestionPeur.placeLibre((ServerLevel) this.level(), lieu)) {
+                this.moveTo(lieu.getX() + 0.5, lieu.getY(), lieu.getZ() + 0.5, this.getYRot(), 0);
+                this.getNavigation().stop();
+                this.coince = 0;
+                return;
+            }
+        }
+    }
+
+    private boolean enArret() {
+        return this.arret > 0 && this.arret < 125;
     }
 
     private void fixer(Player joueur) {
@@ -470,7 +520,7 @@ public abstract class RodeurEntity extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float degats) {
-        if (enCortege()) {
+        if (enCortege() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             // Le coup traverse de la fumée.
             if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity) {
                 disparaitre();

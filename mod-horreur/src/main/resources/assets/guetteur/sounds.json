@@ -254,5 +254,11 @@
       "guetteur:mere_cri0",
       "guetteur:mere_cri1"
     ]
+  },
+  "joyeux_noel_loin": {
+    "sounds": [
+      "guetteur:joyeux_noel_loin0",
+      "guetteur:joyeux_noel_loin1"
+    ]
   }
 }

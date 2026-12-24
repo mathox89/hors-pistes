@@ -211,6 +211,22 @@ def oeil_blanc(p, s, t):
     return uni(p, (255, 250, 232)), s * 0
 
 
+def oeil_braise(p, s, t):
+    return uni(p, (255, 196, 70)), s * 0
+
+
+def halo_vif(p, s, t):
+    return uni(p, (120, 74, 14)), s * 0
+
+
+def halo_doux(p, s, t):
+    return uni(p, (56, 32, 6)), s * 0
+
+
+def halo_pale(p, s, t):
+    return uni(p, (26, 14, 2)), s * 0
+
+
 def oeil_rouge(p, s, t):
     c = uni(p, (255, 92, 20))
     # Pupille horizontale, comme celle d'une chèvre.
@@ -263,7 +279,7 @@ def cheveu_mouille(p, s, t):
     return meler(uni(p, (13, 15, 19)), (92, 112, 124), rampe(0.72, 1, np.clip(t, 0, 1)) * 0.5), s * 0
 
 
-LUMINEUX = {oeil_blanc, oeil_rouge, oeil_givre}
+LUMINEUX = {oeil_braise, halo_vif, halo_doux, halo_pale, oeil_blanc, oeil_rouge, oeil_givre}
 
 
 # ---------------------------------------------------------------- Géométrie
@@ -662,6 +678,52 @@ def paquet(c, centre, taille, tour, couleur, ruban, os="torse"):
     c.boule(os, centre + T @ np.array([0, -h / 2 - 0.35 * e, 0]), (0.5 * e,) * 3, lien, 9, 7)
 
 
+def tete_noel(c, oeil, pupille, barbe=1):
+    """Visage, barbe et bonnet, communs au père Noël et au géant de la forêt."""
+    orbites = [((k * 1.75, -6.0, -5.0), 1.1, -1.75) for k in (-1, 1)]
+    visage = orbites + [((k * 1.7, -7.4, -4.8), 1.15, 0.85) for k in (-1, 1)] + [((k * 2.7, -4.6, -4.2), 1.35, 0.85) for k in (-1, 1)] \
+        + [((0, -4.9, -5.4), 0.95, 1.35), ((0, -4.4, -5.9), 0.7, 0.75), ((0, -6.8, -5.0), 0.5, -0.35)] \
+        + [((k * 0.75, -4.4, -5.4), 0.55, 0.45) for k in (-1, 1)] + [((k * 0.9, -5.6, -4.8), 0.5, -0.25) for k in (-1, 1)]
+    noir = [((k * 1.75, -6.0, -3.9), 1.25, (5, 2, 2), 1.0) for k in (-1, 1)]
+    cernes = [((k * 1.75, -5.7, -4.3), 2.0, (70, 18, 22), 0.7) for k in (-1, 1)]
+    nez = [((0, -4.5, -6.6), 1.35, (150, 34, 30), 0.65)] + [((k * 0.55, -3.9, -6.4), 0.3, (12, 2, 2), 1.0) for k in (-1, 1)]
+    larmes = [((k * 1.8 + d, -4.7 + j * 0.45, -5.2), 0.28, (62, 4, 8), 0.9) for k in (-1, 1) for d in (-0.4, 0.35) for j in range(5)]
+    c.boule("tete", (0, -5.4, -0.6), (4.3, 4.9, 4.5), peau_humaine, 56, 42, visage, 0.22, 0.9, plancher=-2.2, finesse=2.3,
+            taches=cernes + noir + nez + larmes + [((0, -2.0, -1.5), 3.6, (44, 4, 8), 1.0)])
+    yeux(c, 1.75, -5.95, -4.05, pupille, oeil)
+    for k in (-1, 1):
+        c.boule("tete", (k * 4.4, -5.2, 0.1), (0.5, 1.3, 0.9), peau_humaine, 12, 9, [((k * 5.0, -5.2, -0.2), 0.6, -0.4)], 0.12)
+    c.dents("tete", -2.2, -0.6, 2.9, 4.0, 1, 1.9, 13, 1.2, 0.4)
+    c.boule("machoire", (0, 1.0, -2.0), (3.2, 2.3, 4.2), peau_humaine, 34, 20, (), 0.2, plafond=0.35, finesse=1.8, taches=[((0, 0.3, -1.8), 3.5, (52, 5, 10), 1.0)])
+    c.dents("machoire", 0.4, -1.9, 2.6, 3.7, -1, 1.7, 11, 1.2, 0.38)
+    c.tube("machoire", [(0, 0.6, 0.6), (0, 0.0, -2), (0.2, 0.2, -4.4), (0.3, 0.9, -6.2)], [(1.1, 0.5), (1.2, 0.5), (0.95, 0.4), (0.3, 0.2)], langue, 10, 4, relief=0.1, finesse=1.4)
+    for _ in range(230):  # barbe
+        a = c.rng.uniform(-1.95, 1.95)
+        e = c.rng.uniform(0.86, 1.02)
+        y = c.rng.uniform(0.7, 2.9)
+        f = 1 - 0.1 * max(0, y - 1.2)
+        c.meche("machoire", (math.sin(a) * 3.2 * e * f, y, -2.0 - math.cos(a) * 4.0 * e * f), (math.sin(a) * 0.55, 0.9, -math.cos(a) * 0.6),
+                barbe * c.rng.uniform(4.5, 8.8) * (1 - 0.2 * abs(a) / 2), c.rng.uniform(0.16, 0.34), meche_blanche, 0.55, 0.22)
+    for _ in range(90):  # moustache et favoris
+        k = c.rng.choice((-1, 1))
+        a = c.rng.uniform(0.05, 1.75)
+        c.meche("tete", (k * math.sin(a) * 3.5, -3.1 + c.rng.uniform(-0.35, 0.45), -0.8 - math.cos(a) * 4.45), (k * (0.9 if a < 1 else 0.25), 0.35 + a * 0.3, -0.35 * math.cos(a)),
+                c.rng.uniform(2.2, 3.9), 0.22, meche_propre, 0.3, 0.2)
+    for _ in range(44):  # sourcils
+        k = c.rng.choice((-1, 1))
+        q = c.rng.uniform(0, 1)
+        c.meche("tete", (k * (0.75 + q * 2.3), -7.0 - q * 0.75, -5.2 + q * 1.2), (k * 0.9, -0.35, -0.55), c.rng.uniform(1.0, 2.0), 0.17, meche_propre, 0.12, 0.2)
+    # Bonnet affaissé
+    c.tube("tete", [(0, -8.2, -0.5), (0, -10.6, -0.2), (0.9, -13.2, 0.9), (3.1, -14.4, 2.8), (5.2, -12.6, 4.2), (6.0, -9.8, 4.6)],
+           [(4.55, 4.7), (4.2, 4.2), (3.0, 3.0), (1.9, 1.9), (1.2, 1.2), 0.5], feutre, 20, 6, relief=0.5, freq=0.45)
+    bourrelet(c, "tete", anneau(4.6, 4.8, -8.5, 14, -0.5, 0.5), 1.0, 90)
+    c.boule("tete", (6.1, -9.0, 4.7), (1.35,) * 3, fourrure_blanche, 12, 10, relief=0.4, freq=1.5)
+    for _ in range(40):
+        d = c.rng.normal(size=3)
+        d /= np.linalg.norm(d)
+        c.meche("tete", np.array([6.1, -9.0, 4.7]) + d, d, 1.1, 0.13, meche_propre, 0.2, 0.3)
+
+
 def pere_noel():
     c = Creature("pere_noel", 24)
     squelette(c, 8, 18, (0, -17.2, -2.2), (7.0, -14.6, 0.3), 9.5, 9, 3.4, 7.5, 6.7, (0, -2.6, 0.6))
@@ -692,49 +754,7 @@ def pere_noel():
     paquet(c, (-5.6, -15.8, 10.6), (2.8, 3.4, 2.8), (0.0, 0.2, -0.34), (208, 204, 196), (24, 100, 52))
     for x, z, k in ((5.9, 10.8, 1), (-5.0, 6.4, -1)):  # sucres d'orge
         c.tube("torse", [(x, -13.0, z), (x + k * 0.5, -17.4, z), (x + k * 1.0, -20.6, z), (x + k * 2.2, -21.6, z), (x + k * 3.1, -20.4, z)], [0.5] * 5, orge, 9, 5, finesse=1.6)
-    # Tête
-    orbites = [((k * 1.75, -6.0, -5.0), 1.1, -1.75) for k in (-1, 1)]
-    visage = orbites + [((k * 1.7, -7.4, -4.8), 1.15, 0.85) for k in (-1, 1)] + [((k * 2.7, -4.6, -4.2), 1.35, 0.85) for k in (-1, 1)] \
-        + [((0, -4.9, -5.4), 0.95, 1.35), ((0, -4.4, -5.9), 0.7, 0.75), ((0, -6.8, -5.0), 0.5, -0.35)] \
-        + [((k * 0.75, -4.4, -5.4), 0.55, 0.45) for k in (-1, 1)] + [((k * 0.9, -5.6, -4.8), 0.5, -0.25) for k in (-1, 1)]
-    noir = [((k * 1.75, -6.0, -3.9), 1.25, (5, 2, 2), 1.0) for k in (-1, 1)]
-    cernes = [((k * 1.75, -5.7, -4.3), 2.0, (70, 18, 22), 0.7) for k in (-1, 1)]
-    nez = [((0, -4.5, -6.6), 1.35, (150, 34, 30), 0.65)] + [((k * 0.55, -3.9, -6.4), 0.3, (12, 2, 2), 1.0) for k in (-1, 1)]
-    larmes = [((k * 1.8 + d, -4.7 + j * 0.45, -5.2), 0.28, (62, 4, 8), 0.9) for k in (-1, 1) for d in (-0.4, 0.35) for j in range(5)]
-    c.boule("tete", (0, -5.4, -0.6), (4.3, 4.9, 4.5), peau_humaine, 56, 42, visage, 0.22, 0.9, plancher=-2.2, finesse=2.3,
-            taches=cernes + noir + nez + larmes + [((0, -2.0, -1.5), 3.6, (44, 4, 8), 1.0)])
-    yeux(c, 1.75, -5.95, -4.05, 0.25, oeil_blanc)
-    for k in (-1, 1):
-        c.boule("tete", (k * 4.4, -5.2, 0.1), (0.5, 1.3, 0.9), peau_humaine, 12, 9, [((k * 5.0, -5.2, -0.2), 0.6, -0.4)], 0.12)
-    c.dents("tete", -2.2, -0.6, 2.9, 4.0, 1, 1.9, 13, 1.2, 0.4)
-    c.boule("machoire", (0, 1.0, -2.0), (3.2, 2.3, 4.2), peau_humaine, 34, 20, (), 0.2, plafond=0.35, finesse=1.8, taches=[((0, 0.3, -1.8), 3.5, (52, 5, 10), 1.0)])
-    c.dents("machoire", 0.4, -1.9, 2.6, 3.7, -1, 1.7, 11, 1.2, 0.38)
-    c.tube("machoire", [(0, 0.6, 0.6), (0, 0.0, -2), (0.2, 0.2, -4.4), (0.3, 0.9, -6.2)], [(1.1, 0.5), (1.2, 0.5), (0.95, 0.4), (0.3, 0.2)], langue, 10, 4, relief=0.1, finesse=1.4)
-    for _ in range(230):  # barbe
-        a = c.rng.uniform(-1.95, 1.95)
-        e = c.rng.uniform(0.86, 1.02)
-        y = c.rng.uniform(0.7, 2.9)
-        f = 1 - 0.1 * max(0, y - 1.2)
-        c.meche("machoire", (math.sin(a) * 3.2 * e * f, y, -2.0 - math.cos(a) * 4.0 * e * f), (math.sin(a) * 0.55, 0.9, -math.cos(a) * 0.6),
-                c.rng.uniform(4.5, 8.8) * (1 - 0.2 * abs(a) / 2), c.rng.uniform(0.16, 0.34), meche_blanche, 0.55, 0.22)
-    for _ in range(90):  # moustache et favoris
-        k = c.rng.choice((-1, 1))
-        a = c.rng.uniform(0.05, 1.75)
-        c.meche("tete", (k * math.sin(a) * 3.5, -3.1 + c.rng.uniform(-0.35, 0.45), -0.8 - math.cos(a) * 4.45), (k * (0.9 if a < 1 else 0.25), 0.35 + a * 0.3, -0.35 * math.cos(a)),
-                c.rng.uniform(2.2, 3.9), 0.22, meche_propre, 0.3, 0.2)
-    for _ in range(44):  # sourcils
-        k = c.rng.choice((-1, 1))
-        q = c.rng.uniform(0, 1)
-        c.meche("tete", (k * (0.75 + q * 2.3), -7.0 - q * 0.75, -5.2 + q * 1.2), (k * 0.9, -0.35, -0.55), c.rng.uniform(1.0, 2.0), 0.17, meche_propre, 0.12, 0.2)
-    # Bonnet affaissé
-    c.tube("tete", [(0, -8.2, -0.5), (0, -10.6, -0.2), (0.9, -13.2, 0.9), (3.1, -14.4, 2.8), (5.2, -12.6, 4.2), (6.0, -9.8, 4.6)],
-           [(4.55, 4.7), (4.2, 4.2), (3.0, 3.0), (1.9, 1.9), (1.2, 1.2), 0.5], feutre, 20, 6, relief=0.5, freq=0.45)
-    bourrelet(c, "tete", anneau(4.6, 4.8, -8.5, 14, -0.5, 0.5), 1.0, 90)
-    c.boule("tete", (6.1, -9.0, 4.7), (1.35,) * 3, fourrure_blanche, 12, 10, relief=0.4, freq=1.5)
-    for _ in range(40):
-        d = c.rng.normal(size=3)
-        d /= np.linalg.norm(d)
-        c.meche("tete", np.array([6.1, -9.0, 4.7]) + d, d, 1.1, 0.13, meche_propre, 0.2, 0.3)
+    tete_noel(c, oeil_blanc, 0.25)
     for nom, k in (("droit", -1), ("gauche", 1)):
         c.boule("bras_" + nom, (0, 0.3, 0), (2.7, 2.7, 2.8), feutre, 16, 12, relief=0.4, freq=0.5)
         c.tube("bras_" + nom, [(0, -0.6, 0), (0, 3, 0), (0, 6.5, 0), (0, 9.8, 0)], [2.5, (2.35, 2.5), 2.05, 2.1], feutre, 16, 5, relief=0.5, freq=0.45)
@@ -749,6 +769,56 @@ def pere_noel():
         c.tube("tibia_" + nom, [(0, 0.8, 0), (0, 3.2, 0.1), (0, 6.6, 0.1)], [2.15, (1.95, 2.05), 1.75], cuir, 14, 5, relief=0.35, freq=0.8)
         c.tube("pied_" + nom, [(0, 0.2, 1.9), (0, -0.1, 0.4), (0, 0.2, -2.0), (0, 0.6, -4.0), (0, 0.9, -4.9)], [(1.3, 1.1), (1.8, 1.75), (2.0, 1.35), (1.75, 0.95), (0.5, 0.4)], cuir, 14, 5, relief=0.2)
         c.tube("pied_" + nom, [(0, 1.4, 2.0), (0, 1.45, -1.5), (0, 1.45, -4.6)], [(1.5, 0.35), (2.05, 0.35), (1.6, 0.35)], griffe, 10, 4)
+    c.exporter()
+
+
+def pere_noel_geant():
+    """Celui qu'on aperçoit entre les arbres : démesuré, décharné, voûté sous sa hotte, avec deux braises pour yeux."""
+    c = Creature("pere_noel_geant", 91)
+    squelette(c, -6.8, 21, (0, -21.6, -2.4), (4.7, -19.2, 0.2), 15, 14.5, 2.5, 15, 14, (0, -2.6, 0.6))
+    c.tube("bassin", [(0, -2.4, 0), (0, 0, 0), (0, 2.4, 0), (0, 5.4, 0.2)], [(3.4, 2.7), (3.9, 3.0), (4.2, 3.3), (4.7, 3.9)], feutre, 24, 5, relief=0.6, freq=0.4)
+    c.boule("bassin", (0, 1.8, 0), (3.4, 2.0, 2.7), cuir, 14, 8)
+    # Manteau trop grand qui flotte sur les côtes
+    c.tube("torse", [(0, 1.2, 0), (0, -3.5, 0.2), (0, -8, 0.1), (0, -13, 0), (0, -17.5, 0.2), (0, -20.2, 0), (0, -21.8, -0.6)],
+           [(3.7, 2.9), (2.9, 2.2), (3.7, 2.9), (4.6, 3.4), (4.6, 3.0), (2.4, 2.1), (1.3, 1.3)], feutre, 28, 7, relief=0.7, freq=0.4)
+    bourrelet(c, "bassin", anneau(4.8, 4.0, 5.4), 0.7, 60)
+    bourrelet(c, "torse", [(0, 0.8, -2.9), (0, -4, -2.3), (0.1, -9, -3.1), (0, -14, -3.5), (0, -18.6, -2.8)], 0.5, 45)
+    bourrelet(c, "torse", anneau(2.7, 2.5, -19.8, 12, -0.3, 0.6), 0.85, 50)
+    c.tube("torse", anneau(3.75, 2.95, -0.8, 16, 0.05), [(0.3, 0.8)] * 17, cuir, 8, 3)
+    for a, b in (((-1.3, -2.0), (1.3, -2.0)), ((1.3, -2.0), (1.3, 0.4)), ((1.3, 0.4), (-1.3, 0.4)), ((-1.3, 0.4), (-1.3, -2.0))):
+        c.tube("torse", [(a[0], a[1], -3.2), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -3.25), (b[0], b[1], -3.2)], [0.3] * 3, laiton, 6, 2)
+    # Hotte plus grosse que lui
+    bosses = [((6.5, -6, 13), 3.4, 1.7), ((-5, -12, 14), 3.2, 1.6), ((1, -4, 16), 3.4, 1.6), ((-6.5, -6, 11), 3.0, 1.4)]
+    c.boule("torse", (0.4, -11, 10.6), (9.0, 11.0, 7.8), toile, 36, 26, bosses, 0.8, 0.35, plafond=-18.0)
+    c.tube("torse", [(0.4, -17.0, 10.6), (0.4, -20.0, 10.6), (0.4, -22.6, 10.6)], [(8.0, 6.8), (7.2, 6.0), (8.2, 6.8)], toile, 36, 5, relief=0.5)
+    c.boule("torse", (0.4, -21.0, 10.6), (7.3, 0.5, 6.0), cuir, 16, 5)
+    bourrelet(c, "torse", [(x + 0.4, y, z) for x, y, z in anneau(8.2, 6.8, -22.6, 16, 10.6)], 0.85, 90)
+    for k in (-1, 1):
+        c.tube("torse", [(k * 3.4, -17.0, 5.0), (k * 3.6, -20.2, 1.8), (k * 3.4, -17.8, -3.2), (k * 3.5, -12.0, -3.9), (k * 4.2, -6.5, -1.6), (k * 4.6, -5.0, 4.4)], [(0.3, 0.7)] * 6, cuir, 8, 5)
+    for centre, taille, tour, couleur, ruban in (((-3.6, -25.0, 9.6), (6.4, 6.8, 6.0), (0.1, 0.4, -0.16), (150, 20, 26), (206, 160, 60)),
+                                                 ((4.4, -26.2, 10.8), (5.6, 9.2, 5.4), (-0.06, -0.3, 0.2), (24, 84, 44), (196, 30, 34)),
+                                                 ((0.2, -24.0, 14.6), (6.2, 5.4, 4.6), (-0.2, 0.15, 0.08), (32, 62, 128), (214, 214, 220)),
+                                                 ((0.8, -28.4, 8.6), (4.4, 4.4, 4.4), (0.12, 0.75, -0.1), (190, 142, 44), (150, 20, 26))):
+        paquet(c, centre, taille, tour, couleur, ruban)
+    tete_noel(c, oeil_braise, 0.62, 1.9)
+    for k in (-1, 1):  # halo : invisible sur la peau, additionné par la couche lumineuse
+        for r, mat in ((1.0, halo_vif), (1.7, halo_doux), (2.7, halo_pale)):
+            c.boule("tete", (k * 1.75, -5.95, -4.5), (r, r, r * 0.35), mat, 12, 8, alpha=lambda p, s, t: s * 0 + 8, partage=mat.__name__)
+    for nom, k in (("droit", -1), ("gauche", 1)):
+        c.boule("bras_" + nom, (0, 0.2, 0), (1.9, 1.9, 1.9), feutre, 16, 12, relief=0.35, freq=0.5)
+        c.tube("bras_" + nom, [(0, -0.6, 0), (0, 5, 0), (0, 10, 0), (0, 15.3, 0)], [1.7, (1.35, 1.5), 1.15, 1.25], feutre, 15, 6, relief=0.5, freq=0.5)
+        c.boule("avant_bras_" + nom, (0, 0, 0.2), (1.3, 1.35, 1.4), feutre, 12, 10, relief=0.3)
+        c.tube("avant_bras_" + nom, [(0, 0, 0), (0, 4, 0), (0, 10.4, 0)], [1.25, (1.2, 1.3), 1.25], feutre, 15, 6, relief=0.5, freq=0.5)
+        bourrelet(c, "avant_bras_" + nom, anneau(1.25, 1.25, 10.4, 10), 0.65, 32)
+        c.tube("avant_bras_" + nom, [(0, 9.8, 0), (0, 12.4, 0), (0, 15.0, 0)], [0.72, 0.6, 0.68], peau_humaine, 11, 4, relief=0.2)
+        c.main("main_" + nom, k, 1.35, peau_humaine, 5.6)
+        c.tube("cuisse_" + nom, [(0, -0.8, 0), (0, 5, 0), (0, 10, 0), (0, 15.2, 0)], [(1.9, 2.1), (1.6, 1.8), 1.25, 1.3], feutre, 16, 6, relief=0.5, freq=0.45)
+        c.boule("tibia_" + nom, (0, 0, -0.2), (1.4, 1.45, 1.5), feutre, 12, 10, relief=0.3)
+        c.tube("tibia_" + nom, [(0, 0, 0), (0, 3, 0.1), (0, 6.4, 0.1)], [1.3, 1.25, 1.15], feutre, 14, 5, relief=0.4, freq=0.5)
+        bourrelet(c, "tibia_" + nom, anneau(1.35, 1.35, 6.4, 10), 0.6, 28)
+        c.tube("tibia_" + nom, [(0, 5.8, 0), (0, 9.5, 0.1), (0, 14, 0.1)], [1.35, 1.2, 1.3], cuir, 14, 5, relief=0.3, freq=0.8)
+        c.tube("pied_" + nom, [(0, 0.2, 1.7), (0, -0.1, 0.4), (0, 0.2, -2.2), (0, 0.6, -4.8), (0, 0.9, -6.0)], [(1.1, 1.0), (1.5, 1.6), (1.7, 1.25), (1.45, 0.9), (0.4, 0.35)], cuir, 14, 5, relief=0.2)
+        c.tube("pied_" + nom, [(0, 1.4, 1.8), (0, 1.45, -1.8), (0, 1.45, -5.6)], [(1.3, 0.35), (1.8, 0.35), (1.3, 0.35)], griffe, 10, 4)
     c.exporter()
 
 
@@ -956,5 +1026,6 @@ def noyee():
 if __name__ == "__main__":
     guetteur()
     pere_noel()
+    pere_noel_geant()
     krampus()
     noyee()

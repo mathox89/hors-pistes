@@ -2,8 +2,12 @@ package fr.guetteur;
 
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -17,6 +21,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Lent, massif et annoncé par ses grelots. Il vient droit sur sa proie et ne se lasse pas,
@@ -24,6 +31,11 @@ import net.minecraft.world.level.Level;
  */
 public class PereNoelEntity extends RodeurEntity {
     private static final int DUREE_REPAS = 20 * 8;
+
+    /** Dans la forêt, c'est un géant : seule son apparence change, il se faufile toujours entre les arbres. */
+    private static final EntityDataAccessor<Boolean> GEANT = SynchedEntityData.defineId(PereNoelEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Au-delà, sa voix n'est plus qu'un écho entre les arbres. */
+    private static final double LOIN = 25;
 
     private int repas;
 
@@ -41,6 +53,42 @@ public class PereNoelEntity extends RodeurEntity {
                 .add(Attributes.FOLLOW_RANGE, 48)
                 .add(Attributes.STEP_HEIGHT, 1.1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.9);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(GEANT, false);
+    }
+
+    public boolean geant() {
+        return this.entityData.get(GEANT);
+    }
+
+    @Override
+    void defiler(Vec3 cap, RodeurEntity meneur, double retard) {
+        super.defiler(cap, meneur, retard);
+        this.entityData.set(GEANT, true);
+    }
+
+    /** Il dépasse largement de sa boîte de collision : sans cela, il disparaîtrait au bord de l'écran. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return geant() ? super.getBoundingBoxForCulling().inflate(2.5, 4, 2.5) : super.getBoundingBoxForCulling();
+    }
+
+    /** Le géant ne se baisse pas : il écarte les branches. */
+    @Override
+    protected float gardePlafond() {
+        return geant() ? 0 : super.gardePlafond();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState etat) {
+        super.playStepSound(pos, etat);
+        if (geant()) {
+            this.playSound(SoundEvents.RAVAGER_STEP, 1.6F, 0.5F);
+        }
     }
 
     @Override
@@ -69,8 +117,9 @@ public class PereNoelEntity extends RodeurEntity {
     }
 
     @Override
-    protected void saluer() {
-        this.playSound(Sons.JOYEUX_NOEL, 3F, 0.97F + this.random.nextFloat() * 0.06F);
+    protected void saluer(double distance) {
+        // Le volume règle surtout la portée : plus il approche, plus on l'entend fort.
+        this.playSound(distance > LOIN ? Sons.JOYEUX_NOEL_LOIN : Sons.JOYEUX_NOEL, 4F, 0.97F + this.random.nextFloat() * 0.06F);
     }
 
     @Override

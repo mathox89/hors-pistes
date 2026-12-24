@@ -22,6 +22,8 @@ public final class Sons {
     public static final SoundEvent SOUFFLE_NOEL = son("souffle_noel");
     public static final SoundEvent HURLEMENT_NOEL = son("hurlement_noel");
     static final SoundEvent JOYEUX_NOEL = son("joyeux_noel");
+    /** La même voix, étouffée par la distance et renvoyée par les arbres. */
+    static final SoundEvent JOYEUX_NOEL_LOIN = son("joyeux_noel_loin");
     /** La Noyée : ses sanglots pleins d'eau, et le cri qu'elle pousse en entendant quelqu'un. */
     static final SoundEvent NOYEE = son("noyee");
     static final SoundEvent CRI_NOYEE = son("noyee_cri");

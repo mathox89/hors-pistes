@@ -107,31 +107,52 @@ def cri(points, duree, corps, voyelle="ˈæː", rauque=2.5, tremble=0.05, double
     return filtre(x, 60, 7000)
 
 
-HO = "hˈoː"
+def pousser(phonemes, duree, points, corps=0.88, rape=0.45, lenteur=1.8):
+    """Dit {phonemes} en {duree} secondes, à la hauteur {points}, d'une gorge enrouée : une vibration sur deux est plus faible."""
+    f0, timbre, souffle = analyser(dire(phonemes, lenteur, 0.6))
+    n = int(duree / PAS)
+    i = np.linspace(0, len(f0) - 1, n).astype(int)
+    f0, timbre, souffle = f0[i], timbre[i], souffle[i]
+    parle = f0 > 0
+    naturel = np.where(parle, (np.maximum(f0, 1) / np.exp(np.log(f0[parle]).mean())) ** 0.35, 1)
+    voulu = tremblant(points, duree + PAS, 0.03)[:n] * naturel
+    y = refaire(np.where(parle, voulu, 0), timbre, souffle, corps, 0.1)
+    h = np.interp(np.arange(len(y)) / F, np.arange(n) * PAS, voulu)
+    y *= 1 - rape * (0.5 + 0.5 * np.sin(np.pi * np.cumsum(h) / F))
+    air = refaire(np.zeros(n), timbre, souffle, corps, 1)
+    y = y / np.abs(y).max() + 0.16 * air / np.abs(air).max()
+    t = np.arange(len(y)) / F
+    return np.tanh(1.8 * y) * np.minimum(1, t / 0.05) * np.minimum(1, (t[-1] - t) / 0.09)
 
 
 def noel():
-    """« Ho ! Ho ! Ho ! Merry Christmas... » d'un homme énorme, tout près."""
-    x = np.zeros(int(9 * F))
-    quand = 0.05
-    for i, h in enumerate((67, 62, 57)):
-        ho = transformer(dire(HO + "!", 1.5 + 0.19 * i), h * rng.uniform(0.98, 1.02), 0.82, 0, 1.35)
-        poser(x, ho, quand)
-        quand += len(ho) / F * 0.88 + 0.06
-    quand += 0.35
-    voeux = transformer(dire("mˈɛɹi kɹˈɪsməs.", 1.75, 0.6), 60, 0.82, 0, 1.35)
-    poser(x, voeux, quand)
-    return piece(poitrine(x[:int(quand * F) + len(voeux)], 1.1), 1.2, 0.16)
+    """« Ho... Hooo... » deux fois, le second qui traîne et s'enfonce ; un silence ; puis « Merry Christmas », lentement."""
+    x = np.zeros(int(7 * F))
+    g = rng.uniform(0.97, 1.03)
+    poser(x, pousser("hˈoː.", 0.55, [(0, 60 * g), (0.3, 64 * g), (1, 55 * g)]), 0.05)
+    poser(x, pousser("hˈoːoː.", 1.05, [(0, 58 * g), (0.2, 63 * g), (1, 46 * g)]), 1.15)
+    voeux = pousser("mˈɛːɹi kɹˈɪsməs.", 1.5, [(0, 72 * g), (0.25, 78 * g), (0.6, 70 * g), (1, 56 * g)], 0.93, 0.32)
+    poser(x, voeux + 1.6 * filtre(voeux, 1500, 9000), 3.1)
+    return piece(poitrine(x[:int(4.65 * F)], 0.8), 2.4, 0.26, 1.0, 2600)
+
+
+def noel_loin():
+    """La même voix, très loin : le brouillard mange les aigus, les arbres renvoient l'écho."""
+    x = np.concatenate([noel(), np.zeros(int(1.6 * F))])
+    x = filtre(x, 90, 1300)
+    for retard, force in ((0.31, 0.4), (0.67, 0.22), (1.1, 0.12)):
+        poser(x, filtre(x, 120, 800)[:-int(retard * F)] * force, retard)
+    return reverberer(x, 3.2, 0.6, 1500)
 
 
 def rire_noel():
-    x = np.zeros(int(7 * F))
+    x = np.zeros(int(6 * F))
     quand = 0.03
-    for i, h in enumerate((66, 62, 58, 53)[:rng.integers(3, 5)]):
-        ho = transformer(dire(HO + ".", 1.3 + 0.2 * i, 0.9), h * rng.uniform(0.96, 1.03), 0.82, 0.04, 1.4)
-        poser(x, ho * (1 - 0.1 * i), quand)
-        quand += len(ho) / F * 0.8 + 0.04 + 0.03 * i
-    return piece(poitrine(x[:int((quand + 0.2) * F)], 1.1), 2.0, 0.2)
+    for i, h in enumerate((66, 62, 58, 52)[:rng.integers(3, 5)]):
+        duree = 0.42 + 0.13 * i
+        poser(x, pousser("hˈoː.", duree, [(0, h), (0.25, h * 1.07), (1, h * 0.84)]) * (1 - 0.08 * i), quand)
+        quand += duree + 0.12 + 0.05 * i
+    return piece(poitrine(x[:int((quand + 0.1) * F)], 0.8), 2.2, 0.28)
 
 
 def souffle_noel():
@@ -231,7 +252,7 @@ def sanglot():
 
 
 SONS = (
-    ("joyeux_noel", noel, 3, 0.95), ("rire_noel", rire_noel, 3, 0.9), ("souffle_noel", souffle_noel, 3, 0.8),
+    ("joyeux_noel", noel, 3, 0.95), ("joyeux_noel_loin", noel_loin, 2, 0.85), ("rire_noel", rire_noel, 3, 0.9), ("souffle_noel", souffle_noel, 3, 0.8),
     ("hurlement_noel", lambda: piece(cri([(0, 110), (0.25, 235), (0.6, 205), (1, 85)], 2.0, 0.84), 1.8, 0.25), 2, 0.9),
     ("guetteur_murmure", murmure, 3, 0.85),
     ("guetteur_cri", lambda: piece(cri([(0, 210), (0.12, 450), (0.7, 410), (1, 190)], 1.6, 1.06, tremble=0.08, double=0.25), 2.2, 0.35), 2, 0.9),
