@@ -75,8 +75,9 @@ public final class Quetes {
         if (chapitre == Histoire.RETOUR) {
             return monde.getBlockState(pos).is(Blocks.BELL);
         }
-        if (lieu == null || !aUnLieu(chapitre) || !intact(chapitre, monde.getBlockState(lieu)) || pos.getX() != lieu.getX() || pos.getZ() != lieu.getZ()) {
-            return false;
+        if (lieu == null || !aUnLieu(chapitre) || !intact(chapitre, monde.getBlockState(lieu)) || pos.getX() != lieu.getX()
+                || pos.getZ() != lieu.getZ() && !(chapitre == Histoire.TOMBE && pos.getZ() == lieu.getZ() + 1)) {
+            return false; // Le panneau d'Anna, devant la pierre, compte aussi.
         }
         int dy = pos.getY() - lieu.getY();
         return chapitre == Histoire.VEILLEUSES ? dy >= -2 && dy <= 0 : chapitre == Histoire.TOMBE ? dy >= 0 && dy <= 2 : chapitre == Histoire.REPAIRE ? dy == 0 || dy == 1 : dy == 0;

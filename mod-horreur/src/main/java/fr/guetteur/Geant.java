@@ -158,6 +158,8 @@ final class Geant {
             for (int i = 0; i < 2; i++) {
                 RodeurEntity lutin = GestionPeur.placer(this.joueur, Creature.LUTIN, 5, 11, 15, 1);
                 if (lutin != null) {
+                    // Leurs visages en plein écran cacheraient le géant.
+                    lutin.prochainJumpscare = Integer.MAX_VALUE;
                     lutin.chasser();
                 }
             }
