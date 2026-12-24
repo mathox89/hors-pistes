@@ -1,6 +1,7 @@
 package fr.guetteur;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -19,10 +21,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 public class GuetteurEntity extends Monster {
     private static final EntityDataAccessor<Boolean> CHASSE =
             SynchedEntityData.defineId(GuetteurEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final TargetingConditions CIBLE = TargetingConditions.forCombat().range(48).ignoreLineOfSight();
+    private static final TargetingConditions CIBLE = TargetingConditions.forCombat().range(80).ignoreLineOfSight();
 
     private static final int TICKS_AVANT_REACTION = 60;
     private static final int DUREE_OBSERVATION = 20 * 60;
@@ -40,6 +45,13 @@ public class GuetteurEntity extends Monster {
     private static final double DISTANCE_CHASSE = 4.5;
     private static final double DISTANCE_TALISMAN = 8;
 
+    /** Phase 0 : il observe seulement. 1 : il attaque. 2 : il force portes et vitres. 3 : il est plus rapide. */
+    private int phase = 1;
+    /** Silhouette lointaine : visible même de jour, s'évanouit dès qu'on la fixe ou l'approche. */
+    private boolean lointain;
+    /** Côté client : 0 debout, 1 plié sous un plafond bas. */
+    private float courbure;
+    private float courburePrecedente;
     private int ticksFixe;
     private int ticksEtat;
 
@@ -68,6 +80,34 @@ public class GuetteurEntity extends Monster {
         return this.entityData.get(CHASSE);
     }
 
+    void definirPhase(int phase) {
+        this.phase = phase;
+        // Les portes en bois comptent alors comme des passages : il s'y dirige pour les briser.
+        ((GroundPathNavigation) this.getNavigation()).setCanOpenDoors(phase >= 2);
+        if (phase >= 3) {
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.36);
+        }
+    }
+
+    void rendreLointain() {
+        this.lointain = true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            this.courburePrecedente = this.courbure;
+            AABB boite = this.getBoundingBox();
+            boolean plafondBas = !this.level().noCollision(this, boite.setMinY(boite.maxY).setMaxY(boite.maxY + 0.75));
+            this.courbure = Mth.approach(this.courbure, plafondBas ? 1 : 0, 0.2F);
+        }
+    }
+
+    public float courbure(float delta) {
+        return Mth.lerp(delta, this.courburePrecedente, this.courbure);
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -84,7 +124,7 @@ public class GuetteurEntity extends Monster {
         super.customServerAiStep();
         this.ticksEtat++;
 
-        if (this.level().isDay() && this.level().canSeeSky(this.blockPosition())) {
+        if (!this.lointain && this.level().isDay() && this.level().canSeeSky(this.blockPosition())) {
             disparaitre();
             return;
         }
@@ -99,6 +139,11 @@ public class GuetteurEntity extends Monster {
             return;
         }
 
+        if (this.lointain) {
+            hanter(joueur);
+            return;
+        }
+
         if (this.distanceTo(joueur) < DISTANCE_TALISMAN && joueur instanceof ServerPlayer sp && TalismanItem.proteger(sp, 25)) {
             disparaitre();
             return;
@@ -108,10 +153,54 @@ public class GuetteurEntity extends Monster {
         if (enChasse()) {
             if (this.ticksEtat > DUREE_CHASSE) {
                 disparaitre();
+            } else if (this.phase >= 2 && this.ticksEtat % 12 == 0) {
+                forcerPassage(joueur);
             }
         } else {
             observer(joueur);
         }
+    }
+
+    private void hanter(Player joueur) {
+        this.getLookControl().setLookAt(joueur, 90, 90);
+        this.setYBodyRot(this.getYHeadRot());
+        if (alignementRegard(joueur) > 0.985 && joueur.hasLineOfSight(this)) {
+            this.ticksFixe++;
+        }
+        if (this.ticksFixe > 30 || this.distanceTo(joueur) < 14 || this.ticksEtat > 20 * 40) {
+            disparaitre();
+        }
+    }
+
+    /** Brise portes, vitres et feuillages qui le séparent de sa proie. */
+    private void forcerPassage(Player joueur) {
+        if (!(this.level() instanceof ServerLevel monde) || !Evenements.peutModifier(monde)) {
+            return;
+        }
+        Path chemin = this.getNavigation().getPath();
+        if (chemin != null && !chemin.isDone()) {
+            BlockPos etape = chemin.getNextNodePos();
+            if (etape.distToCenterSqr(this.position()) < 6 && (briser(monde, etape) || briser(monde, etape.above()))) {
+                return;
+            }
+        }
+        Vec3 direction = joueur.position().subtract(this.position()).multiply(1, 0, 1).normalize();
+        for (double avance = 0; avance <= 1.5; avance += 0.5) {
+            for (int dy = 0; dy < 3; dy++) {
+                if (briser(monde, BlockPos.containing(this.position().add(direction.scale(avance)).add(0, dy, 0)))) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private boolean briser(ServerLevel monde, BlockPos pos) {
+        if (!Evenements.cassable(monde.getBlockState(pos))) {
+            return false;
+        }
+        monde.destroyBlock(pos, true, this);
+        this.playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1F, 0.7F);
+        return true;
     }
 
     private void observer(Player joueur) {
@@ -150,6 +239,10 @@ public class GuetteurEntity extends Monster {
 
     private void chasser() {
         if (enChasse()) {
+            return;
+        }
+        if (this.phase == 0 || this.lointain) {
+            disparaitre();
             return;
         }
         this.entityData.set(CHASSE, true);

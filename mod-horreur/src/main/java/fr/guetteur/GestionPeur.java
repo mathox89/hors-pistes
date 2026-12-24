@@ -16,7 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +25,11 @@ import net.minecraft.world.phys.Vec3;
 public final class GestionPeur {
     private static final int LUMIERE_SOMBRE = 4;
     private static final int LUMIERE_SURE = 8;
+
+    /** Secondes de survie nécessaires pour atteindre les phases 1, 2 et 3. */
+    private static final int[] SEUILS_PHASE = {20 * 60, 60 * 60, 150 * 60};
+    /** Réglée par commande : null laisse la brume se lever d'elle-même. */
+    static Boolean brumeForcee;
 
     private GestionPeur() {
     }
@@ -37,7 +42,45 @@ public final class GestionPeur {
         int peur = Mth.clamp(valeur, 0, 100);
         joueur.setAttached(Guetteur.PEUR, peur);
         if (ServerPlayNetworking.canSend(joueur, PeurPayload.TYPE)) {
-            ServerPlayNetworking.send(joueur, new PeurPayload(peur));
+            ServerPlayNetworking.send(joueur, new PeurPayload(peur, brume(joueur)));
+        }
+    }
+
+    static int phase(ServerPlayer joueur) {
+        int tension = joueur.getAttachedOrElse(Guetteur.TENSION, 0);
+        int phase = 0;
+        while (phase < SEUILS_PHASE.length && tension >= SEUILS_PHASE[phase]) {
+            phase++;
+        }
+        return phase;
+    }
+
+    static void definirPhase(ServerPlayer joueur, int phase) {
+        joueur.setAttached(Guetteur.TENSION, phase == 0 ? 0 : SEUILS_PHASE[phase - 1]);
+    }
+
+    /** À partir de la phase 2, une nuit sur trois environ se couvre de brume. */
+    static boolean brume(ServerPlayer joueur) {
+        if (brumeForcee != null) {
+            return brumeForcee;
+        }
+        ServerLevel monde = joueur.serverLevel();
+        long jour = monde.getDayTime() / 24000;
+        return phase(joueur) >= 2 && monde.isNight() && !joueur.isCreative() && !joueur.isSpectator()
+                && monde.getDifficulty() != Difficulty.PEACEFUL
+                && RandomSource.create(jour * 341873128712L ^ monde.getSeed()).nextInt(3) == 0;
+    }
+
+    static void reveil(LivingEntity dormeur, BlockPos lit) {
+        if (dormeur instanceof ServerPlayer joueur && !joueur.isCreative() && !joueur.isSpectator()
+                && joueur.serverLevel().getDifficulty() != Difficulty.PEACEFUL
+                && phase(joueur) >= 2 && joueur.getRandom().nextInt(4) == 0) {
+            // Un temps de retard : le joueur doit être sorti du lit.
+            Evenements.apres(10, () -> {
+                joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
+                Evenements.souffler(joueur, lit);
+                faireApparaitre(joueur, 5, 9, 15, phase(joueur));
+            });
         }
     }
 
@@ -57,6 +100,8 @@ public final class GestionPeur {
             definir(joueur, 0);
             return;
         }
+        joueur.setAttached(Guetteur.TENSION, joueur.getAttachedOrElse(Guetteur.TENSION, 0) + 1);
+        int phase = phase(joueur);
         int peur = lire(joueur);
         int lumiere = monde.getMaxLocalRawBrightness(BlockPos.containing(joueur.getEyePosition()));
         if (lumiere <= LUMIERE_SOMBRE) {
@@ -68,6 +113,11 @@ public final class GestionPeur {
         peur = lire(joueur);
 
         RandomSource hasard = joueur.getRandom();
+        // De toutes les 15 minutes (phase 0) à toutes les 4 minutes (phase 3), deux fois moins de jour.
+        int rarete = 900 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
+        if (hasard.nextInt(rarete) == 0) {
+            Evenements.auHasard(monde, joueur, phase);
+        }
         if (peur >= 20 && hasard.nextInt(25) == 0) {
             bruitDerriere(joueur);
         }
@@ -82,7 +132,7 @@ public final class GestionPeur {
         }
         // À 100 de peur, une apparition toutes les 50 secondes en moyenne.
         if (peur >= 30 && hasard.nextInt(5000) < peur) {
-            faireApparaitre(joueur);
+            faireApparaitre(joueur, 12, 26, 7, phase);
         }
     }
 
@@ -106,53 +156,70 @@ public final class GestionPeur {
                 position.x, position.y, position.z, volume, hauteur, joueur.getRandom().nextLong()));
     }
 
-    /** Fait tomber une torche proche au sol, sans la détruire. Respecte la règle mobGriefing. */
+    static boolean estTorche(BlockState etat) {
+        return etat.is(Blocks.TORCH) || etat.is(Blocks.WALL_TORCH);
+    }
+
     private static void eteindreTorche(ServerLevel monde, ServerPlayer joueur) {
-        if (!monde.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            return;
-        }
-        BlockPos centre = joueur.blockPosition();
-        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-8, -3, -8), centre.offset(8, 4, 8))) {
-            BlockState etat = monde.getBlockState(pos);
-            if (etat.is(Blocks.TORCH) || etat.is(Blocks.WALL_TORCH)) {
-                BlockPos torche = pos.immutable();
-                monde.destroyBlock(torche, true);
-                monde.playSound(null, torche, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 0.8F);
-                return;
-            }
+        if (Evenements.peutModifier(monde)) {
+            Evenements.chercher(monde, joueur, 8, GestionPeur::estTorche).stream().findFirst().ifPresent(t -> eteindre(monde, t));
         }
     }
 
-    public static boolean faireApparaitre(ServerPlayer joueur) {
+    /** Fait tomber une torche au sol, sans la détruire. */
+    static void eteindre(ServerLevel monde, BlockPos torche) {
+        if (monde.isLoaded(torche) && estTorche(monde.getBlockState(torche))) {
+            monde.destroyBlock(torche, true);
+            monde.playSound(null, torche, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 0.8F);
+        }
+    }
+
+    static boolean dejaPresent(ServerPlayer joueur) {
+        return !joueur.serverLevel().getEntitiesOfClass(GuetteurEntity.class, joueur.getBoundingBox().inflate(80)).isEmpty();
+    }
+
+    static boolean placeLibre(ServerLevel monde, BlockPos pos) {
+        BlockPos sol = pos.below();
+        return monde.getBlockState(sol).isFaceSturdy(monde, sol, Direction.UP)
+                && monde.getFluidState(pos).isEmpty()
+                && monde.noCollision(Guetteur.ENTITE.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)
+                        .expandTowards(0, 0.8, 0));
+    }
+
+    /** Crée un Guetteur tourné vers le joueur, sans encore l'ajouter au monde. */
+    static GuetteurEntity creer(ServerLevel monde, ServerPlayer joueur, BlockPos pos, int phase) {
+        GuetteurEntity guetteur = new GuetteurEntity(Guetteur.ENTITE, monde);
+        guetteur.definirPhase(phase);
+        guetteur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        guetteur.lookAt(joueur, 360, 360);
+        guetteur.setYHeadRot(guetteur.getYRot());
+        guetteur.setYBodyRot(guetteur.getYRot());
+        return guetteur;
+    }
+
+    /** Invocation par commande : toujours capable d'attaquer. */
+    static boolean invoquer(ServerPlayer joueur) {
+        return faireApparaitre(joueur, 12, 26, 7, Math.max(1, phase(joueur)));
+    }
+
+    private static boolean faireApparaitre(ServerPlayer joueur, int min, int max, int lumiereMax, int phase) {
         ServerLevel monde = joueur.serverLevel();
-        if (!monde.getEntitiesOfClass(GuetteurEntity.class, joueur.getBoundingBox().inflate(64)).isEmpty()) {
+        if (dejaPresent(joueur)) {
             return false;
         }
         RandomSource hasard = joueur.getRandom();
         for (int essai = 0; essai < 60; essai++) {
             double angle = hasard.nextDouble() * Math.PI * 2;
-            double distance = 12 + hasard.nextDouble() * 14;
+            double distance = min + hasard.nextDouble() * (max - min);
             BlockPos colonne = BlockPos.containing(
                     joueur.getX() + Math.cos(angle) * distance, joueur.getY() + 6, joueur.getZ() + Math.sin(angle) * distance);
-            if (!monde.hasChunkAt(colonne)) {
+            if (!monde.isLoaded(colonne)) {
                 continue;
             }
             for (int dy = 0; dy < 14; dy++) {
                 BlockPos pos = colonne.below(dy);
-                BlockPos sol = pos.below();
-                if (monde.getBlockState(sol).isFaceSturdy(monde, sol, Direction.UP)
-                        && monde.getFluidState(pos).isEmpty()
-                        && monde.getMaxLocalRawBrightness(pos) <= 7
-                        && monde.noCollision(Guetteur.ENTITE.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
-                    GuetteurEntity guetteur = Guetteur.ENTITE.create(monde);
-                    if (guetteur == null) {
-                        return false;
-                    }
-                    guetteur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-                    guetteur.lookAt(joueur, 360, 360);
-                    guetteur.setYHeadRot(guetteur.getYRot());
-                    guetteur.setYBodyRot(guetteur.getYRot());
-                    return monde.addFreshEntity(guetteur);
+                if (monde.getMaxLocalRawBrightness(pos) <= lumiereMax && placeLibre(monde, pos)) {
+                    return monde.addFreshEntity(creer(monde, joueur, pos, phase));
                 }
             }
         }

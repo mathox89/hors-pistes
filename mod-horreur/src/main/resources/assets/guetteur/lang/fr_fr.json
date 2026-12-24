@@ -7,5 +7,18 @@
   "gamerule.guetteurJumpscares": "Guetteur : jumpscares plein écran",
   "commands.guetteur.peur": "Peur réglée à %s",
   "commands.guetteur.invoquer": "Il est là.",
-  "commands.guetteur.echec": "Aucun endroit assez sombre à proximité, ou il est déjà là"
+  "commands.guetteur.echec": "Aucun endroit assez sombre à proximité, ou il est déjà là",
+  "commands.guetteur.phase": "Phase réglée à %s",
+  "commands.guetteur.brume": "Brume réglée",
+  "commands.guetteur.evenement.echec": "Rien à proximité ne permet cette manifestation",
+  "message.guetteur.0": "je te vois",
+  "message.guetteur.1": "ne te retourne pas, %s",
+  "message.guetteur.2": "tu as laissé la porte ouverte",
+  "message.guetteur.3": "j'étais là avant toi",
+  "message.guetteur.4": "éteins la lumière",
+  "panneau.guetteur.0": "JE TE VOIS",
+  "panneau.guetteur.1": "DERRIÈRE TOI",
+  "panneau.guetteur.2": "NE DORS PAS",
+  "panneau.guetteur.3": "PARS",
+  "panneau.guetteur.4": "IL FAIT NOIR ICI"
 }

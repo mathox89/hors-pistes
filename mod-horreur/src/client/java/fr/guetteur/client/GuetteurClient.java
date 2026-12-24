@@ -25,6 +25,8 @@ public class GuetteurClient implements ClientModInitializer {
 
     private static int peur;
     private static float peurAffichee;
+    private static boolean brume;
+    private static float brumeAffichee;
     private static int jumpscare;
 
     @Override
@@ -32,7 +34,10 @@ public class GuetteurClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(GuetteurModel.COUCHE, GuetteurModel::creer);
         EntityRendererRegistry.register(Guetteur.ENTITE, GuetteurRenderer::new);
 
-        ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> peur = payload.peur());
+        ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
+            peur = payload.peur();
+            brume = payload.brume();
+        });
         ClientPlayNetworking.registerGlobalReceiver(JumpscarePayload.TYPE, (payload, contexte) -> {
             jumpscare = DUREE_JUMPSCARE;
             contexte.client().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GHAST_SCREAM, 0.5F, 1F));
@@ -41,6 +46,8 @@ public class GuetteurClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((connexion, client) -> {
             peur = 0;
             peurAffichee = 0;
+            brume = false;
+            brumeAffichee = 0;
             jumpscare = 0;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -48,11 +55,18 @@ public class GuetteurClient implements ClientModInitializer {
                 return;
             }
             peurAffichee += (peur - peurAffichee) * 0.08F;
+            // La brume met une dizaine de secondes à se lever.
+            brumeAffichee = Mth.approach(brumeAffichee, brume ? 1 : 0, 0.005F);
             if (jumpscare > 0) {
                 jumpscare--;
             }
         });
         HudRenderCallback.EVENT.register(GuetteurClient::dessiner);
+    }
+
+    /** Densité de la brume, de 0 (absente) à 1 (complète). */
+    public static float brume() {
+        return brumeAffichee;
     }
 
     private static void dessiner(GuiGraphics g, DeltaTracker delta) {

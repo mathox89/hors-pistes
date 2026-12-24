@@ -17,6 +17,7 @@ public class GuetteurModel extends HierarchicalModel<GuetteurEntity> {
 
     private final ModelPart racine;
     private final ModelPart tete;
+    private final ModelPart corps;
     private final ModelPart brasDroit;
     private final ModelPart brasGauche;
     private final ModelPart jambeDroite;
@@ -25,6 +26,7 @@ public class GuetteurModel extends HierarchicalModel<GuetteurEntity> {
     public GuetteurModel(ModelPart racine) {
         this.racine = racine;
         this.tete = racine.getChild("tete");
+        this.corps = racine.getChild("corps");
         this.brasDroit = racine.getChild("bras_droit");
         this.brasGauche = racine.getChild("bras_gauche");
         this.jambeDroite = racine.getChild("jambe_droite");
@@ -70,6 +72,26 @@ public class GuetteurModel extends HierarchicalModel<GuetteurEntity> {
             this.brasGauche.zRot = -this.brasDroit.zRot;
             // Tête penchée, comme s'il t'étudiait.
             this.tete.zRot = 0.22F;
+        }
+
+        // Plié en avant, jambes écartées et mains au sol : tient dans deux blocs de haut.
+        float c = e.courbure(age - e.tickCount);
+        if (c > 0) {
+            this.corps.xRot = 1.1F * c;
+            this.corps.y += 16.1F * c;
+            this.corps.z -= 12.5F * c;
+            this.tete.y += 16.1F * c;
+            this.tete.z -= 12.5F * c;
+            this.brasDroit.y += 16.5F * c;
+            this.brasGauche.y += 16.5F * c;
+            this.brasDroit.z -= 11F * c;
+            this.brasGauche.z -= 11F * c;
+            this.brasDroit.xRot = Mth.lerp(c, this.brasDroit.xRot, -0.87F + pas * 0.4F);
+            this.brasGauche.xRot = Mth.lerp(c, this.brasGauche.xRot, -0.87F - pas * 0.4F);
+            this.jambeDroite.y += 8.4F * c;
+            this.jambeGauche.y += 8.4F * c;
+            this.jambeDroite.xRot = Mth.lerp(c, this.jambeDroite.xRot, -0.95F + pas * 0.3F);
+            this.jambeGauche.xRot = Mth.lerp(c, this.jambeGauche.xRot, 0.95F + pas * 0.3F);
         }
     }
 }

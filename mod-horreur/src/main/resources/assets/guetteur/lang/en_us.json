@@ -7,5 +7,18 @@
   "gamerule.guetteurJumpscares": "Watcher: full-screen jumpscares",
   "commands.guetteur.peur": "Fear set to %s",
   "commands.guetteur.invoquer": "It is here.",
-  "commands.guetteur.echec": "No spot dark enough nearby, or it is already here"
+  "commands.guetteur.echec": "No spot dark enough nearby, or it is already here",
+  "commands.guetteur.phase": "Phase set to %s",
+  "commands.guetteur.brume": "Fog set",
+  "commands.guetteur.evenement.echec": "Nothing nearby allows this event",
+  "message.guetteur.0": "i see you",
+  "message.guetteur.1": "do not turn around, %s",
+  "message.guetteur.2": "you left the door open",
+  "message.guetteur.3": "i was here before you",
+  "message.guetteur.4": "turn off the light",
+  "panneau.guetteur.0": "I SEE YOU",
+  "panneau.guetteur.1": "BEHIND YOU",
+  "panneau.guetteur.2": "DO NOT SLEEP",
+  "panneau.guetteur.3": "LEAVE",
+  "panneau.guetteur.4": "IT IS DARK HERE"
 }
