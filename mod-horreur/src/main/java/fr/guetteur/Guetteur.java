@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -132,6 +133,9 @@ public class Guetteur implements ModInitializer {
     public static final GameRules.Key<GameRules.BooleanValue> HISTOIRE = GameRuleRegistry.register(
             "guetteurHistoire", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
+    /** Garder ses objets et son expérience en mourant : active keepInventory à l'ouverture du monde. */
+    public static final GameRules.Key<GameRules.BooleanValue> GARDER_INVENTAIRE = GameRuleRegistry.register(
+            "guetteurGarderInventaire", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<GameRules.BooleanValue> JUMPSCARES = GameRuleRegistry.register(
             "guetteurJumpscares", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
@@ -169,6 +173,11 @@ public class Guetteur implements ModInitializer {
         Sons.initialiser();
         Decorations.initialiser();
         Evenements.initialiser();
+        ServerLifecycleEvents.SERVER_STARTED.register(serveur -> {
+            if (serveur.getGameRules().getBoolean(GARDER_INVENTAIRE)) {
+                serveur.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, serveur);
+            }
+        });
         Rituel.initialiser();
         Quetes.initialiser();
         Finale.initialiser();

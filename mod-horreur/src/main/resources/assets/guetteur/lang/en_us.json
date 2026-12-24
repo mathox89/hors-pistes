@@ -241,5 +241,6 @@
   "histoire.guetteur.finale.echec": "The Shadow put out the tree. Recover, then right click it again at night.",
   "histoire.guetteur.finale.reviens": "Get back to the tree!",
   "histoire.guetteur.finale.conseil": "Stay near the tree: it heals you. Attack anything that comes close.",
-  "item.guetteur.cle": "Rusty Key"
+  "item.guetteur.cle": "Rusty Key",
+  "gamerule.guetteurGarderInventaire": "Keep items on death"
 }

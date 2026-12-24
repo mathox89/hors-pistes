@@ -241,5 +241,6 @@
   "histoire.guetteur.finale.echec": "L'Ombre a éteint le sapin. Reprends des forces, puis refais clic droit dessus la nuit.",
   "histoire.guetteur.finale.reviens": "Reviens près du sapin !",
   "histoire.guetteur.finale.conseil": "Reste près du sapin : il te soigne. Attaque tout ce qui approche.",
-  "item.guetteur.cle": "Clé rouillée"
+  "item.guetteur.cle": "Clé rouillée",
+  "gamerule.guetteurGarderInventaire": "Garder ses objets en mourant"
 }
