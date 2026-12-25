@@ -1,23 +1,333 @@
-{"slug":"gerard-valise","style":"calme","shots":[
-{"say":["n|Il est vingt heures. Il pleut. Quelqu'un *sonne*."],"sfx":[["rain",0,-0.2],["bell",0,3.0]],"lead":0.4,"tail":0.5},
-{"say":["n|C'est Gérard. Il est trempé, et il tient une *valise*."],"sfx":[["creak",0,-0.1],["rain",0,0.0]],"tail":0.3},
-{"say":["g|Bonsoir ! C'est pour la *fuite*."],"sfx":[["rain",0,0.0]],"tail":0.35},
-{"say":["n|La fuite, c'est un robinet qui goutte. Ça devait prendre *dix minutes*."],"sfx":[["drip",0,0.6],["drip",0,1.7],["drip",0,2.8]]},
-{"say":["n|Alors pourquoi il a apporté des *pantoufles* ?"],"sfx":[["pop",0,1.0]],"tail":0.4},
-{"say":["n|Il regarde sous l'évier. Il ne dit rien. Puis il fait :","g|Ouh là *là*."],"sfx":[["drip",0,1.0],["hit",1,0.0]],"gap":0.5,"tail":0.4},
-{"say":["n|Tu détestes quand un artisan fait *ouh là là*."],"tail":0.4},
-{"say":["n|Trois jours plus tard, tu n'as plus de *cuisine*."],"sfx":[["boom",0,-0.1],["clang",0,1.2]],"tail":0.4},
-{"say":["g|Le robinet n'y était pour *rien*, chef."],"tail":0.5},
-{"say":["n|Au bout de dix jours, il connaît le prénom du *chat*.","n|Toi, il t'appelle toujours *chef*."],"sfx":[["purr",0,0.3],["purr",0,2.0]],"tail":0.4},
-{"say":["n|Ta mère l'appelle tous les *soirs*.","m|Et il mange *bien*, au moins ?"],"sfx":[["pop",0,0.2]],"tail":0.4},
-{"say":["n|Au bout de vingt jours, tu dors sur le *canapé*."],"sfx":[["creak",0,1.0]],"tail":0.3},
-{"say":["n|Lui, il a pris ton *lit*. C'est pour son dos."],"sfx":[["snore",0,0.6],["snore",0,2.4]],"tail":0.5},
-{"say":["n|Et puis un matin, plus un *bruit*."],"lead":0.6,"sfx":[["birds",0,0.0]],"tail":0.6},
-{"say":["n|La cuisine est finie. Elle est *magnifique*."],"sfx":[["ding",0,0.9]],"tail":0.5},
-{"say":["n|Sur la table, il a laissé un *mot*."],"sfx":[["whoosh",0,0.2]],"tail":1.3},
-{"say":["n|C'est bête. Il te *manque* déjà."],"tail":0.9},
-{"say":["n|Et là, tu entends un petit *bruit*."],"sfx":[["drip","0",0.35],["drip","0",1.25]],"tail":2.0},
-{"say":["n|Le robinet. Il goutte *toujours*."],"sfx":[["drip",0,0.75],["drip","0",0.2]],"tail":0.6},
-{"say":["t|Allô, Gérard ? Reprends ta *valise*."],"sfx":[["pop",0,-0.1]],"tail":0.25},
-{"say":["g|J'étais dans l'*escalier*."],"lead":0.55,"sfx":[["creak",0,-0.5],["trombone","0",0.05]],"tail":1.5},
-{"say":["n|Et toi, tu l'aurais *rappelé* ? Dis-le en commentaire."],"sfx":[["purr",0,0.5]],"tail":1.2}]}
+{
+ "slug": "gerard-valise",
+ "style": "calme",
+ "shots": [
+  {
+   "say": [
+    "n|Il est vingt heures. Il pleut. Quelqu'un *sonne*."
+   ],
+   "sfx": [
+    [
+     "rain",
+     0,
+     -0.2
+    ],
+    [
+     "bell",
+     0,
+     3.0
+    ]
+   ],
+   "lead": 0.4,
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "n|C'est Gérard. Il est trempé, et il tient une *valise*."
+   ],
+   "sfx": [
+    [
+     "creak",
+     0,
+     -0.1
+    ],
+    [
+     "rain",
+     0,
+     0.0
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "g|Bonsoir ! C'est pour la *fuite*."
+   ],
+   "sfx": [
+    [
+     "rain",
+     0,
+     0.0
+    ]
+   ],
+   "tail": 0.35
+  },
+  {
+   "say": [
+    "n|La fuite, c'est un robinet qui goutte. Ça devait prendre *dix minutes*."
+   ],
+   "sfx": [
+    [
+     "drip",
+     0,
+     0.6
+    ],
+    [
+     "drip",
+     0,
+     1.7
+    ],
+    [
+     "drip",
+     0,
+     2.8
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Alors pourquoi il a apporté des *pantoufles* ?"
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     1.0
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Il regarde sous l'évier. Il ne dit rien. Puis il fait :",
+    "g|Ouh là *là*."
+   ],
+   "sfx": [
+    [
+     "drip",
+     0,
+     1.0
+    ],
+    [
+     "hit",
+     1,
+     0.0
+    ]
+   ],
+   "gap": 0.5,
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Tu détestes quand un artisan fait *ouh là là*."
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Trois jours plus tard, tu n'as plus de *cuisine*."
+   ],
+   "sfx": [
+    [
+     "boom",
+     0,
+     -0.1
+    ],
+    [
+     "clang",
+     0,
+     1.2
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "g|Le robinet n'y était pour *rien*, chef."
+   ],
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "n|Au bout de dix jours, il connaît le prénom du *chat*.",
+    "n|Toi, il t'appelle toujours *chef*."
+   ],
+   "sfx": [
+    [
+     "purr",
+     0,
+     0.3
+    ],
+    [
+     "purr",
+     0,
+     2.0
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Ta mère l'appelle tous les *soirs*.",
+    "m|Et il mange *bien*, au moins ?"
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     0.2
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Au bout de vingt jours, tu dors sur le *canapé*."
+   ],
+   "sfx": [
+    [
+     "creak",
+     0,
+     1.0
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "n|Lui, il a pris ton *lit*. C'est pour son dos."
+   ],
+   "sfx": [
+    [
+     "snore",
+     0,
+     0.6
+    ],
+    [
+     "snore",
+     0,
+     2.4
+    ]
+   ],
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "n|Et puis un matin, plus un *bruit*."
+   ],
+   "lead": 0.6,
+   "sfx": [
+    [
+     "birds",
+     0,
+     0.0
+    ]
+   ],
+   "tail": 0.6
+  },
+  {
+   "say": [
+    "n|La cuisine est finie. Elle est *magnifique*."
+   ],
+   "sfx": [
+    [
+     "ding",
+     0,
+     0.9
+    ]
+   ],
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "n|Sur la table, il a laissé un *mot*."
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.2
+    ]
+   ],
+   "tail": 1.3
+  },
+  {
+   "say": [
+    "n|C'est bête. Il te *manque* déjà."
+   ],
+   "tail": 0.9
+  },
+  {
+   "say": [
+    "n|Et là, tu entends un petit *bruit*."
+   ],
+   "sfx": [
+    [
+     "drip",
+     "0",
+     0.35
+    ],
+    [
+     "drip",
+     "0",
+     1.25
+    ]
+   ],
+   "tail": 2.0
+  },
+  {
+   "say": [
+    "n|Le robinet. Il goutte *toujours*."
+   ],
+   "sfx": [
+    [
+     "drip",
+     0,
+     0.75
+    ],
+    [
+     "drip",
+     "0",
+     0.2
+    ]
+   ],
+   "tail": 0.6
+  },
+  {
+   "say": [
+    "t|Allô, Gérard ? Reprends ta *valise*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     -0.1
+    ]
+   ],
+   "tail": 0.25
+  },
+  {
+   "say": [
+    "g|J'étais dans l'*escalier*."
+   ],
+   "lead": 0.55,
+   "sfx": [
+    [
+     "creak",
+     0,
+     -0.5
+    ],
+    [
+     "trombone",
+     "0",
+     0.05
+    ]
+   ],
+   "tail": 1.5
+  },
+  {
+   "say": [
+    "n|Et toi, tu l'aurais *rappelé* ? Dis-le en commentaire."
+   ],
+   "sfx": [
+    [
+     "purr",
+     0,
+     0.5
+    ]
+   ],
+   "tail": 1.2
+  }
+ ],
+ "voix": "tom"
+}

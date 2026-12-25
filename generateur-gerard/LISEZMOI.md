@@ -6,4 +6,5 @@
 - Autre épisode : `entrainement` (`bash fin.sh gerard-entrainement sortie.mp4 entrainement`)
 - Vidéo longue horizontale : `mur` (`bash fin.sh gerard-guerre-du-mur sortie.mp4 mur`)
 - Pas terminés : `casque`, `valise`
+- Voix : par défaut celles de la chaîne (edge-tts, `pip install edge-tts`, réseau vers speech.platform.bing.com). `"voix":"tom"` garde les anciennes voix locales.
 - `lib.js` : personnages, objets, effets, textes. `nouvelan.js` : plans de l'épisode.

@@ -1,0 +1,192 @@
+{
+ "slug": "01-la-laine-ecrasee",
+ "shots": [
+  {
+   "say": [
+    "n|Gérard isole les *combles*. Il lui reste dix rouleaux.",
+    "g|Ça rentre ! Faut juste *tasser* !"
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     -0.15
+    ],
+    [
+     "pop",
+     1,
+     0.3
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Alors il saute *dessus*. À pieds joints.",
+    "n|Résultat : épais comme une *crêpe*."
+   ],
+   "sfx": [
+    [
+     "boing",
+     0,
+     0.15
+    ],
+    [
+     "boing",
+     0,
+     0.95
+    ],
+    [
+     "boing",
+     0,
+     1.75
+    ],
+    [
+     "squash",
+     1,
+     -0.1
+    ],
+    [
+     "pop",
+     1,
+     0.7
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Le soir, il fait *neuf* degrés dans le salon.",
+    "c|J'ai les sourcils *gelés* !"
+   ],
+   "sfx": [
+    [
+     "wind",
+     0,
+     -0.2
+    ],
+    [
+     "pop",
+     0,
+     1.0
+    ],
+    [
+     "hit",
+     1,
+     0.3
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Le chat, lui, il dort dans le *frigo*.",
+    "n|Il y fait plus *chaud*."
+   ],
+   "sfx": [
+    [
+     "creak",
+     0,
+     0.9
+    ],
+    [
+     "meow",
+     0,
+     2.2
+    ],
+    [
+     "ding",
+     1,
+     0.2
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Le pro, lui, il *déroule*. Il pose bord à bord.",
+    "n|Et il n'écrase *jamais*."
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.7
+    ],
+    [
+     "ding",
+     1,
+     0.2
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Parce que c'est l'*air* dedans qui garde la chaleur.",
+    "n|Si tu l'écrases, y'a plus *rien*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     0.1
+    ],
+    [
+     "pop",
+     0,
+     0.8
+    ],
+    [
+     "squash",
+     1,
+     0.4
+    ]
+   ]
+  },
+  {
+   "say": [
+    "n|Il restait un rouleau. Gérard l'a gardé pour *lui*.",
+    "g|Moi, j'ai très *chaud*."
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.0
+    ],
+    [
+     "pop",
+     0,
+     1.3
+    ],
+    [
+     "trombone",
+     1,
+     1.4
+    ]
+   ],
+   "tail": 0.9
+  },
+  {
+   "say": [
+    "n|Et toi, chez toi, il fait combien en *hiver* ?",
+    "n|Dis-le en *commentaire* !"
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     0.3
+    ],
+    [
+     "pop",
+     0,
+     1.2
+    ],
+    [
+     "ding",
+     1,
+     0.2
+    ]
+   ],
+   "tail": 0.9
+  }
+ ],
+ "voix": "tom"
+}

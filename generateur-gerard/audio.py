@@ -4,6 +4,18 @@ from piper_tts import PiperVoice,SynthesisConfig
 from scipy.signal import resample_poly,butter,sosfilt
 SR=48000;FPS=30;R=np.random.default_rng(7)
 V={'M':('siwis',None,1.0,.74),'t':('upmc',1,1.0,1.1),'s':('upmc',1,.93,1.14),'m':('siwis',None,1.02,.88),'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('siwis',None,.92,1.0)}
+# EDGE : les voix de la chaîne Chantier express (service en ligne). Mettre "voix":"tom" dans l'épisode pour les anciennes voix locales
+EDGE={'n':('fr-FR-HenriNeural','+10%','+0Hz'),'g':('fr-CH-FabriceNeural','+5%','+0Hz'),'v':('fr-BE-GerardNeural','+8%','+0Hz'),'c':('fr-FR-DeniseNeural','+8%','+0Hz'),'p':('fr-CA-SylvieNeural','+6%','+0Hz'),'m':('fr-BE-CharlineNeural','-4%','-25Hz')}
+def edge(k,text):
+    import edge_tts,time;v,r,h=EDGE[k];p=f'out/edge_{os.getpid()}.mp3'
+    for i in range(4):
+        try:edge_tts.Communicate(text,v,rate=r,pitch=h,proxy=os.environ.get('HTTPS_PROXY')).save_sync(p);break
+        except Exception as e:
+            if i==3:raise
+            time.sleep(1+i)
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);os.remove(p)
+    on=np.where(np.abs(x)>.02)[0];x=x[max(0,on[0]-600):on[-1]+1500]
+    return x*.32/np.sqrt((x[np.abs(x)>.02]**2).mean())*.55,None
 cache={}
 def voice(k):
     m=V[k][0]
@@ -13,6 +25,7 @@ def tts(k,text):
     if k=='x':
         a=[tts(q,text) for q in 'cgv'];m=max(len(y[0]) for y in a)
         return sum(np.pad(y[0]*g,(0,m-len(y[0]))) for y,g in zip(a,(.85,1.05,.6))),a[0][1]
+    if VOIX=='edge' and k in EDGE:return edge(k,text)
     m,spk,ls,pitch=V[k];v=voice(k);out=[];ph=[]
     for c in v.synthesize(text,SynthesisConfig(speaker_id=spk,length_scale=ls*pitch,noise_scale=.5,noise_w_scale=.6)):
         out+= [c.audio_float_array,np.zeros(int(.10*c.sample_rate))];ph.append(c.phonemes);sr=c.sample_rate
@@ -27,7 +40,7 @@ def norm(s):
     return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s))
 def best(k,text):
     # PRISES : garde chaque réplique déjà enregistrée
-    import pickle,hashlib;os.makedirs('out/prises',exist_ok=True);p='out/prises/'+hashlib.md5(repr((k,text,V.get(k))).encode()).hexdigest()
+    import pickle,hashlib;os.makedirs('out/prises',exist_ok=True);p='out/prises/'+hashlib.md5(repr((k,text,EDGE.get(k) if VOIX=='edge' else V.get(k))).encode()).hexdigest()
     if os.path.exists(p):return pickle.load(open(p,'rb'))
     r=best0(k,text);pickle.dump(r,open(p,'wb'));return r
 def best0(k,text):
@@ -36,7 +49,7 @@ def best0(k,text):
     if ASR is None:
         import sherpa_onnx;D='../asr/sherpa-onnx-whisper-small/small-';ASR=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=D+'encoder.int8.onnx',decoder=D+'decoder.int8.onnx',tokens=D+'tokens.txt',language='fr',task='transcribe',num_threads=4)
     top=None
-    for _ in range(12 if len(text)<12 or k=='M' else 6):
+    for _ in range(1 if VOIX=='edge' and k in EDGE else 12 if len(text)<12 or k=='M' else 6):
         x,ph=tts(k,text);s=ASR.create_stream();s.accept_waveform(16000,resample_poly(np.pad(x,4800),1,3).astype(np.float32));ASR.decode_stream(s);h=s.result.text
         r=difflib.SequenceMatcher(None,norm(text),norm(h)).ratio()
         if top is None or r>top[0]:top=(r,x,ph,h)
@@ -165,7 +178,7 @@ def auld(L):
     while t*SR<L:
         r=B[(j//4)%8];k=int(t*SR);y=pluck(hz(r-12 if j%4==0 else r),.4,.4) if j%2==0 else sum(pluck(hz(r+o),.25,.1) for o in(12,16,19));x[k:k+len(y)]+=y;t+=b;j+=1
     return x[:L]
-ep=json.load(open(sys.argv[1]));CALME=ep.get('style')=='calme'
+ep=json.load(open(sys.argv[1]));CALME=ep.get('style')=='calme';VOIX=ep.get('voix','edge')
 if CALME:V['n']=('tom',None,1.0,.97)
 sh=[];vo=[];ev=[];t=0;env={}
 for s in ep['shots']:
