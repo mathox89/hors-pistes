@@ -1,0 +1,6 @@
+# Générateur des vidéos de Gérard
+- Dépendances : `npm i @napi-rs/canvas @fontsource/montserrat`, `pip install piper-tts scipy numpy`, ffmpeg.
+- Voix (dans `../voices/{tom,upmc,siwis}-medium/`) : archives `vits-piper-fr_FR-*-medium` de la release `tts-models` de k2-fsa/sherpa-onnx.
+- `mkdir out && python3 audio.py ep/nouvel-an.json` puis `bash fin.sh gerard-nouvel-an-2027 sortie.mp4`
+- Miniature : `node render.js nouvelan gerard-nouvel-an-2027 thumb`
+- `lib.js` : personnages, objets, effets, textes. `nouvelan.js` : plans de l'épisode.

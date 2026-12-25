@@ -1,0 +1,10 @@
+{"slug":"gerard-nouvel-an-2027","auld":7,"shots":[
+{"say":["n|Trente et un décembre. L'horloge du village est en *panne*.","g|Deux minutes, et c'est *réglé* !"],"sfx":[["tick",0,0.1],["tick",0,0.8],["tick",0,1.5],["tick",0,2.2],["pop",1,0.2]]},
+{"say":["n|Il *tape* un coup.","n|Et l'horloge se bloque. À vingt-trois heures *cinquante-neuf*."],"sfx":[["clang",0,0.75],["crack",1,0.5],["hit",1,1.2]]},
+{"say":["n|Du coup, *minuit* n'arrive jamais.","c|Ça fait trois *jours* qu'on attend !"],"sfx":[["wind",0,-0.1],["pop",0,0.9],["hit",1,0.6]]},
+{"say":["n|Alors Gérard tape plus *fort*.","g|C'est *normal*, ça ?"],"sfx":[["clang",0,1.1],["spin",0,1.35],["pop",1,0.1]],"tail":0.5},
+{"say":["n|Il retape. Dans l'autre *sens*.","g|Là, j'ai trop *tapé*."],"sfx":[["clang",0,-0.05],["roar",0,1.75]],"gap":0.75,"tail":0.4},
+{"say":["n|Le réparateur, lui, ne force *jamais*.","n|Il cherche d'abord ce qui *bloque*."],"sfx":[["whoosh",0,-0.1],["ding",1,0.5],["pop",1,0.9]]},
+{"say":["n|Et ce qui bloquait, c'était le *sandwich* de Gérard."],"sfx":[["pop",0,0.0],["ding",0,1.5]],"tail":0.45},
+{"say":["x|Bonne *année* !","n|Par contre, il y en a *un* qui est resté."],"lead":0.55,"gap":0.5,"sfx":[["gong",0,-0.5],["cheer",0,0.85],["bang",0,-0.35],["bang",0,1.0],["bang",0,1.7],["whoosh",1,0.5],["roar",1,1.9]],"tail":0.9},
+{"say":["n|Et toi, c'est quoi ta bonne *résolution* ?","n|Dis-le en *commentaire* !"],"sfx":[["pop",0,0.3],["pop",0,1.1],["bang",0,1.6],["ding",1,0.2],["bang",1,0.9]],"tail":1.1}]}
