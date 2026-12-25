@@ -6,7 +6,7 @@ au sommet.
 ## Installation
 
 1. Installer Fabric Loader pour Minecraft 1.21.1.
-2. Mettre `montagne-noel-1.4.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
+2. Mettre `montagne-noel-1.5.0.jar` et Fabric API (1.21.1) dans le dossier `mods`.
 3. Solo > Créer un nouveau monde > onglet **Monde** > **Type : Montagne de Noël**.
 
 Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properties`, avant la création du monde.

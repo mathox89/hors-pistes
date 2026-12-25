@@ -5,9 +5,9 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.14.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.15.0.jar`.
 
-Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.4.0.jar` (dossier `mod-noel`).
+Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.5.0.jar` (dossier `mod-noel`).
 
 En multijoueur, le mod doit être installé sur le serveur et chez chaque joueur.
 

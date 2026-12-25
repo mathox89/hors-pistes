@@ -406,6 +406,9 @@ def rampe_douce(a, b, x):
 MONTAGNE = {"montagne_vent": (vent_hurlant, 2, [0]), "montagne_hurlement": (hurlement_lointain, 2, [1]), "montagne_avalanche": (avalanche, 1, [0]),
             "montagne_glace": (glace, 2, []), "montagne_trompe": (trompe, 1, [0]), "montagne_comptine": (comptine, 1, [0])}
 
+# Trop discrets en jeu : leurs passages faibles sont remontés sans toucher aux crêtes.
+FORCES = {"montagne_vent": 2.3, "montagne_trompe": 1.4}
+
 
 def montagne(declares):
     global rng
@@ -414,6 +417,8 @@ def montagne(declares):
         for i in range(nombre):
             x = fabrique()
             if i in gardes:
+                if nom in FORCES:
+                    x = np.tanh(x / np.abs(x).max() * FORCES[nom])
                 ecrire(f"{nom}{i}", x, 0.85)
         if gardes:
             declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in gardes]}
