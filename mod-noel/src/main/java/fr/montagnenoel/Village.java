@@ -135,8 +135,8 @@ final class Village {
 
     private void dessiner() {
         rues();
-        // Nord : l'église entre deux chalets.
-        eglise(0, -31, Direction.SOUTH);
+        // Nord : la grande église, entre deux chalets.
+        new Eglise(this).dessiner(0, -31, Direction.SOUTH);
         chalet(-19, -29, Direction.SOUTH, 4, 9, 4, CLAIR, 1);
         chalet(19, -29, Direction.SOUTH, 4, 9, 4, BOIS, 2);
         // Ouest : l'atelier du père Noël. Est : la taverne.
@@ -475,83 +475,6 @@ final class Village {
         Block[] rubans = {Blocks.WHITE_CARPET, Blocks.RED_CARPET, Blocks.GREEN_CARPET, Blocks.YELLOW_CARPET, Blocks.RED_CARPET};
         l(u, 1, v, papiers[variante % 5]);
         l(u, 2, v, rubans[variante % 5]);
-    }
-
-    private void eglise(int x, int z, Direction versRue) {
-        repere(x, z, versRue);
-        int a = 5;
-        int p = 18;
-        int m = 7;
-        coque(a, p, m, PIERRE);
-        poutresPlafond(a, p, m, PIERRE);
-        // Vitraux hauts
-        Block[] verres = {Blocks.RED_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.BLUE_STAINED_GLASS};
-        for (int v = 2; v < p; v += 4) {
-            for (int y = 2; y <= 5; y++) {
-                l(a, y, v, verres[(y + v) % 4]);
-                l(-a, y, v, verres[(y + v + 1) % 4]);
-            }
-        }
-        // Bancs, allée et autel
-        for (int v = 3; v < p - 4; v += 2) {
-            for (int u = 2; u < a; u++) {
-                l(u, 1, v, marche(Blocks.DARK_OAK_STAIRS, face, false));
-                l(-u, 1, v, marche(Blocks.DARK_OAK_STAIRS, face, false));
-            }
-        }
-        for (int v = 1; v < p - 2; v++) {
-            l(0, 1, v, Blocks.RED_CARPET);
-        }
-        for (int u = -1; u <= 1; u++) {
-            l(u, 1, p - 2, Blocks.CHISELED_STONE_BRICKS);
-        }
-        l(-1, 2, p - 2, LANTERNE);
-        l(1, 2, p - 2, LANTERNE);
-        // Clocher accolé au flanc droit
-        int c = a + 4;
-        int haut = 19;
-        for (int u = c - 3; u <= c + 3; u++) {
-            for (int v = 1; v <= 7; v++) {
-                boolean mur = Math.abs(u - c) == 3 || v == 1 || v == 7;
-                boolean angle = Math.abs(u - c) == 3 && (v == 1 || v == 7);
-                for (int y = 0; y <= haut; y++) {
-                    boolean baie = y >= haut - 4 && y < haut && !angle;
-                    if (angle) {
-                        l(u, y, v, poutre(Blocks.DARK_OAK_LOG, Direction.Axis.Y));
-                    } else if (mur && !baie) {
-                        l(u, y, v, Bruit.alea(u + ox, y, v + oz) < 0.25 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS);
-                    } else {
-                        l(u, y, v, y == 0 || y == haut - 5 ? Blocks.SPRUCE_PLANKS.defaultBlockState() : AIR);
-                    }
-                    if (mur && baie && y == haut - 4) {
-                        l(u, y, v, Blocks.DARK_OAK_FENCE);
-                    }
-                }
-            }
-        }
-        l(c, haut - 1, 4, Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
-                net.minecraft.world.level.block.state.properties.BellAttachType.CEILING));
-        l(c - 2, haut - 1, 2, SUSPENDUE);
-        l(c + 2, haut - 1, 6, SUSPENDUE);
-        // Flèche pyramidale élancée
-        for (int k = 0; k <= 4; k++) {
-            int demi = 4 - k;
-            for (int u = c - demi; u <= c + demi; u++) {
-                for (int v = 4 - demi; v <= 4 + demi; v++) {
-                    boolean bord = Math.abs(u - c) == demi || Math.abs(v - 4) == demi;
-                    l(u, haut + k * 2, v, Blocks.DARK_OAK_PLANKS);
-                    if (bord && k > 0) {
-                        l(u, haut + k * 2 + 1, v, Blocks.DARK_OAK_PLANKS);
-                        l(u, haut + k * 2 + 2, v, GenerateurMontagne.neige(3));
-                    } else if (bord) {
-                        l(u, haut + 1, v, GenerateurMontagne.neige(4));
-                    }
-                }
-            }
-        }
-        l(c, haut + 10, 4, Blocks.DARK_OAK_FENCE);
-        l(c, haut + 11, 4, Blocks.GOLD_BLOCK);
-        l(c, haut + 12, 4, LANTERNE);
     }
 
     /** L'atelier du père Noël : établis, étagères de livres et montagnes de cadeaux. */

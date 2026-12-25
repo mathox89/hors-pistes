@@ -92,7 +92,8 @@ revoir depuis l'écran d'accueil.
 les villageois en monstres. Tu reçois son **journal** au début de la partie : à toi de retrouver ses pages et de rallumer
 la lanterne.
 
-Le **guide des crafts** (touche **G**) montre comment fabriquer chaque objet du mod.
+Le **livre du veilleur**, donné au début (clic droit, ou touche **G**), explique quoi faire le jour et la nuit, rappelle la quête en
+cours et montre comment fabriquer chaque objet du mod. Perdu : un livre et une torche.
 
 La **carte**, en haut à gauche, montre le terrain, l'endroit où aller et quoi faire (touche **M** pour la cacher). Un point
 vert marque les lutins et la mère Noël, un point brun les rennes. Les monstres, eux, n'y sont pas. Le journal

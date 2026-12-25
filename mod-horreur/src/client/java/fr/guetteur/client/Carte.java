@@ -74,6 +74,11 @@ final class Carte {
         };
     }
 
+    /** L'objectif en cours, pour le livre ; null si l'histoire est désactivée. */
+    static fr.guetteur.ObjectifPayload objectif() {
+        return objectif == null || objectif.chapitre() < 0 ? null : objectif;
+    }
+
     static boolean rituel() {
         return objectif != null && objectif.rituel();
     }

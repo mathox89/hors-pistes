@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{ "item": "minecraft:book" }, { "item": "minecraft:torch" }],
+  "result": { "id": "guetteur:livre_veilleur", "count": 1 }
+}

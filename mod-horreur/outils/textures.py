@@ -71,6 +71,10 @@ pixels(["................", "...bbbbbbbbb....", "..bllllllllbp...", "..blddddddl
         "..bldlrrldlbp...", "..bldlwwldlbp...", "..bldwllwdlbp...", "..blddddddlbp...", "..bllllllllbp...", "..bllllllllbp...",
         "..bbbbbbbbbbp...", "...pppppppppp...", "....bbbbbbbbb...", "................"],
        {"b": (34, 20, 14), "l": (78, 46, 30), "d": (56, 32, 22), "w": (190, 180, 150), "r": (150, 16, 18), "p": (196, 184, 150)}, "journal")
+pixels(["................", "...bbbbbbbbb....", "..byllllllybp...", "..blllgglllbp...", "..bllgllgllbp...", "..blgggggglbp...",
+        "..blgowwoglbp...", "..blgowwoglbp...", "..blgowwoglbp...", "..blgggggglbp...", "..bllllllllbp...", "..byllllllybp...",
+        "..bbbbbbbbbbp...", "...pppppppppp...", "....bbbbbbbbb...", "................"],
+       {"b": (58, 12, 12), "l": (150, 28, 26), "y": (236, 190, 70), "g": (214, 160, 50), "o": (246, 186, 70), "w": (255, 244, 190), "p": (232, 220, 186)}, "livre_veilleur")
 pixels(["................", "....ppppp.......", "...pppppppp.....", "...pkkkkpppp....", "...ppppppkpp....", "...pkkpkkkpp....",
         "...pppppppppp...", "...pkkkkpkkpp...", "....pppppppp....", "....pkkpkkrp....", "....ppppprrr....", "....pkkkprrp....",
         ".....ppppppp....", ".....pp.ppp.....", "................", "................"],

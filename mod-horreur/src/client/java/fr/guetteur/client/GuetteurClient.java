@@ -45,6 +45,7 @@ public class GuetteurClient implements ClientModInitializer {
     /** Dans l'ordre des numéros de {@link JumpscarePayload}. */
     static final RodeurRenderer<?>[] RENDUS = new RodeurRenderer<?>[Sons.SURSAUTS.length];
 
+    static KeyMapping touche;
     static final KeyMapping GUIDE = new KeyMapping("key.guetteur.guide", GLFW.GLFW_KEY_G, "key.categories.guetteur");
 
     private static int peur;
@@ -96,8 +97,9 @@ public class GuetteurClient implements ClientModInitializer {
 
         UseBlockCallback.EVENT.register((joueur, monde, main, impact) -> monde.isClientSide && !joueur.isCreative() && !joueur.isSpectator()
                 && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
-        KeyMapping touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
+        touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
         KeyBindingHelper.registerKeyBinding(GUIDE);
+        fr.guetteur.GuideItem.ouvrir = () -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(null));
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();

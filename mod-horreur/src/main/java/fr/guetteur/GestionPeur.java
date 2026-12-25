@@ -124,6 +124,7 @@ public final class GestionPeur {
             // Chez lui, dans un village libéré : la peur retombe et rien ne vient.
             definir(joueur, lire(joueur) - 3);
             LampeItem.offrir(joueur);
+            GuideItem.offrir(joueur);
             Histoire.chaqueSeconde(monde, joueur);
             Histoire.montrerObjectif(joueur);
             return;
@@ -141,6 +142,7 @@ public final class GestionPeur {
         peur = lire(joueur);
 
         LampeItem.offrir(joueur);
+        GuideItem.offrir(joueur);
         Histoire.chaqueSeconde(monde, joueur);
         Histoire.montrerObjectif(joueur);
         if (Histoire.epreuve(joueur)) {

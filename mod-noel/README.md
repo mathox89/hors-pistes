@@ -13,8 +13,10 @@ Sur un serveur : `level-type=montagne_noel\:montagne_noel` dans `server.properti
 
 ## Le monde
 
-- **Le village** (0, 212, 0) : grand sapin, église et clocher, atelier du père Noël, taverne, chalets meublés, marché,
+- **Le village** (0, 212, 0) : grand sapin, grande église, atelier du père Noël, taverne, chalets meublés, marché,
   patinoire. Les coffres contiennent des cadeaux.
+- **L'église** (0, 212, -31), au nord de la place : deux clochers où l'on monte par des échelles (depuis la nef), une tribune
+  d'orgue, une crèche avec ses moutons et un sapin entouré de cadeaux.
 - **La fabrique** (-84, 212, 2), à l'ouest du village : chaînes d'emballage, établis, bureau... et une cave, sous une
   trappe au fond à gauche.
 - **La maison du père Noël** (-84, 212, -17), juste à côté.
@@ -36,7 +38,7 @@ Avec le mod **Guetteur** 2.0 (facultatif), lutins, mère Noël, rennes et décor
 ces bâtiments sont décorés avec des blocs du jeu et restent vides.
 
 Le relief a changé en 1.1 (fabrique) et en 1.2 (lac de départ) : créer un nouveau monde pour les voir.
-La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2. Le quartier haut, le cimetière et la mine (1.4) demandent un nouveau monde.
+La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2. Le quartier haut, le cimetière et la mine (1.4), puis la grande église (1.5), demandent un nouveau monde.
 
 ## Code
 
@@ -44,4 +46,5 @@ La grotte de glace (1.3) s'ajoute toute seule à un monde créé en 1.2. Le quar
 - `GenerateurMontagne` : roche, neige, lacs, grottes
 - `Foret` : sapins et sous-bois
 - `Village` : plan et bâtiments
+- `Eglise` : la grande église
 - `Sommet` : quartier haut, cimetière, mine et tanière

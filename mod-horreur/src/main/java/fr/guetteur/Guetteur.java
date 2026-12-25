@@ -121,6 +121,9 @@ public class Guetteur implements ModInitializer {
     public static final Item EPEE_OR = item("epee_noel_or", new EpeeNoelItem(Tiers.NETHERITE, Rarity.EPIC, 11, 20));
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    public static final Item GUIDE = item("livre_veilleur", new GuideItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final AttachmentType<Boolean> GUIDE_RECU = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("guide_recu"));
     /** Vrai tant que la lampe torche est allumée. */
     public static final DataComponentType<Boolean> ALLUMEE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("allumee"),
             DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
@@ -278,6 +281,7 @@ public class Guetteur implements ModInitializer {
 
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
             e.accept(TALISMAN);
+            e.accept(GUIDE);
             e.accept(JOURNAL);
             e.accept(LANTERNE);
             e.accept(LAMPE);
