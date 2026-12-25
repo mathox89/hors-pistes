@@ -7,4 +7,5 @@
 - Vidéo longue horizontale : `mur` (`bash fin.sh gerard-guerre-du-mur sortie.mp4 mur`)
 - Pas terminés : `casque`, `valise`
 - Voix : par défaut celles de la chaîne (edge-tts, `pip install edge-tts`, réseau vers speech.platform.bing.com). `"voix":"tom"` garde les anciennes voix locales.
+- Épisode 4, suite des shorts mur, ligne, borne : `suite` (`bash fin.sh gerard-episode-4 sortie.mp4 suite`)
 - `lib.js` : personnages, objets, effets, textes. `nouvelan.js` : plans de l'épisode.

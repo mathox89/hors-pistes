@@ -75,4 +75,4 @@ const S=[
 function subs(c,s,t){c.save();c.translate(420,-560);L.subs(c,s,t);c.restore()}
 function frame(c,J,f){const t=f/J.fps;let i=J.shots.findIndex(s=>t<s.s+s.d-1e-6);if(i<0)i=J.shots.length-1;const s=J.shots[i],T=k=>(J.env[k]||[])[f]||0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.save();S[i](c,t-s.s,s.d,s.u.map(x=>x.s-s.s),T);c.restore();c.setTransform(1,0,0,1,0,0);subs(c,s,t)}
 function thumb(c){cam(c,1,960,540);c.drawImage(garden(0,0,1),0,0);pool(c,1);c.setTransform(1,0,0,1,0,0);person(c,'gerard',{x:420,y:1330,s:1.25,t:1,noshadow:1,e:'proud',look:.6,l:'hip',r:'up',ri:I.hammer(.3)});person(c,'voisin',{x:1500,y:1330,s:1.25,t:1,noshadow:1,flip:1,e:'angry',red:1,look:.6,l:'hip',r:[270,-330,330,-470]});txt(c,'LA GUERRE',960,130,170,L.COL.w);txt(c,'DU MUR',960,310,200,L.COL.y)}
-module.exports={frame,thumb,W,H};
+module.exports={frame,thumb,W,H,outils:{grad,cam,shake,ban,cloud,garden,pool,mur,canard,nage,room,rayons,jet,dust,gros,subs,lun,cached,win}};

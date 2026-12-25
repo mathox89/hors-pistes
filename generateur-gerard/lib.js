@@ -26,6 +26,8 @@ const SK='#f9dcbc',WHO={
  baigneur:{body:SK,arm:SK,leg:SK,shoe:SK,hair:'#8a4b22',br:'#6e3a18'},
  toi:{body:'#e5a52c',arm:'#e5a52c',leg:'#39476f',shoe:'#efe6d8',hair:'#2f2233',curl:1,br:'#2f2233'},
  stag:{vest:'#b9dc34',arm:'#f4f4f8',leg:'#4a5a94',shoe:'#8a5a35',hat:'#ffcf1f',br:'#9a4a1e',fr:1},
+ geo:{vest:'#2f74d8',arm:'#3a3a48',leg:'#2a2a38',shoe:'#5a3a22',hat:'#ffc21f',br:'#6e3a18',glove:'#e79a2f'},
+ maire:{body:'#2c3560',arm:'#2c3560',leg:'#232a4c',shoe:'#1d1d2a',hair:'#b9bac4',br:'#8b8c98',mo:'#c4c5ce'},
  lea:{vest:'#3fae6a',arm:'#3a3a48',leg:'#2a2a38',shoe:'#5a3a22',hat:'#3f86e0',br:'#5d3514',long:1,hair2:'#5d3514',glove:'#e79a2f'},
  pro:{vest:'#f3c22b',arm:'#3a3a48',leg:'#2a2a38',shoe:'#5a3a22',hat:'#e0a515',br:'#5d3514',glove:'#e79a2f'}};
 const EX={sleep:{m:'flat',lid:.96,b:4},chew:{m:'smirk',close:1,b:-8},smile:{m:'open',b:0},happy:{m:'big',b:-8,close:1},smug:{m:'smirk',lid:.45,b:4},shock:{m:'tall',eye:1.2,pu:.42,b:-34,long:1},worry:{m:'wob',b:-14,tilt:-1,pu:.75},angry:{m:'flat',b:12,tilt:1,lid:.2},calm:{m:'flat',lid:.22,b:0},bored:{m:'flat',lid:.5,b:-2},grit:{m:'grit',b:-10,tilt:-1,pu:.6,eye:1.1},proud:{m:'open',lid:.3,b:-8}};

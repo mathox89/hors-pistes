@@ -1,0 +1,690 @@
+{
+ "slug": "gerard-episode-4",
+ "voix": "edge",
+ "calme_zone": [
+  19,
+  22
+ ],
+ "shots": [
+  {
+   "say": [
+    "n|Chaque nuit, Gérard déplaçait la *borne* du voisin. Dix centimètres.",
+    "g|Chut. Ça se voit *pas*."
+   ],
+   "sfx": [
+    [
+     "creak",
+     0,
+     1.0
+    ],
+    [
+     "creak",
+     0,
+     2.6
+    ]
+   ],
+   "lead": 0.3
+  },
+  {
+   "say": [
+    "n|Il a fini avec une *ville* entière.",
+    "g|Bienvenue à *Gérardville* !"
+   ],
+   "sfx": [
+    [
+     "fanfare",
+     1,
+     -0.1
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Le géomètre a tout remis en place. Mais les *impôts* étaient déjà passés."
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     0.2
+    ],
+    [
+     "gong",
+     "0",
+     -0.7
+    ]
+   ],
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "g|Tiens, voisin. *Cadeau* !",
+    "v|Non *merci*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     0
+    ],
+    [
+     "trombone",
+     1,
+     0.6
+    ]
+   ],
+   "tail": 1.0
+  },
+  {
+   "say": [
+    "n|Épisode quatre. La *facture*."
+   ],
+   "sfx": [
+    [
+     "boom",
+     0,
+     0.9
+    ],
+    [
+     "gong",
+     0,
+     0.9
+    ]
+   ],
+   "tail": 1.2
+  },
+  {
+   "say": [
+    "n|La ville n'est plus à lui. La facture, *si*.",
+    "g|Quatre millions huit cent *mille* euros..."
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     1.6
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Alors il casse sa *tirelire*.",
+    "g|Douze euros. Et un *bouton*."
+   ],
+   "sfx": [
+    [
+     "crack",
+     "0",
+     0.05
+    ],
+    [
+     "clang",
+     "0",
+     0.1
+    ]
+   ],
+   "gap": 0.7,
+   "tail": 0.7
+  },
+  {
+   "say": [
+    "n|Première idée : le *business*. Rappelle-toi, la ligne coupe toujours sa *maison*."
+   ],
+   "sfx": [
+    [
+     "ding",
+     0,
+     0.9
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "g|Les toilettes, c'est cinq cents *euros* !",
+    "v|Alors le yaourt, c'est cinq cents *aussi*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     1.0
+    ],
+    [
+     "pop",
+     1,
+     1.2
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|À la fin du mois, ils font les *comptes*.",
+    "g|Tu me dois neuf *mille*.",
+    "v|Toi *aussi*.",
+    "n|Bénéfice : *zéro*. Et plus de yaourts."
+   ],
+   "sfx": [
+    [
+     "tick",
+     0,
+     0.8
+    ],
+    [
+     "tick",
+     0,
+     1.1
+    ],
+    [
+     "tick",
+     0,
+     1.4
+    ],
+    [
+     "trombone",
+     3,
+     0.4
+    ]
+   ],
+   "tail": 0.9
+  },
+  {
+   "say": [
+    "n|Deuxième idée : il transforme le lit en *hôtel*."
+   ],
+   "sfx": [
+    [
+     "bell",
+     0,
+     1.4
+    ]
+   ],
+   "tail": 0.2
+  },
+  {
+   "say": [
+    "n|La première cliente, c'est *mamie*.",
+    "v|Elle a pris toute la *couette* !",
+    "g|Et elle a mis deux *étoiles*."
+   ],
+   "sfx": [
+    [
+     "snore",
+     0,
+     0.3
+    ],
+    [
+     "snore",
+     1,
+     0.2
+    ],
+    [
+     "snore",
+     2,
+     0.6
+    ]
+   ],
+   "tail": 0.8
+  },
+  {
+   "say": [
+    "n|Troisième idée : le *trésor*.",
+    "g|La croix est juste *là* !"
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.2
+    ],
+    [
+     "ding",
+     1,
+     0.7
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "n|Il creuse. Un mètre. *Deux* mètres. Et là..."
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     0.3
+    ],
+    [
+     "thud",
+     0,
+     0.9
+    ],
+    [
+     "thud",
+     0,
+     1.6
+    ],
+    [
+     "thud",
+     0,
+     2.2
+    ]
+   ],
+   "tail": 0.25
+  },
+  {
+   "say": [
+    "g|J'ai touché quelque *chose* !",
+    "n|Oui. Le tuyau de toute la *ville*."
+   ],
+   "sfx": [
+    [
+     "clang",
+     0,
+     -0.1
+    ],
+    [
+     "glou",
+     1,
+     0.3
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|La statue du rond-point part en *orbite*."
+   ],
+   "sfx": [
+    [
+     "splash",
+     0,
+     0.1
+    ],
+    [
+     "sifflet",
+     0,
+     0.7
+    ]
+   ],
+   "tail": 1.0
+  },
+  {
+   "say": [
+    "n|Et elle retombe chez le *voisin*.",
+    "v|Mon *canard* !"
+   ],
+   "sfx": [
+    [
+     "sifflet",
+     0,
+     -0.4
+    ],
+    [
+     "splash",
+     "0",
+     0.05
+    ],
+    [
+     "boom",
+     "0",
+     0.05
+    ]
+   ],
+   "lead": 0.5,
+   "gap": 0.8,
+   "tail": 0.6
+  },
+  {
+   "say": [
+    "n|Le maire arrive. Le *vrai*.",
+    "h|Monsieur Gérard ! Ça va vous coûter *cher* !"
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     0.4
+    ],
+    [
+     "thud",
+     0,
+     0.9
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "n|Quatre millions huit cent mille... *neuf* cent mille... Il va s'asseoir."
+   ],
+   "sfx": [
+    [
+     "tick",
+     0,
+     0.2
+    ],
+    [
+     "tick",
+     0,
+     0.6
+    ],
+    [
+     "tick",
+     0,
+     1.0
+    ],
+    [
+     "tick",
+     0,
+     1.4
+    ],
+    [
+     "tick",
+     0,
+     1.8
+    ],
+    [
+     "thud",
+     "0",
+     0.1
+    ]
+   ],
+   "tail": 0.8
+  },
+  {
+   "say": [
+    "n|Alors, la nuit, Gérard reprend la *borne*.",
+    "g|Cette fois, je la déplace dans l'*autre* sens."
+   ],
+   "sfx": [
+    [
+     "creak",
+     0,
+     1.2
+    ],
+    [
+     "creak",
+     1,
+     1.2
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Moins de terrain, moins d'*impôts*. Il donne le *jardin*. Puis le *salon*. Puis les *toilettes*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     2.6
+    ],
+    [
+     "pop",
+     0,
+     3.8
+    ],
+    [
+     "pop",
+     0,
+     5.0
+    ]
+   ],
+   "tail": 0.5
+  },
+  {
+   "say": [
+    "n|Il lui reste un mètre *carré*.",
+    "g|C'est *cosy*."
+   ],
+   "sfx": [
+    [
+     "squash",
+     0,
+     0.6
+    ]
+   ],
+   "tail": 0.9
+  },
+  {
+   "say": [
+    "n|Sauf que ce terrain, il est maintenant chez *quelqu'un*."
+   ],
+   "sfx": [
+    [
+     "birds",
+     0,
+     0
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "v|Bienvenue à *Voisinville* !",
+    "n|Devine ce qui arrive au *courrier*."
+   ],
+   "sfx": [
+    [
+     "fanfare",
+     0,
+     -0.1
+    ],
+    [
+     "bell",
+     1,
+     1.2
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "v|Quatre *millions* ?! *Gérard* !"
+   ],
+   "sfx": [
+    [
+     "gong",
+     0,
+     -0.4
+    ],
+    [
+     "boom",
+     0,
+     1.0
+    ]
+   ],
+   "lead": 0.5,
+   "tail": 0.8
+  },
+  {
+   "say": [
+    "n|Le géomètre revient. *Encore*.",
+    "e|Une borne, ça ne se déplace *pas*. C'est *interdit*."
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     0.2
+    ],
+    [
+     "thud",
+     0,
+     0.6
+    ],
+    [
+     "hit",
+     1,
+     0
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "e|Elle marque la limite entre deux *terrains*. Pour la changer, il faut l'accord des deux *voisins*, et un *géomètre*."
+   ],
+   "sfx": [
+    [
+     "ding",
+     0,
+     1.2
+    ],
+    [
+     "ding",
+     0,
+     3.6
+    ],
+    [
+     "ding",
+     0,
+     4.8
+    ]
+   ],
+   "tail": 0.6
+  },
+  {
+   "say": [
+    "n|Il remet la borne à sa place. Et il appelle les *impôts*.",
+    "e|C'était une *erreur*. Vous devez *zéro* euro."
+   ],
+   "sfx": [
+    [
+     "thud",
+     0,
+     0.6
+    ],
+    [
+     "ding",
+     1,
+     1.6
+    ]
+   ],
+   "tail": 0.3
+  },
+  {
+   "say": [
+    "x|*Zéro* !"
+   ],
+   "sfx": [
+    [
+     "cheer",
+     0,
+     0
+    ],
+    [
+     "bang",
+     0,
+     0.4
+    ]
+   ],
+   "lead": 0.2,
+   "tail": 1.8
+  },
+  {
+   "say": [
+    "n|Trois mois ont passé. Le *notaire* appelle enfin.",
+    "n|Gérard garde sa maison. Le voisin garde sa *piscine*."
+   ],
+   "sfx": [
+    [
+     "bell",
+     0,
+     1.6
+    ],
+    [
+     "ding",
+     1,
+     0.9
+    ],
+    [
+     "ding",
+     1,
+     2.4
+    ]
+   ],
+   "tail": 0.6
+  },
+  {
+   "say": [
+    "n|Plus de ligne. Plus de *douane*. Tout est réglé."
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     0,
+     0.2
+    ],
+    [
+     "pop",
+     0,
+     1.0
+    ]
+   ],
+   "tail": 0.4
+  },
+  {
+   "say": [
+    "n|Alors le voisin *plonge*."
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "0",
+     -0.1
+    ],
+    [
+     "hit",
+     "0",
+     0.55
+    ],
+    [
+     "clang",
+     "0",
+     0.55
+    ]
+   ],
+   "tail": 1.5
+  },
+  {
+   "say": [
+    "v|Et le *mur*, Gérard ?",
+    "g|Ah non. Le mur, il est *classé*."
+   ],
+   "sfx": [
+    [
+     "trombone",
+     1,
+     1.1
+    ]
+   ],
+   "tail": 1.4
+  },
+  {
+   "say": [
+    "n|Et toi, tu ferais *quoi*, avec un voisin comme Gérard ? Dis-le en *commentaire*.",
+    "n|Et abonne-toi, si tu veux l'épisode *cinq*."
+   ],
+   "sfx": [
+    [
+     "pop",
+     0,
+     0.4
+    ],
+    [
+     "ding",
+     1,
+     0.4
+    ]
+   ],
+   "tail": 1.8
+  }
+ ]
+}

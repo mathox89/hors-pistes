@@ -5,7 +5,7 @@ from scipy.signal import resample_poly,butter,sosfilt
 SR=48000;FPS=30;R=np.random.default_rng(7)
 V={'M':('siwis',None,1.0,.74),'t':('upmc',1,1.0,1.1),'s':('upmc',1,.93,1.14),'m':('siwis',None,1.02,.88),'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('siwis',None,.92,1.0)}
 # EDGE : les voix de la chaîne Chantier express (service en ligne). Mettre "voix":"tom" dans l'épisode pour les anciennes voix locales
-EDGE={'n':('fr-FR-HenriNeural','+10%','+0Hz'),'g':('fr-CH-FabriceNeural','+5%','+0Hz'),'v':('fr-BE-GerardNeural','+8%','+0Hz'),'c':('fr-FR-DeniseNeural','+8%','+0Hz'),'p':('fr-CA-SylvieNeural','+6%','+0Hz'),'m':('fr-BE-CharlineNeural','-4%','-25Hz')}
+EDGE={'e':('fr-CA-JeanNeural','+8%','+0Hz'),'h':('fr-CA-ThierryNeural','+4%','-8Hz'),'n':('fr-FR-HenriNeural','+10%','+0Hz'),'g':('fr-CH-FabriceNeural','+5%','+0Hz'),'v':('fr-BE-GerardNeural','+8%','+0Hz'),'c':('fr-FR-DeniseNeural','+8%','+0Hz'),'p':('fr-CA-SylvieNeural','+6%','+0Hz'),'m':('fr-BE-CharlineNeural','-4%','-25Hz')}
 def edge(k,text):
     import edge_tts,time;v,r,h=EDGE[k];p=f'out/edge_{os.getpid()}.mp3'
     for i in range(4):
@@ -23,7 +23,7 @@ def voice(k):
     return cache[m]
 def tts(k,text):
     if k=='x':
-        a=[tts(q,text) for q in 'cgv'];m=max(len(y[0]) for y in a)
+        a=[tts(q,text) for q in 'cgv'] if VOIX!='edge' else [edge(q,text) for q in 'cgv'];m=max(len(y[0]) for y in a)
         return sum(np.pad(y[0]*g,(0,m-len(y[0]))) for y,g in zip(a,(.85,1.05,.6))),a[0][1]
     if VOIX=='edge' and k in EDGE:return edge(k,text)
     m,spk,ls,pitch=V[k];v=voice(k);out=[];ph=[]
