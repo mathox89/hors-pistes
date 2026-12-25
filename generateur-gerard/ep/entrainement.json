@@ -1,0 +1,12 @@
+{"slug":"gerard-entrainement","shots":[
+{"say":["n|Premier jour de *chantier*. Tu as des bras en *mousse*.","g|Monte ça tout en *haut*. Et sans *ascenseur* !"],"sfx":[["thud",0,0.4],["pop",0,1.9],["hit",1,0.6]]},
+{"say":["n|Tu montes un sac. Puis *dix*. Puis *mille*.","s|Chef, c'est quand la *pause* ?"],"sfx":[["thud",0,0.7],["thud",0,1.5],["thud",0,2.2],["pop",1,0.3]]},
+{"say":["g|Quand le mur sera *droit* !","n|Avec Gérard, le mur n'est *jamais* droit."],"sfx":[["creak",0,1.2],["trombone",1,1.5]],"tail":0.6},
+{"say":["n|Vingt ans plus *tard*, tu ouvres une porte.","n|Elle te reste dans la *main*."],"sfx":[["gong",0,0.0],["crack",1,-0.1],["hit",1,0.0]],"tail":0.35},
+{"say":["s|Ah... *atchoum* !","n|Et la *grue* se couche."],"lead":0.35,"gap":0.25,"sfx":[["whoosh",0,0.35],["creak",0,0.8],["creak",1,0.1],["boom",1,1.0]],"tail":0.6},
+{"say":["n|Un jour, la maison de Gérard se met à *glisser*.","g|Au *secours* !","n|Tu l'arrêtes. D'une seule *main*."],"sfx":[["spin",0,0.6],["boom",2,0.1]],"tail":0.2},
+{"say":["s|Allô ? Non non, je fais *rien*."],"sfx":[["pop",0,0.1]],"tail":0.45},
+{"say":["n|Et là, tu *comprends*. Tous ces sacs...","n|C'était un *entraînement* secret !"],"sfx":[["gong",0,-0.1],["ding",1,0.5],["gong",1,0.6]],"tail":0.35},
+{"say":["g|Un entraînement ? Mais non ! J'avais la *flemme*."],"lead":0.4,"sfx":[["trombone",0,2.5]],"tail":1.3},
+{"say":["n|Le vrai secret : garde le dos *droit*, et plie les *genoux*.","n|Et si c'est lourd, on porte à *deux*."],"sfx":[["ding",0,1.2],["ding",0,2.0],["ding",1,1.2]]},
+{"say":["n|Et toi, ton premier *chef*, il te faisait faire *quoi* ?","n|Raconte en *commentaire* !"],"sfx":[["pop",0,0.4],["pop",0,1.5],["ding",1,0.2]],"tail":0.9}]}
