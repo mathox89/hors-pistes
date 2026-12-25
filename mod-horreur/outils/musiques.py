@@ -1,9 +1,10 @@
 """Musiques de fond de la partie : trois airs pour le jour, trois pour la nuit et les grottes, un pour la poursuite.
 
-Airs traditionnels du domaine public, ou composés ici. Tout est synthétisé. Usage : python3 outils/musiques.py
+Airs traditionnels du domaine public, ou composés ici. Tout est synthétisé. Usage : python3 outils/musiques.py [nom...]
 """
 import json
 import subprocess
+import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -265,42 +266,102 @@ def nuit_profondeurs(r):
     return reverberer(x, 4.5, 0.7, 2600) * np.minimum(1, np.minimum(t / 5, (duree - t) / 5))
 
 
+def archets(notes, duree, r, monte=0.0, nerf=13.0, aigu=5200):
+    """Violons en trémolo serré, chacun à son allure ; {monte} : glissade en demi-tons sur la durée."""
+    t = temps(duree)
+    a = t / duree
+    x = np.zeros(len(t))
+    for n in notes:
+        for _ in range(3):
+            pas = np.arange(0, duree + 0.3, 0.12)
+            tremble = np.interp(t, pas, r.normal(0, 0.007, len(pas)))
+            h = hz(n + r.normal(0, 0.16)) * 2 ** (monte * a ** 1.5 / 12) * (1 + tremble)
+            corde = 2 * ((np.cumsum(h) / F + r.uniform()) % 1) - 1
+            allure = nerf * r.uniform(0.85, 1.15) * (1 + 0.12 * np.sin(2 * np.pi * r.uniform(0.2, 0.6) * t))
+            coup = np.abs(np.sin(np.pi * np.cumsum(allure) / F + r.uniform(0, 3)))
+            x += corde * (0.25 + 0.75 * coup) + r.normal(size=len(t)) * 0.16 * coup
+    return filtre(x, 180, aigu) / (3 * len(notes)) ** 0.5
+
+
+def cri_archets(r, haut, duree):
+    """Un coup d'archet qui hurle puis s'affaisse : presque une voix."""
+    t = temps(duree)
+    a = t / duree
+    x = np.zeros(len(t))
+    for ecart in (0, 1.05, 6.1, 11.4, 12.6):
+        h = hz(haut + ecart + r.normal(0, 0.15)) * (1 + 0.07 * np.exp(-t * 28) - 0.1 * a ** 2 + 0.012 * np.sin(2 * np.pi * 7.5 * t + ecart))
+        x += 2 * ((np.cumsum(h) / F + r.uniform()) % 1) - 1
+    x = np.tanh(filtre(x + r.normal(size=len(t)) * 0.7, 500, 6500) * 0.9)
+    return x * np.minimum(1, t / 0.012) * np.exp(-a * 3.2) * (1 - a)
+
+
 def poursuite(r):
-    """Composé ici : il est derrière toi. Tambours, cordes en staccato et un cri qui monte, en boucle de seize mesures."""
-    noire = 60 / 152
-    mesures = 32
-    duree = mesures * 4 * noire
-    x = np.zeros(int((duree + 3) * F))
-    basse = (9, 9, 10, 9, 9, 9, 5, 4)
-    for m in range(mesures):
-        n = basse[m % 8] - 24
-        force = 0.75 + 0.25 * min(1, m / 16)
-        for k in range(8):
-            q = (m * 4 + k / 2) * noire
-            t = temps(0.2)
-            note = n + (12 if k in (3, 6) else 0) + (1 if k == 7 and m % 2 else 0)
-            for h in (note, note + 12, note + 7):
-                poser(x, filtre(2 * ((hz(h) * t * (1 + 0.003 * (h - note)) + 0.3) % 1) - 1, 60, 2600) * np.exp(-t * 15) * np.minimum(1, t / 0.004) * 0.24 * force, q)
-            if k in (0, 3, 4, 7) or m % 4 == 3:
-                t = temps(0.35)
-                poser(x, glisser(52 + 90 * np.exp(-t * 32)) * np.exp(-t * 11) * (0.95 if k == 0 else 0.6) * force, q)
-            if k in (2, 6):
-                t = temps(0.22)
-                poser(x, filtre(r.normal(size=len(t)), 900, 5000) * np.exp(-t * 20) * 0.42 * force, q)
-        if m >= 8 and m % 2 == 0:
-            a = basse[m % 8]
-            poser(x, np.tanh(nappe([a + 12, a + 13, a + 18], 8 * noire, 3200, 0.25, 0.012, m) * 1.6) * (0.1 + 0.07 * (m >= 16)), m * 4 * noire)
-        if m % 8 == 7:  # montée
-            t = temps(4 * noire)
-            a = t / t[-1]
-            poser(x, np.tanh(sum(glisser(hz(h) * 2 ** (a * 0.9)) for h in (12, 13, 18.5, 19)) * 0.8) * a ** 2 * 0.22, m * 4 * noire)
+    """Composé ici : il est derrière toi. Aucune mesure : un cœur qui s'emballe, des archets qui hurlent, un souffle dans la nuque."""
+    duree = 64
+    x = np.zeros(int((duree + 6) * F))
+    # Le fond : un amas grave qui gronde et ne se pose jamais.
+    for k in range(8):
+        poser(x, nappe([-27, -26, -20.6, -15], 11, 420, 2.6, 0.012, 40 + k) * (0.07 + 0.07 * (k % 2)), k * 8)
+    # Le cœur, par vagues : il s'emballe, puis manque un battement.
+    q = 0.3
+    while q < duree - 0.8:
+        vague = (q % 16) / 16
+        for retard, k in ((0, 1), (0.17 - 0.04 * vague, 0.65)):
+            t = temps(0.4)
+            poser(x, glisser(41 + 34 * np.exp(-t * 26)) * np.exp(-t * 12) * k * (0.3 + 0.35 * vague), q + retard)
+        q += (0.78 - 0.36 * vague) * r.uniform(0.96, 1.05) + (0.5 if vague > 0.95 else 0)
+    # Quatre montées de seize secondes, chacune plus haute, coupées net.
+    for k in range(4):
+        d = 14.2
+        t = temps(d)
+        a = t / d
+        bas = 9 + 2 * k
+        monte = archets([bas, bas + 1, bas + 2.1, bas + 6], d, r, 7 + 2 * k, 11 + k, 4200 + 500 * k)
+        poser(x, monte * (0.025 + 0.42 * a ** 2.4) * np.minimum(1, (d - t) / 0.05), k * 16 + 0.8)
+        # des voix montent avec elles
+        if k % 2:
+            u = temps(8)
+            voix = sum(2 * ((np.cumsum(hz(n) * 2 ** (9 * (u / 8) ** 2 / 12) * (1 + 0.012 * np.sin(2 * np.pi * v * u))) / F) % 1) - 1 for n, v in ((9, 5.1), (10, 5.7), (15.3, 4.6), (21, 6.1)))
+            f = np.fft.rfftfreq(len(u), 1 / F)
+            voix = np.fft.irfft(np.fft.rfft(voix) * sum(p / (1 + ((f - c) / l) ** 2) for c, l, p in ((700, 110, 1), (1150, 140, 0.7), (2700, 250, 0.2))), len(u))
+            poser(x, voix / voix.std() * 0.2 * (u / 8) ** 2 * np.minimum(1, (8 - u) / 0.08), k * 16 + 7)
+        # Au sommet : des coups d'archet, jamais réguliers.
+        q = k * 16 + 14.9
+        for i in range(4 + k % 3):
+            poser(x, cri_archets(r, 26 + r.uniform(-1.5, 3) - 0.7 * i, r.uniform(0.5, 0.95)) * r.uniform(0.75, 1), q)
+            q += r.uniform(0.2, 0.55)
+        # Et un choc, très grave, comme une porte qu'on enfonce.
+        t = temps(3.2)
+        choc = glisser(30 + 55 * np.exp(-t * 14)) * np.exp(-t * 2.2) + filtre(r.normal(size=len(t)), 40, 300) * np.exp(-t * 5) * 1.6
+        poser(x, np.tanh(choc * 1.5) * 0.9, k * 16 + 14.85)
+    # Des coups isolés au milieu, pour qu'on ne s'y attende pas.
+    for q in (5.3, 9.1, 9.42, 22.7, 27.2, 37.9, 38.15, 43.6, 53.4, 57.1, 57.5):
+        poser(x, cri_archets(r, r.uniform(19, 31), r.uniform(0.5, 1.3)) * r.uniform(0.3, 0.55), q)
+    # Le souffle, tout près, de plus en plus court.
+    q = 2.0
+    while q < duree - 1.5:
+        vague = (q % 16) / 16
+        for creux, d in ((900, 0.42), (520, 0.6)):
+            d *= 1 - 0.4 * vague
+            t = temps(d)
+            air = filtre(r.normal(size=len(t)), creux * 0.6, creux * 2.6)
+            poser(x, air / air.std() * np.sin(np.pi * t / d) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t)) * 0.085, q)
+            q += d + 0.07
+        q += (0.5 - 0.35 * vague) * r.uniform(0.7, 1.3)
+    # La boîte à musique du début, faussée, qui se souvient de « Vive le vent ».
+    for depart in (17.6, 49.4):
+        q = depart
+        for n in (4, 4, 4, 4, 4, 4, 4, 7, 0):
+            poser(x, cloche(n - 1 + 12 + r.normal(0, 0.35), 0.12), q)
+            q += r.uniform(0.42, 0.66)
     # La fin recouvre le début : la boucle ne s'entend pas.
-    x = reverberer(x, 1.3, 0.22, 4000)
+    x = reverberer(x, 2.6, 0.38, 4500)
     n = int(duree * F)
-    queue = x[n:n + int(2.5 * F)]
+    queue = x[n:n + int(5.5 * F)]
     x = x[:n]
     x[:len(queue)] += queue
-    return np.tanh(x * 0.9)
+    # On entre sur un sommet : le cri tombe au moment où la créature charge.
+    return np.tanh(np.roll(x, -int(14.75 * F)) * 1.1)
 
 
 MORCEAUX = {"jour_veillee": jour_veillee, "jour_neige": jour_neige, "jour_marche": jour_marche,
@@ -324,7 +385,7 @@ def ecrire(nom):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as p:
-        for nom, duree, crete in p.map(ecrire, MORCEAUX):
+        for nom, duree, crete in p.map(ecrire, sys.argv[1:] or MORCEAUX):
             print(f"{nom:18} {duree:6.1f} s  crête {crete:.2f}")
     fichier = SORTIE / "sounds.json"
     declares = json.loads(fichier.read_text())
