@@ -24,7 +24,7 @@ def voice(k):
 def tts(k,text):
     if k=='x':
         a=[tts(q,text) for q in 'cgv'] if VOIX!='edge' else [edge(q,text) for q in 'cgv'];m=max(len(y[0]) for y in a)
-        return sum(np.pad(y[0]*g,(0,m-len(y[0]))) for y,g in zip(a,(.85,1.05,.6))),a[0][1]
+        return sum(np.pad(y[0]*g,(0,m-len(y[0]))) for y,g in zip(a,(.45,1.3,.35) if VOIX=='edge' else (.85,1.05,.6))),a[0][1]
     if VOIX=='edge' and k in EDGE:return edge(k,text)
     m,spk,ls,pitch=V[k];v=voice(k);out=[];ph=[]
     for c in v.synthesize(text,SynthesisConfig(speaker_id=spk,length_scale=ls*pitch,noise_scale=.5,noise_w_scale=.6)):
