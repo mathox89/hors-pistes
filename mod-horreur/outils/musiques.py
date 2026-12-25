@@ -295,73 +295,129 @@ def cri_archets(r, haut, duree):
     return x * np.minimum(1, t / 0.012) * np.exp(-a * 3.2) * (1 - a)
 
 
+def creature(nom, vitesse=1.0):
+    """Un cri du mod, ralenti ou accéléré : plus lent, il devient plus grave et plus long."""
+    brut = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(SORTIE / f"sounds/{nom}.ogg"), "-f", "f32le", "-ac", "1", "-ar", str(F), "-"],
+                          capture_output=True, check=True).stdout
+    x = np.frombuffer(brut, "<f4").astype(float)
+    x = np.interp(np.arange(0, len(x) - 1, vitesse), np.arange(len(x)), x)
+    return x / np.abs(x).max()
+
+
+def chuchoter(phrase, vitesse, hauteur):
+    """Une voix sans timbre : seule la bouche d'espeak est gardée, le souffle remplace la gorge."""
+    brut = subprocess.run(["espeak-ng", "-v", "fr+whisper", "-s", str(vitesse), "-p", str(hauteur), "--stdout", phrase], capture_output=True, check=True).stdout
+    brut = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", "-f", "f32le", "-ac", "1", "-ar", str(F), "-"], input=brut, capture_output=True, check=True).stdout
+    x = filtre(np.frombuffer(brut, "<f4").astype(float), 500, 7500)
+    return x / np.abs(x).max()
+
+
+def hurler(r, base, duree):
+    """Un hurlement humain : la voix se casse, grimpe, tient, puis lâche."""
+    t = temps(duree)
+    a = t / duree
+    pas = np.arange(0, duree + 0.1, 0.035)
+    casse = np.interp(t, pas, r.normal(0, 0.03, len(pas)))
+    h = base * (0.72 + 0.4 * np.minimum(1, a / 0.16) - 0.42 * np.maximum(0, a - 0.6) ** 1.3 / 0.3) * (1 + casse + 0.02 * np.sin(2 * np.pi * 8.5 * t))
+    p = np.cumsum(h) / F
+    # Deux gorges à la fois, la seconde fausse, et un raclement qui hache le tout.
+    x = 2 * (p % 1) - 1 + 0.7 * (2 * ((p * 1.47) % 1) - 1) + r.normal(size=len(t)) * (0.7 + 0.9 * a)
+    x *= 0.62 + 0.38 * np.sign(np.sin(2 * np.pi * np.cumsum(66 * (1 + casse * 3)) / F))
+    f = np.fft.rfftfreq(len(t), 1 / F)
+    bouche = sum(g / (1 + ((f - c) / l) ** 2) for c, l, g in ((900, 160, 1), (1500, 190, 1), (2900, 330, 0.8), (3900, 450, 0.45)))
+    x = np.fft.irfft(np.fft.rfft(x) * bouche, len(t))
+    return np.tanh(x / x.std() * 0.9) * np.minimum(1, t / 0.03) * np.minimum(1, (1 - a) / 0.3)
+
+
+def griffer(r, duree):
+    """Du métal qu'on raye lentement."""
+    t = temps(duree)
+    a = t / duree
+    pas = np.arange(0, duree + 0.1, 0.05)
+    accroche = np.interp(t, pas, r.normal(0, 0.02, len(pas)))
+    base = r.uniform(1500, 2100) * (1 + 0.35 * a + accroche)
+    x = sum(g * glisser(base * k) for k, g in ((1, 1), (1.18, 0.8), (1.93, 0.5), (2.61, 0.35)))
+    return x * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * np.cumsum(23 + 14 * a) / F))) * np.sin(np.pi * a) ** 1.4
+
+
+def pas_neige(r):
+    """Un pied qui s'enfonce dans la neige dure."""
+    t = temps(0.24)
+    grains = filtre(r.normal(size=len(t)) * (r.uniform(size=len(t)) > 0.6), 700, 5200)
+    return grains / np.abs(grains).max() * np.minimum(1, t / 0.012) * np.exp(-t * 13) + glisser(75 * np.exp(-t * 6)) * np.exp(-t * 20) * 0.9
+
+
 def poursuite(r):
-    """Composé ici : il est derrière toi. Aucune mesure : un cœur qui s'emballe, des archets qui hurlent, un souffle dans la nuque."""
+    """Composé ici : il court derrière toi. Ni air ni mesure : quatre courses de seize secondes, qui finissent chacune par un silence puis un hurlement."""
     duree = 64
     x = np.zeros(int((duree + 6) * F))
-    # Le fond : un amas grave qui gronde et ne se pose jamais.
-    for k in range(8):
-        poser(x, nappe([-27, -26, -20.6, -15], 11, 420, 2.6, 0.012, 40 + k) * (0.07 + 0.07 * (k % 2)), k * 8)
-    # Le cœur, par vagues : il s'emballe, puis manque un battement.
-    q = 0.3
-    while q < duree - 0.8:
-        vague = (q % 16) / 16
-        for retard, k in ((0, 1), (0.17 - 0.04 * vague, 0.65)):
-            t = temps(0.4)
-            poser(x, glisser(41 + 34 * np.exp(-t * 26)) * np.exp(-t * 12) * k * (0.3 + 0.35 * vague), q + retard)
-        q += (0.78 - 0.36 * vague) * r.uniform(0.96, 1.05) + (0.5 if vague > 0.95 else 0)
-    # Quatre montées de seize secondes, chacune plus haute, coupées net.
+    proche = np.zeros_like(x)  # sans écho : tout contre l'oreille
+    cris = ("guetteur_cri0", "mere_cri1", "krampus_cri0", "noyee_cri0")
     for k in range(4):
-        d = 14.2
-        t = temps(d)
-        a = t / d
-        bas = 9 + 2 * k
-        monte = archets([bas, bas + 1, bas + 2.1, bas + 6], d, r, 7 + 2 * k, 11 + k, 4200 + 500 * k)
-        poser(x, monte * (0.025 + 0.42 * a ** 2.4) * np.minimum(1, (d - t) / 0.05), k * 16 + 0.8)
-        # des voix montent avec elles
-        if k % 2:
-            u = temps(8)
-            voix = sum(2 * ((np.cumsum(hz(n) * 2 ** (9 * (u / 8) ** 2 / 12) * (1 + 0.012 * np.sin(2 * np.pi * v * u))) / F) % 1) - 1 for n, v in ((9, 5.1), (10, 5.7), (15.3, 4.6), (21, 6.1)))
-            f = np.fft.rfftfreq(len(u), 1 / F)
-            voix = np.fft.irfft(np.fft.rfft(voix) * sum(p / (1 + ((f - c) / l) ** 2) for c, l, p in ((700, 110, 1), (1150, 140, 0.7), (2700, 250, 0.2))), len(u))
-            poser(x, voix / voix.std() * 0.2 * (u / 8) ** 2 * np.minimum(1, (8 - u) / 0.08), k * 16 + 7)
-        # Au sommet : des coups d'archet, jamais réguliers.
-        q = k * 16 + 14.9
-        for i in range(4 + k % 3):
-            poser(x, cri_archets(r, 26 + r.uniform(-1.5, 3) - 0.7 * i, r.uniform(0.5, 0.95)) * r.uniform(0.75, 1), q)
-            q += r.uniform(0.2, 0.55)
-        # Et un choc, très grave, comme une porte qu'on enfonce.
-        t = temps(3.2)
-        choc = glisser(30 + 55 * np.exp(-t * 14)) * np.exp(-t * 2.2) + filtre(r.normal(size=len(t)), 40, 300) * np.exp(-t * 5) * 1.6
-        poser(x, np.tanh(choc * 1.5) * 0.9, k * 16 + 14.85)
-    # Des coups isolés au milieu, pour qu'on ne s'y attende pas.
-    for q in (5.3, 9.1, 9.42, 22.7, 27.2, 37.9, 38.15, 43.6, 53.4, 57.1, 57.5):
-        poser(x, cri_archets(r, r.uniform(19, 31), r.uniform(0.5, 1.3)) * r.uniform(0.3, 0.55), q)
-    # Le souffle, tout près, de plus en plus court.
-    q = 2.0
-    while q < duree - 1.5:
-        vague = (q % 16) / 16
-        for creux, d in ((900, 0.42), (520, 0.6)):
-            d *= 1 - 0.4 * vague
-            t = temps(d)
-            air = filtre(r.normal(size=len(t)), creux * 0.6, creux * 2.6)
-            poser(x, air / air.std() * np.sin(np.pi * t / d) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t)) * 0.085, q)
-            q += d + 0.07
-        q += (0.5 - 0.35 * vague) * r.uniform(0.7, 1.3)
-    # La boîte à musique du début, faussée, qui se souvient de « Vive le vent ».
-    for depart in (17.6, 49.4):
-        q = depart
-        for n in (4, 4, 4, 4, 4, 4, 4, 7, 0):
-            poser(x, cloche(n - 1 + 12 + r.normal(0, 0.35), 0.12), q)
-            q += r.uniform(0.42, 0.66)
+        d0 = k * 16
+        # Deux notes si graves et si voisines qu'elles cognent l'une contre l'autre.
+        t = temps(14.3)
+        a = t / 14.3
+        sourd = (np.sin(2 * np.pi * 43 * t) + np.sin(2 * np.pi * (46 + 3 * a) * t) + 0.5 * np.sin(2 * np.pi * 61.5 * t))
+        poser(x, sourd * (0.03 + 0.07 * a) * np.minimum(1, (1 - a) * 200) * np.minimum(1, t / 0.5), d0 + 0.2)
+        # Les archets, sans note reconnaissable, qui montent vers le cri.
+        amas = [6 + k, 7.1 + k, 8.4 + k, 12.5 + k, 13.6 + k]
+        poser(x, archets(amas, 14.3, r, 13 + 2 * k, 12, 5600) * (0.012 + 0.3 * a ** 3) * np.minimum(1, (1 - a) * 300), d0 + 0.2)
+        # Il court dans la neige : de loin d'abord, puis juste derrière.
+        q = d0 + 2.4
+        while q < d0 + 14.3:
+            v = (q - d0) / 14.3
+            poser(proche, pas_neige(r) * (0.1 + 0.75 * v ** 2) * r.uniform(0.8, 1.1), q)
+            q += (0.44 - 0.2 * v) * r.uniform(0.93, 1.07)
+        # Le cœur, qui s'affole.
+        q = d0 + 0.6
+        while q < d0 + 14.2:
+            v = (q - d0) / 14.3
+            for retard, g in ((0, 1), (0.15, 0.6)):
+                u = temps(0.3)
+                poser(proche, glisser(44 + 30 * np.exp(-u * 26)) * np.exp(-u * 14) * g * (0.22 + 0.3 * v), q + retard)
+            q += 0.8 - 0.42 * v
+        # Des voix chuchotent autour, de plus en plus nombreuses.
+        phrases = ("derrière toi", "cours", "je te vois", "reviens", "il arrive", "ne te retourne pas", "trop tard")
+        for i in range(5 + 2 * k):
+            q = d0 + 3.2 + 10.4 * (i + r.uniform(0, 0.8)) / (5 + 2 * k)
+            son = chuchoter(phrases[(i * 3 + k) % 7], int(r.uniform(85, 150)), int(r.uniform(5, 70)))
+            poser(proche if i % 3 == 0 else x, son * (0.24 + 0.3 * (q - d0) / 14.3), q)
+        # Un grognement contre la nuque, un rire d'enfant ralenti, du métal.
+        poser(proche, creature(f"krampus_grogne{k % 3}", 0.72) * 0.38, d0 + 9.6)
+        poser(x, creature(("lutin_rire1", "mere_rire0", "lutin_rire3", "mere_rire2")[k], 0.55) * 0.3, d0 + 4.6 + k % 2)
+        poser(x, griffer(r, 3.4) * 0.085, d0 + (6.8, 2.6, 8.2, 3.4)[k])
+        # Un cri lu à l'envers aspire vers le silence.
+        envers = creature(cris[(k + 1) % 4], 0.62)[::-1]
+        envers = envers * np.linspace(0, 1, len(envers)) ** 1.5
+        poser(x, envers * 0.5, d0 + 14.4 - len(envers) / F)
+        # Une demi-seconde de rien, et tout hurle.
+        haut = d0 + 15.0
+        u = temps(3)
+        choc = glisser(28 + 60 * np.exp(-u * 16)) * np.exp(-u * 1.9) + filtre(r.normal(size=len(u)), 40, 420) * np.exp(-u * 5) * 2
+        poser(proche, np.tanh(choc * 1.6) * 0.85, haut)
+        poser(proche, creature(cris[k], 0.74) * 0.95, haut)
+        poser(x, creature(cris[(k + 2) % 4], 0.5) * 0.6, haut + 0.25)
+        poser(x, hurler(r, (640, 520, 760, 580)[k], 2.4) * 0.5, haut + 0.08)
+        poser(x, hurler(r, (470, 810, 560, 700)[k], 1.8) * 0.3, haut + 0.9)
+        for i in range(3):
+            poser(x, cri_archets(r, 29 + r.uniform(-2, 4), 0.8) * 0.6, haut + 0.02 + i * r.uniform(0.3, 0.6))
+    # Un hurlement lointain, un autre tout proche, là où rien ne l'annonce.
+    poser(x, hurler(r, 600, 2.6) * 0.14, 23.5)
+    poser(proche, creature("guetteur_cri1", 0.85) * 0.55, 41.3)
+    poser(x, hurler(r, 720, 1.3) * 0.3, 56.2)
+    # La nef de l'écho se tait elle aussi avant chaque cri.
+    x = reverberer(x, 2.4, 0.34, 5000) + proche * 0.8
+    t = np.arange(len(x)) / F
+    for k in range(4):
+        x *= 1 - 0.97 * np.clip((t - (k * 16 + 14.42)) / 0.05, 0, 1) * np.clip((k * 16 + 14.995 - t) / 0.004, 0, 1)
     # La fin recouvre le début : la boucle ne s'entend pas.
-    x = reverberer(x, 2.6, 0.38, 4500)
     n = int(duree * F)
     queue = x[n:n + int(5.5 * F)]
     x = x[:n]
     x[:len(queue)] += queue
-    # On entre sur un sommet : le cri tombe au moment où la créature charge.
-    return np.tanh(np.roll(x, -int(14.75 * F)) * 1.1)
+    # On entre sur un hurlement, au moment où la créature charge.
+    return np.tanh(np.roll(x, -int(14.99 * F)) * 1.2)
 
 
 MORCEAUX = {"jour_veillee": jour_veillee, "jour_neige": jour_neige, "jour_marche": jour_marche,

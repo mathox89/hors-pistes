@@ -183,7 +183,7 @@ Neuf airs jouent pendant la partie, tirés au sort avec un court silence entre d
 - **le jour**, quatre airs calmes (chants de Noël, piano, harpe, marché) ;
 - **la nuit**, quatre airs inquiétants (berceuse fausse, chœur, boîte à musique, bourdon des profondeurs) ;
 - **sous terre**, le bourdon et le chœur ;
-- **quand un monstre te chasse**, un cœur qui s'emballe, des violons qui hurlent et un souffle derrière toi. Le père Noël et Krampus gardent leur propre musique.
+- **quand un monstre te chasse**, des pas qui courent derrière toi, des chuchotements, un silence, puis des hurlements. Le père Noël et Krampus gardent leur propre musique.
 
 Volume : Options > Musique et sons > Musique.
 
