@@ -261,5 +261,14 @@
       }
     ],
     "subtitle": "subtitles.guetteur.fete"
+  },
+  "panique": {
+    "sounds": [
+      {
+        "name": "guetteur:panique",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.guetteur.panique"
   }
 }

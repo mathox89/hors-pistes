@@ -42,6 +42,8 @@ public final class Sons {
     /** Un son par visage de {@link JumpscarePayload} : le choc tombe une demi-seconde après le début. */
     public static final SoundEvent[] SURSAUTS = {son("sursaut0"), son("sursaut1"), son("sursaut2"), son("sursaut3"), son("sursaut4"), son("sursaut5")};
     public static final SoundEvent SURSAUT_BREF = son("sursaut_bref");
+    /** Souffle court, cœur emballé et oreilles qui sifflent, le temps d'une crise de panique. */
+    public static final SoundEvent PANIQUE = son("panique");
     /** Ce qu'on entend au loin dans la montagne. */
     static final SoundEvent[] MONTAGNE = {son("montagne_vent"), son("montagne_hurlement"), son("montagne_avalanche"),
             son("montagne_trompe"), son("montagne_comptine")};

@@ -90,7 +90,7 @@ public final class Ambiance extends AbstractTickableSoundInstance {
             return;
         }
         boolean changer = nuit(client) != this.nuit;
-        boolean muet = changer || creatureProche || Carte.rituel() || client.screen instanceof CinematiqueScreen
+        boolean muet = changer || creatureProche || Panique.active() || Carte.rituel() || client.screen instanceof CinematiqueScreen
                 || client.screen instanceof EpilogueScreen || System.currentTimeMillis() < finFete;
         this.niveau = Mth.approach(this.niveau, muet ? 0 : 1, PAS);
         this.volume = this.niveau;

@@ -10,9 +10,9 @@ import net.minecraft.world.level.Level;
 
 /** Difficulté du mod, choisie au début de la partie. Celle du jeu n'y change rien. */
 public enum Niveau {
-    FACILE(0.6F, 1.5F, 1.8F, 2),
-    NORMAL(1, 1, 1, 1),
-    CAUCHEMAR(1.5F, 0.75F, 0.55F, 0.6F);
+    FACILE(0.6F, 1.5F, 1.8F, 2, 0.6F),
+    NORMAL(1, 1, 1, 1, 1),
+    CAUCHEMAR(1.5F, 0.75F, 0.55F, 0.6F, 1.5F);
 
     /** Multiplie les coups des monstres. */
     final float force;
@@ -22,12 +22,15 @@ public enum Niveau {
     final float rarete;
     /** Multiplie l'attente entre deux jumpscares d'un même monstre. */
     final float repit;
+    /** Points de peur gagnés par seconde dans le noir. */
+    final float peur;
 
-    Niveau(float force, float fragilite, float rarete, float repit) {
+    Niveau(float force, float fragilite, float rarete, float repit, float peur) {
         this.force = force;
         this.fragilite = fragilite;
         this.rarete = rarete;
         this.repit = repit;
+        this.peur = peur;
     }
 
     public static Niveau numero(int n) {

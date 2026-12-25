@@ -121,6 +121,9 @@ public class Guetteur implements ModInitializer {
     public static final Item EPEE_OR = item("epee_noel_or", new EpeeNoelItem(Tiers.NETHERITE, Rarity.EPIC, 11, 20));
     public static final Item LANTERNE = item("lanterne", new LanterneItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    public static final Item CHOCOLAT = item("chocolat_chaud", new ChocolatItem(new Item.Properties().stacksTo(16)
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible()
+                    .usingConvertsTo(net.minecraft.world.item.Items.BOWL).build())));
     public static final Item GUIDE = item("livre_veilleur", new GuideItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final AttachmentType<Boolean> GUIDE_RECU = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("guide_recu"));
@@ -231,6 +234,7 @@ public class Guetteur implements ModInitializer {
         BiomeModifications.addSpawn(c -> c.getBiome().getBaseTemperature() < 0.15F, MobCategory.CREATURE, RENNE, 14, 3, 6);
 
         PayloadTypeRegistry.playS2C().register(PeurPayload.TYPE, PeurPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PaniquePayload.TYPE, PaniquePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CinematiquePayload.TYPE, CinematiquePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ObjectifPayload.TYPE, ObjectifPayload.CODEC);
@@ -241,7 +245,10 @@ public class Guetteur implements ModInitializer {
                 annoncerNiveau(contexte.player(), Niveau.numero(payload.niveau()));
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((connexion, serveur) -> Histoire.oublier(connexion.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((connexion, serveur) -> {
+            Histoire.oublier(connexion.player);
+            Panique.oublier(connexion.player);
+        });
         ServerPlayConnectionEvents.JOIN.register((connexion, envoi, serveur) -> {
             ServerPlayer joueur = connexion.player;
             Histoire.oublier(joueur);
@@ -282,6 +289,7 @@ public class Guetteur implements ModInitializer {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
             e.accept(TALISMAN);
             e.accept(GUIDE);
+            e.accept(CHOCOLAT);
             e.accept(JOURNAL);
             e.accept(LANTERNE);
             e.accept(LAMPE);
@@ -340,6 +348,7 @@ public class Guetteur implements ModInitializer {
                         .then(Commands.literal("peur").then(Commands.argument("niveau", IntegerArgumentType.integer(0, 100))
                                 .executes(c -> {
                                     int niveau = IntegerArgumentType.getInteger(c, "niveau");
+                                    Panique.sansRepit(c.getSource().getPlayerOrException());
                                     GestionPeur.definir(c.getSource().getPlayerOrException(), niveau);
                                     c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.peur", niveau), false);
                                     return niveau;

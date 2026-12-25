@@ -32,7 +32,7 @@ public class MereNoelEntity extends HabitantEntity {
     /** Les biscuits servent aussi à distraire le père Noël. */
     @Override
     protected ItemStack cadeau() {
-        return new ItemStack(Items.COOKIE, 6);
+        return this.random.nextBoolean() ? new ItemStack(Guetteur.CHOCOLAT, 2) : new ItemStack(Items.COOKIE, 6);
     }
 
     @Override

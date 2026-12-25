@@ -502,6 +502,33 @@ def sursaut_bref():
     return reverberer(np.tanh(x * 1.2), 1.3, 0.25, 4000)
 
 
+def panique():
+    """Dix secondes de crise : le souffle s'emballe, le cœur cogne, les oreilles sifflent."""
+    duree = 10.4
+    x = np.zeros(int(duree * F))
+    quand, inspire = 0.15, True
+    while quand < duree - 0.7:
+        pas = 0.42 - 0.13 * np.sin(np.pi * min(1, quand / duree))
+        t = temps(pas * 1.05)
+        a = t / t[-1]
+        # Inspirer siffle, expirer est plus grave et tremble
+        bruit = filtre(rng.normal(size=len(t)), 900 if inspire else 420, 3800 if inspire else 2100)
+        grain = 1 if inspire else 0.75 + 0.25 * np.sin(2 * np.pi * 17 * t)
+        poser(x, bruit / bruit.std() * np.sin(np.pi * a ** (0.8 if inspire else 0.55)) ** 1.4 * grain * (0.16 if inspire else 0.2), quand)
+        quand += pas * (0.95 if inspire else 1.1)
+        inspire = not inspire
+    quand = 0
+    while quand < duree - 0.4:
+        for retard, force in ((0, 1), (0.13, 0.7)):
+            t = temps(0.28)
+            poser(x, glisser(44 + 46 * np.exp(-t * 30)) * np.exp(-t * 13) * force * 0.85, quand + retard)
+        quand += 0.5 - 0.1 * np.sin(np.pi * quand / duree)
+    t = temps(duree)
+    x[:len(t)] += (glisser(5200 + 30 * np.sin(t * 2)) + 0.5 * glisser(6870 + 0 * t)) * bosse(t, 0, duree, 0.5) * 0.035
+    x[:len(t)] += cordes((0, 1, 6), t, 0.3 * t / duree) * bosse(t, 0, duree, 0.8) * 0.16
+    return np.tanh(x * 1.2) * np.minimum(1, (duree - np.arange(len(x)) / F) / 0.8)
+
+
 def sursauts(declares):
     global rng
     rng = np.random.default_rng(88)
@@ -531,6 +558,8 @@ if __name__ == "__main__":
         declares[nom] = {"sounds": [{"name": f"guetteur:{nom}", "stream": True, "volume": 0.3}]}
     ecrire("fete", fete(), 0.7)
     declares["fete"] = {"sounds": [{"name": "guetteur:fete", "stream": True, "volume": 0.5}]}
+    ecrire("panique", panique(), 0.8)
+    declares["panique"] = {"sounds": [{"name": "guetteur:panique", "volume": 0.8}]}
     pere_noel(declares)
     montagne(declares)
     sursauts(declares)

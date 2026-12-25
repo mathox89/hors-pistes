@@ -110,6 +110,7 @@ public class GuetteurClient implements ClientModInitializer {
                 brumeAffichee = brume / 2F;
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(fr.guetteur.PaniquePayload.TYPE, (payload, contexte) -> Panique.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(JumpscarePayload.TYPE, (payload, contexte) -> {
             Sursaut.lancer(contexte.client(), payload.visage(), payload.bref());
         });
@@ -124,6 +125,7 @@ public class GuetteurClient implements ClientModInitializer {
             brume = 0;
             brumeAffichee = 0;
             Sursaut.arreter();
+            client.execute(Panique::arreter);
             brumeConnue = false;
             cinematiqueEnAttente = -1;
             niveauEnAttente = -1;
@@ -161,6 +163,7 @@ public class GuetteurClient implements ClientModInitializer {
                 boolean dehors = client.level.getBrightness(LightLayer.SKY, BlockPos.containing(client.player.getEyePosition())) > 0;
                 pleinAir = Mth.approach(pleinAir, dehors ? 1 : 0, 0.02F);
             }
+            Panique.tick(client);
             Sursaut.tick();
         });
         HudRenderCallback.EVENT.register(GuetteurClient::dessiner);
@@ -189,7 +192,9 @@ public class GuetteurClient implements ClientModInitializer {
         }
 
         Lampe.dessiner(g, delta.getGameTimeDeltaPartialTick(false));
+        Panique.dessiner(g, delta.getGameTimeDeltaPartialTick(false));
         Carte.dessiner(g, delta.getGameTimeDeltaPartialTick(false));
+        Jauge.dessiner(g, Math.abs(peur - peurAffichee) < 0.6F ? peur : peurAffichee, delta.getGameTimeDeltaPartialTick(false));
 
         Sursaut.dessiner(g, delta.getGameTimeDeltaPartialTick(false));
     }

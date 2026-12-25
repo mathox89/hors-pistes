@@ -75,6 +75,10 @@ pixels(["................", "...bbbbbbbbb....", "..byllllllybp...", "..blllgglll
         "..blgowwoglbp...", "..blgowwoglbp...", "..blgowwoglbp...", "..blgggggglbp...", "..bllllllllbp...", "..byllllllybp...",
         "..bbbbbbbbbbp...", "...pppppppppp...", "....bbbbbbbbb...", "................"],
        {"b": (58, 12, 12), "l": (150, 28, 26), "y": (236, 190, 70), "g": (214, 160, 50), "o": (246, 186, 70), "w": (255, 244, 190), "p": (232, 220, 186)}, "livre_veilleur")
+pixels(["....s....s......", ".....s....s.....", ".....s....s.....", "....s....s......", "..kkkkkkkkkk....", ".krwwcccwwrrkkk.",
+        ".kcwwccwwccrk.k.", ".krrccccccrrk.k.", ".krrrrrrrrrdk.k.", ".krggrggrggdk.k.", ".krrrrrrrrrdkkk.", ".krrrrrrrrrdk...",
+        ".kwrwrwrwrwdk...", ".krrrrrrrrddk...", "..kdddddddkk....", "...kkkkkkk......"],
+       {"k": (54, 10, 14), "r": (184, 34, 32), "d": (134, 20, 24), "w": (250, 246, 238), "c": (92, 50, 28), "g": (54, 140, 66), "s": (206, 210, 216)}, "chocolat_chaud")
 pixels(["................", "....ppppp.......", "...pppppppp.....", "...pkkkkpppp....", "...ppppppkpp....", "...pkkpkkkpp....",
         "...pppppppppp...", "...pkkkkpkkpp...", "....pppppppp....", "....pkkpkkrp....", "....ppppprrr....", "....pkkkprrp....",
         ".....ppppppp....", ".....pp.ppp.....", "................", "................"],
@@ -87,3 +91,22 @@ pixels(["................", "..........kkk...", ".........krrrk..", "........krk
         ".........krrdk..", "........krrkk...", ".......krdk.....", "......krdk......", ".....krdk.......", "....krdkk.......",
         "...krdkrk.......", "..krdkkk........", "..kkkrk.........", ".....k.........."],
        {"k": (30, 16, 12), "r": (156, 92, 52), "d": (104, 54, 32)}, "cle")
+
+# Jauge de peur : un cœur vide de 23 x 21, puis le même plein, en gris, que le jeu teinte
+def coeur(x, y, serre):
+    u, w = (x - 11) / (8.7 - serre), (11 - y) / (8.7 - serre)
+    return (u * u + w * w - 1) ** 3 - u * u * w ** 3 <= 0
+c = Image.new("RGBA", (64, 32))
+for y in range(21):
+    for x in range(23):
+        if coeur(x, y, 0):
+            dedans = coeur(x, y, 1.1)
+            c.putpixel((x, y), (40, 26, 34, 235) if dedans else (14, 6, 10, 255))
+            if dedans:
+                g = 255 - max(0, x + y - 17) * 7
+                if math.hypot(x - 6.5, y - 6.5) < 1.6:
+                    g = 255
+                else:
+                    g = min(228, g)
+                c.putpixel((x + 32, y), (g, g, g, 255))
+c.save(T / "gui/peur.png")

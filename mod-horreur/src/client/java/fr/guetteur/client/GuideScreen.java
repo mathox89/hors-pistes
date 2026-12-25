@@ -24,10 +24,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
-/** Le livre du veilleur : le jour, la nuit, les quêtes et les crafts, un onglet chacun. */
+/** Le livre du veilleur : le jour, la nuit, la peur, les quêtes et les crafts, un onglet chacun. */
 class GuideScreen extends Screen {
     /** Objets utiles à l'histoire, dans l'ordre où elle les demande. Les autres recettes sont des décorations. */
-    private static final List<String> HISTOIRE = List.of("lampe_torche", "livre_veilleur", "talisman", "lanterne", "sucre_orge", "boule_neige", "petit_sapin", "sapin_noel", "journal",
+    private static final List<String> HISTOIRE = List.of("lampe_torche", "livre_veilleur", "chocolat_chaud", "talisman", "lanterne", "sucre_orge", "boule_neige", "petit_sapin", "sapin_noel", "journal",
             "epee_noel_verte", "epee_noel", "epee_noel_bleue", "epee_noel_or");
     private static final int LARGEUR = 356;
     private static final int HAUTEUR = 204;
@@ -43,7 +43,7 @@ class GuideScreen extends Screen {
     private static final int ENCRE_PALE = 0xFF7A6248;
 
     private enum Onglet {
-        JOUR("jour", "minecraft:clock"), NUIT("nuit", "guetteur:lanterne"), QUETES("quetes", "guetteur:journal"), CRAFTS("crafts", "minecraft:crafting_table");
+        JOUR("jour", "minecraft:clock"), NUIT("nuit", "guetteur:lanterne"), PEUR("peur", "guetteur:chocolat_chaud"), QUETES("quetes", "guetteur:journal"), CRAFTS("crafts", "minecraft:crafting_table");
 
         final String nom;
         final ItemStack icone;
@@ -97,8 +97,9 @@ class GuideScreen extends Screen {
         }
         HISTOIRE.stream().filter(toutes::containsKey).forEach(nom -> this.recettes.put(nom, toutes.remove(nom)));
         this.recettes.putAll(toutes);
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
-                .bounds(this.x + LARGEUR - 62, this.y - 21, 62, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("✕"), b -> onClose())
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(CommonComponents.GUI_DONE))
+                .bounds(this.x + LARGEUR - 22, this.y - 21, 22, 18).build());
     }
 
     @Override
@@ -122,12 +123,20 @@ class GuideScreen extends Screen {
             int haut = this.y - (actif ? 21 : 18);
             g.fill(gauche - 1, haut - 1, gauche + ONGLET + 1, this.y + (actif ? 2 : 0), 0xFF2A0E0C);
             g.fill(gauche, haut, gauche + ONGLET, this.y + (actif ? 2 : 0), actif ? 0xFFEBDDBB : 0xFFB09A74);
-            g.renderItem(o.icone, gauche + 2, haut + 1);
+            if (o == Onglet.PEUR) {
+                g.pose().pushPose();
+                g.pose().translate(gauche + 2, haut + 2, 0);
+                g.pose().scale(0.72F, 0.72F, 1);
+                Jauge.coeur(g, 0, 0, 100);
+                g.pose().popPose();
+            } else {
+                g.renderItem(o.icone, gauche + 2, haut + 1);
+            }
             g.drawString(this.font, Component.translatable("guide.guetteur.onglet." + o.nom), gauche + 20, haut + 6, actif ? ENCRE_ROUGE : ENCRE, false);
         }
     }
 
-    private static final int ONGLET = 68;
+    private static final int ONGLET = 62;
 
     private int gaucheOnglet(Onglet o) {
         return this.x + 2 + o.ordinal() * (ONGLET + 3);
@@ -143,6 +152,7 @@ class GuideScreen extends Screen {
         this.zones.clear();
         switch (onglet) {
             case JOUR, NUIT -> conseils(g);
+            case PEUR -> peur(g);
             case QUETES -> quetes(g);
             case CRAFTS -> crafts(g);
         }
@@ -170,6 +180,30 @@ class GuideScreen extends Screen {
                 int bas = paragraphe(g, Component.translatable("guide.guetteur." + onglet.nom + "." + numero++), gauche + 19, haut, PAGE - 17, ENCRE);
                 haut = Math.max(haut + 18, bas) + 4;
             }
+        }
+    }
+
+    /** Les paliers de la jauge, à gauche ; la crise et de quoi se calmer, à droite. */
+    private void peur(GuiGraphics g) {
+        int gauche = this.x + 10;
+        int haut = titre(g, "peur.titre1", gauche);
+        haut = paragraphe(g, Component.translatable("guide.guetteur.peur.jauge"), gauche, haut, PAGE, ENCRE) + 4;
+        for (int palier : new int[] {15, 30, 50, 60, 80}) {
+            Jauge.coeur(g, gauche, haut, palier);
+            paragraphe(g, Component.translatable("guide.guetteur.peur.palier" + palier), gauche + 28, haut + 1, PAGE - 26, ENCRE);
+            haut += Jauge.HAUTEUR + 2;
+        }
+        gauche = this.x + COLONNE_DROITE;
+        haut = titre(g, "peur.titre2", gauche);
+        Jauge.coeur(g, gauche, haut + 6, 100);
+        haut = paragraphe(g, Component.translatable("guide.guetteur.peur.crise"), gauche + 28, haut, PAGE - 26, ENCRE) + 5;
+        g.drawString(this.font, Component.translatable("guide.guetteur.peur.titre3").withStyle(ChatFormatting.BOLD), gauche, haut, ENCRE_ROUGE, false);
+        haut += 12;
+        int numero = 1;
+        for (String icone : List.of("guetteur:chocolat_chaud", "minecraft:campfire", "minecraft:torch", "guetteur:lampe_torche")) {
+            g.renderItem(pile(icone), gauche - 1, haut);
+            int bas = paragraphe(g, Component.translatable("guide.guetteur.peur.calme" + numero++), gauche + 19, haut, PAGE - 17, ENCRE);
+            haut = Math.max(haut + 16, bas) + 2;
         }
     }
 

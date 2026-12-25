@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{ "item": "minecraft:bowl" }, { "item": "minecraft:cookie" }, { "item": "minecraft:cookie" }, { "item": "minecraft:snowball" }],
+  "result": { "id": "guetteur:chocolat_chaud", "count": 1 }
+}

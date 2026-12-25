@@ -27,6 +27,7 @@ public class GuideItem extends Item {
         if (!joueur.getAttachedOrElse(Guetteur.GUIDE_RECU, false)) {
             joueur.setAttached(Guetteur.GUIDE_RECU, true);
             Histoire.donner(joueur, new ItemStack(Guetteur.GUIDE));
+            Histoire.donner(joueur, new ItemStack(Guetteur.CHOCOLAT, 2));
             joueur.sendSystemMessage(Component.translatable("item.guetteur.livre_veilleur.recu").withStyle(ChatFormatting.GOLD));
         }
     }

@@ -17,8 +17,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -109,12 +111,15 @@ public final class GestionPeur {
         for (ServerPlayer joueur : monde.players()) {
             if (joueur.isAlive()) {
                 chaqueSeconde(monde, joueur);
+            } else {
+                Panique.arreter(joueur);
             }
         }
     }
 
     private static void chaqueSeconde(ServerLevel monde, ServerPlayer joueur) {
         if (joueur.isCreative() || joueur.isSpectator() || monde.getDifficulty() == Difficulty.PEACEFUL) {
+            Panique.arreter(joueur);
             definir(joueur, 0);
             Histoire.montrerObjectif(joueur);
             return;
@@ -122,6 +127,7 @@ public final class GestionPeur {
         Renouveau.chaqueSeconde(monde, joueur);
         if (Renouveau.paisible(joueur) && !Histoire.epreuve(joueur)) {
             // Chez lui, dans un village libéré : la peur retombe et rien ne vient.
+            Panique.arreter(joueur);
             definir(joueur, lire(joueur) - 3);
             LampeItem.offrir(joueur);
             GuideItem.offrir(joueur);
@@ -133,10 +139,16 @@ public final class GestionPeur {
         int phase = phase(joueur);
         int peur = lire(joueur);
         int lumiere = monde.getMaxLocalRawBrightness(BlockPos.containing(joueur.getEyePosition()));
-        if (lumiere <= LUMIERE_SOMBRE) {
-            peur += TalismanItem.proteger(joueur, 1) ? -1 : 1;
-        } else if (lumiere >= LUMIERE_SURE) {
-            peur -= 2;
+        if (!Panique.enCrise(joueur)) {
+            int calme = calme(monde, joueur, lumiere);
+            if (calme > 0) {
+                peur -= calme;
+            } else if (lumiere <= LUMIERE_SOMBRE) {
+                peur += TalismanItem.proteger(joueur, 1) ? -1 : frisson(joueur);
+            }
+            if (Panique.enRepit(joueur)) {
+                peur = Math.min(peur, Panique.PLAFOND);
+            }
         }
         definir(joueur, peur);
         peur = lire(joueur);
@@ -146,7 +158,11 @@ public final class GestionPeur {
         Histoire.chaqueSeconde(monde, joueur);
         Histoire.montrerObjectif(joueur);
         if (Histoire.epreuve(joueur)) {
+            Panique.arreter(joueur);
             return; // Elle a sa propre mise en scène.
+        }
+        if (Panique.chaqueSeconde(monde, joueur, !Grotte.dedans(joueur) && !Montagne.chercheVillage(joueur))) {
+            return; // Rien d'autre n'arrive pendant la crise.
         }
         if (Grotte.chaqueSeconde(monde, joueur)) {
             return;
@@ -189,6 +205,54 @@ public final class GestionPeur {
             // Celle que l'histoire attend passe toujours en premier.
             if (attendue == null || !monde.isNight()) {
                 faireApparaitre(joueur, Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL)), 12, 26, 7, phase);
+            }
+        }
+    }
+
+    /** Ce que le joueur perd de peur en une seconde grâce à ce qui l'entoure ; 0 si rien ne le rassure. */
+    private static int calme(ServerLevel monde, ServerPlayer joueur, int lumiere) {
+        BlockPos ici = joueur.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(ici.offset(-4, -2, -4), ici.offset(4, 2, 4))) {
+            if (CampfireBlock.isLitCampfire(monde.getBlockState(pos))) {
+                return 4;
+            }
+        }
+        if (!monde.getEntitiesOfClass(LivingEntity.class, joueur.getBoundingBox().inflate(6), e -> e.isAlive() && (e instanceof Villager || e instanceof HabitantEntity)).isEmpty()) {
+            return 3;
+        }
+        return lumiere >= LUMIERE_SURE ? 2 : 0;
+    }
+
+    /** Ce qu'il gagne de peur en une seconde dans le noir : moins en Facile, et moitié moins lampe torche en main. */
+    private static int frisson(ServerPlayer joueur) {
+        float dose = Niveau.de(joueur.level()).peur * (LampeItem.eclaire(joueur) ? 0.5F : 1);
+        return (int) (dose + joueur.getRandom().nextFloat());
+    }
+
+    /** À la fin d'une crise de panique, un vrai monstre est là, dans le dos du joueur. */
+    static void surgirDerriere(ServerPlayer joueur) {
+        if (dejaPresent(joueur)) {
+            return;
+        }
+        ServerLevel monde = joueur.serverLevel();
+        RandomSource hasard = joueur.getRandom();
+        Creature attendue = monde.isNight() && Histoire.indice(joueur) == null ? Histoire.attendue(joueur) : null;
+        int phase = Math.max(1, phase(joueur));
+        Creature creature = attendue != null ? attendue : Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL));
+        for (int essai = 0; essai < 60; essai++) {
+            // De plus en plus loin du dos quand la place manque.
+            double angle = Math.toRadians(joueur.getYRot() - 90 + (hasard.nextDouble() - 0.5) * (50 + essai * 4));
+            double distance = 6 + hasard.nextDouble() * 5;
+            BlockPos colonne = BlockPos.containing(joueur.getX() + Math.cos(angle) * distance, joueur.getY() + 3, joueur.getZ() + Math.sin(angle) * distance);
+            for (int dy = 0; dy < 7; dy++) {
+                BlockPos pos = colonne.below(dy);
+                if (monde.isLoaded(pos) && placeLibre(monde, pos) && !(monde.isDay() && monde.canSeeSky(pos))) {
+                    RodeurEntity rodeur = creature.type().create(monde);
+                    if (rodeur != null && monde.addFreshEntity(creer(rodeur, joueur, pos, phase))) {
+                        sursauter(joueur, rodeur);
+                    }
+                    return;
+                }
             }
         }
     }
