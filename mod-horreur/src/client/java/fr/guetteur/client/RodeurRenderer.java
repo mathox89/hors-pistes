@@ -76,10 +76,11 @@ public class RodeurRenderer<T extends Mob> extends MobRenderer<T, RodeurModel<T>
     }
 
     private static RenderType creerPeau(ResourceLocation texture) {
+        TextureFine.inscrire(texture);
         return RenderType.create("guetteur_peau", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 18, true, false,
                 RenderType.CompositeState.builder()
                         .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
-                        .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, true, true))
                         .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
                         .setCullState(RenderStateShard.NO_CULL)
                         .setLightmapState(RenderStateShard.LIGHTMAP)

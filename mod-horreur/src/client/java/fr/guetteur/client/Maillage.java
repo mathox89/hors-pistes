@@ -17,7 +17,10 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-/** Corps sculpté par {@code outils/creatures.py} : des os emboîtés, chacun portant sa surface. */
+/**
+ * Corps sculpté : des os emboîtés. Ceux de {@code outils/creatures.py} portent chacun leur surface rigide ;
+ * ceux de {@code outils/corps} partagent une {@link Peau} d'un seul tenant, qui se plie avec eux.
+ */
 public final class Maillage {
     /** Listes de faces d'un os, dans l'ordre du fichier. */
     public static final int COMPLET = 0;
@@ -25,30 +28,42 @@ public final class Maillage {
     public static final int YEUX = 2;
 
     private static final int TAILLE_SOMMET = 8;
+    /** En tête des fichiers à peau souple, à la place du nombre d'os. */
+    private static final int SOUPLE = -2;
 
     private final Map<String, Os> os = new LinkedHashMap<>();
     private final Os racine;
-    /** Sommets transformés de l'os en cours : position puis normale. */
+    /** Sommets transformés de l'os en cours, ou de la peau entière : position puis normale. */
     private final float[] tampon;
+    private final Peau peau;
 
     private Maillage(DataInputStream f) throws IOException {
         int nombre = f.readInt();
+        boolean souple = nombre == SOUPLE;
+        if (souple) {
+            nombre = f.readInt();
+        }
         int maximum = 0;
         Os premier = null;
         for (int i = 0; i < nombre; i++) {
             String nom = f.readUTF();
             Os parent = this.os.get(f.readUTF());
-            Os o = new Os(f);
+            Os o = new Os(f, !souple);
+            o.rang = i;
+            o.parent = parent;
             this.os.put(nom, o);
             if (parent == null) {
                 premier = o;
             } else {
                 parent.enfants.add(o);
             }
-            maximum = Math.max(maximum, o.sommets[COMPLET].length / TAILLE_SOMMET);
+            if (!souple) {
+                maximum = Math.max(maximum, o.sommets[COMPLET].length / TAILLE_SOMMET);
+            }
         }
         this.racine = premier;
-        this.tampon = new float[maximum * 6];
+        this.peau = souple ? new Peau(f, this.os.values()) : null;
+        this.tampon = new float[(souple ? this.peau.maximum() : maximum) * 6];
     }
 
     public static Maillage charger(ResourceManager ressources, String nom) {
@@ -68,6 +83,11 @@ public final class Maillage {
     }
 
     public void dessiner(PoseStack pose, VertexConsumer sortie, int liste, int lumiere, int teinte, int couleur) {
+        if (this.peau != null) {
+            this.peau.plier(this.os.values(), pose.last(), liste, this.tampon);
+            this.peau.dessiner(sortie, liste, this.tampon, lumiere, teinte, couleur);
+            return;
+        }
         dessiner(this.racine, pose, sortie, liste, lumiere, teinte, couleur);
     }
 
@@ -120,6 +140,8 @@ public final class Maillage {
         private final float[][] sommets = new float[3][];
         private final int[][] faces = new int[3][];
         private final List<Os> enfants = new ArrayList<>();
+        private Os parent;
+        private int rang;
         public float x;
         public float y;
         public float z;
@@ -127,9 +149,13 @@ public final class Maillage {
         public float yRot;
         public float zRot;
 
-        private Os(DataInputStream f) throws IOException {
+        private Os(DataInputStream f, boolean surface) throws IOException {
             for (int i = 0; i < 6; i++) {
                 this.repos[i] = f.readFloat();
+            }
+            reinitialiser();
+            if (!surface) {
+                return;
             }
             float[] tous = new float[f.readInt() * TAILLE_SOMMET];
             for (int i = 0; i < tous.length; i++) {
@@ -145,7 +171,6 @@ public final class Maillage {
                     this.sommets[l] = extraire(tous, this.faces[l]);
                 }
             }
-            reinitialiser();
         }
 
         /** Ne garde que les sommets utiles à ces faces, qui sont renumérotées. */
@@ -162,6 +187,25 @@ public final class Maillage {
                 faces[i] = numeros[s] - 1;
             }
             return Arrays.copyOf(gardes, nombre * TAILLE_SOMMET);
+        }
+
+        /** Oublie la pose sculptée : les modèles partent d'os droits, comme ceux du jeu. */
+        void redresser() {
+            this.repos[3] = 0;
+            this.repos[4] = 0;
+            this.repos[5] = 0;
+            reinitialiser();
+        }
+
+        /** Matrice de l'os dans le repère du corps ; celle du parent doit être à jour dans {@code toutes}. */
+        void placer(Matrix4f[] toutes) {
+            Matrix4f m = toutes[this.rang];
+            if (this.parent == null) {
+                m.identity();
+            } else {
+                m.set(toutes[this.parent.rang]);
+            }
+            m.translate(this.x / 16, this.y / 16, this.z / 16).rotateZYX(this.zRot, this.yRot, this.xRot);
         }
 
         private void reinitialiser() {

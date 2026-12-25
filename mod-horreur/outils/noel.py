@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image
 
 import creatures as K
-from creatures import (SORTIE, Creature, anneau, bourrelet, bruit, catmull, chair, cuir, dent, fbm, feutre, griffe, laiton,
-                       langue, meche_noire, meche_propre, meler, oeil_blanc, oeil_rouge, peau_livide, quads, rampe, sang, squelette, uni, veines, yeux)
+from creatures import (SORTIE, Creature, anneau, bourrelet, bruit, cuir, fbm, griffe, laiton, meche_propre, meler,
+                       quads, rampe, sang, squelette, uni)
 
 
 # ---------------------------------------------------------------- Matières
@@ -38,13 +38,9 @@ def tissu(base, graine=310, sale=0.0):
 
 
 peau_douce = matiere((226, 172, 146), 14, 1.2, 320, (222, 128, 112), relief=0.25)
-peau_agee = matiere((224, 176, 152), 20, 1.0, 322, (214, 126, 112), (0.6, 2.6, 0.6), 0.45)
 vert = tissu((26, 92, 44))
 rouge = tissu((164, 24, 30), 314)
 blanc = tissu((226, 220, 208), 318)
-vert_sale = tissu((30, 58, 34), 311, 0.12)
-rouge_sale = tissu((96, 16, 18), 315, 0.12)
-blanc_sale = tissu((168, 156, 136), 319, 0.2)
 peluche = matiere((240, 238, 232), 34, 2.6, 330, relief=1.3)
 pelage_renne = matiere((112, 82, 60), 34, 3.4, 340, (72, 52, 40), (1, 1, 0.35), 1.2)
 pelage_clair = matiere((186, 168, 146), 34, 3.4, 342, (142, 120, 98), (1, 0.4, 1), 1.2)
@@ -199,26 +195,26 @@ def bonnet_pointu(c, mat, bord, y, rx, rz, hauteur, penche, pompon=laiton):
     c.boule("tete", (penche * 1.72, y - hauteur * 0.72, 3.3), (0.6,) * 3, pompon, 10, 8)
 
 
-def membres_lutin(c, haut, bas, peau, horreur):
+def membres_lutin(c, haut, bas, peau):
     for nom, k in (("droit", -1), ("gauche", 1)):
         c.tube("bras_" + nom, [(0, -0.5, 0), (0, 1.5, 0), (0, 3.6, 0)], [1.0, 0.9, 0.8], haut, 11, 4, relief=0.12)
         c.tube("avant_bras_" + nom, [(0, 0, 0), (0, 1.4, 0), (0, 2.7, 0)], [0.8, 0.85, 1.0], haut, 11, 4, relief=0.12)
-        c.tube("avant_bras_" + nom, anneau(0.95, 0.95, 2.7, 10), [0.26] * 11, blanc_sale if horreur else peluche, 7, 2)
+        c.tube("avant_bras_" + nom, anneau(0.95, 0.95, 2.7, 10), [0.26] * 11, peluche, 7, 2)
         c.tube("avant_bras_" + nom, [(0, 2.4, 0), (0, 3.4, 0)], [0.55, 0.5], peau, 9, 2)
-        c.main("main_" + nom, k, 0.72 if horreur else 0.5, peau, 4.6 if horreur else 2.6, griffes=horreur)
+        c.main("main_" + nom, k, 0.5, peau, 2.6, griffes=False)
         c.tube("cuisse_" + nom, [(0, -0.6, 0), (0, 1.6, 0), (0, 3.6, 0)], [1.25, 1.05, 0.85], bas, 12, 4, relief=0.12)
-        c.tube("tibia_" + nom, [(0, -0.2, 0), (0, 1.6, 0), (0, 3.4, 0)], [0.85, 0.8, 0.75], blanc_sale if horreur else blanc, 11, 4)
+        c.tube("tibia_" + nom, [(0, -0.2, 0), (0, 1.6, 0), (0, 3.4, 0)], [0.85, 0.8, 0.75], blanc, 11, 4)
         for j in range(3):  # chaussettes rayées
-            c.tube("tibia_" + nom, anneau(0.8, 0.8, 0.5 + j * 0.95, 10), [(0.1, 0.24)] * 11, rouge_sale if horreur else rouge, 6, 2)
+            c.tube("tibia_" + nom, anneau(0.8, 0.8, 0.5 + j * 0.95, 10), [(0.1, 0.24)] * 11, rouge, 6, 2)
         c.tube("pied_" + nom, [(0, 0.2, 1.1), (0, 0.35, 0), (0, 0.55, -1.6), (0, 0.2, -2.9), (0, -0.9, -3.4), (0, -1.3, -2.8)],
                [(0.75, 0.6), (0.95, 0.85), (0.9, 0.65), (0.55, 0.45), 0.28, 0.1], haut, 11, 5, relief=0.06)
         c.boule("pied_" + nom, (0, -1.35, -2.7), (0.34,) * 3, laiton, 8, 6)
 
 
-def lutin(horreur):
-    c = Creature("lutin_horreur" if horreur else "lutin", 77)
+def lutin():
+    c = Creature("lutin", 77)
     squelette(c, 16, 0, (0, -7, -0.2), (2.4, -5.8, 0), 3.4, 3.2, 1.15, 3.6, 3.2, (0, -1.0, 0.3))
-    H, B, P = (vert_sale, rouge_sale, peau_livide) if horreur else (vert, rouge, peau_douce)
+    H, B, P = vert, rouge, peau_douce
     c.tube("bassin", [(0, -1.2, 0), (0, 0, 0), (0, 1.4, 0)], [(2.1, 1.8), (2.3, 2.0), (1.6, 1.4)], B, 16, 4, relief=0.15)
     c.tube("torse", [(0, 1.7, 0), (0, 0.4, 0), (0, -2.4, -0.1), (0, -5.2, 0), (0, -6.6, 0)], [(2.9, 2.5), (2.4, 2.1), (2.25, 1.95), (2.3, 1.75), (1.0, 0.95)], H, 20, 6, relief=0.2, freq=0.8)
     c.tube("torse", anneau(2.5, 2.2, 0.0, 14), [(0.2, 0.5)] * 15, cuir, 7, 2)
@@ -231,116 +227,28 @@ def lutin(horreur):
     for i in range(3):
         c.boule("torse", (0, -4.6 + i * 1.5, -2.0), (0.27, 0.27, 0.16), or_, 8, 6, partage="bouton")
     c.tube("torse", [(0, -6, 0), (0, -7.4, -0.1)], [0.8, 0.8], P, 10, 2)
-    relief_yeux = [((k * 1.15, -3.4, -2.7), 0.75, -0.95 if horreur else -0.3) for k in (-1, 1)]
-    joues = [((k * 1.7, -2.3, -2.1), 0.9, 0.35 if not horreur else -0.45) for k in (-1, 1)] + [((0, -2.7, -3.0), 0.5, 0.75), ((0, -2.4, -3.5), 0.4, 0.4)]
-    noir = [((k * 1.15, -3.4, -2.2), 0.95, (6, 3, 4), 1.0) for k in (-1, 1)] + [((k * 1.2 + d, -2.5 + j * 0.35, -2.8), 0.2, (40, 4, 8), 0.9) for k in (-1, 1) for d in (-0.2, 0.25) for j in range(6)]
+    relief_yeux = [((k * 1.15, -3.4, -2.7), 0.75, -0.3) for k in (-1, 1)]
+    joues = [((k * 1.7, -2.3, -2.1), 0.9, 0.35) for k in (-1, 1)] + [((0, -2.7, -3.0), 0.5, 0.75), ((0, -2.4, -3.5), 0.4, 0.4)]
     rose = [((k * 1.75, -2.2, -2.5), 0.9, (232, 104, 96), 0.6) for k in (-1, 1)] + [((0, -2.4, -3.8), 0.6, (226, 110, 96), 0.5)]
     c.boule("tete", (0, -3.2, -0.1), (2.7, 3.0, 2.6), P, 44, 32, relief_yeux + joues, 0.08, 1.2, plancher=-1.1, finesse=2.6,
-            taches=noir + [((0, -1.0, -0.8), 2.2, (40, 4, 8), 1)] if horreur else rose)
+            taches=rose)
     for k in (-1, 1):
         c.tube("tete", [(k * 2.3, -3.2, 0.1), (k * 4.0, -3.9, 0.5), (k * 5.4, -5.2, 0.9)], [(0.45, 0.9), (0.35, 0.85), 0.05], P, 10, 4, finesse=1.4)
-    if horreur:
-        yeux(c, 1.15, -3.4, -2.05, 0.2, oeil_blanc)
-        c.dents("tete", -1.1, -0.2, 1.75, 2.35, 1, 1.15, 13, 1.35, 0.2)
-        c.boule("machoire", (0, 0.75, -1.0), (1.85, 1.35, 2.0), P, 28, 16, (), 0.1, plafond=0.25, finesse=2, taches=[((0, 0.2, -0.9), 1.9, (46, 4, 8), 1)])
-        c.dents("machoire", 0.3, -0.9, 1.5, 1.75, -1, 1.0, 11, 1.3, 0.18)
-        c.tube("machoire", [(0, 0.3, 0.6), (0.1, 0, -1.2), (0.4, 0.8, -2.9), (0.5, 2.8, -3.3)], [(0.6, 0.25), (0.6, 0.25), (0.45, 0.2), 0.05], langue, 8, 4)
-    else:
-        for k in (-1, 1):
-            c.boule("tete", (k * 1.15, -3.4, -2.05), (0.62, 0.68, 0.5), iris((52, 128, 74)), 20, 14, finesse=3)
-            c.tube("tete", [(k * 0.55, -4.45, -2.6), (k * 1.2, -4.75, -2.5), (k * 1.8, -4.4, -2.1)], [0.1, 0.17, 0.08], meche_rousse, 6, 3)
-        c.boule("machoire", (0, 0.0, -0.8), (1.85, 1.1, 1.75), P, 26, 14, [((0, 0.6, -2.4), 0.7, 0.25)], 0.05, finesse=1.8)
-        c.tube("tete", [(-1.2, -1.75, -2.35), (-0.6, -1.35, -2.75), (0, -1.22, -2.85), (0.6, -1.35, -2.75), (1.2, -1.75, -2.35)], [0.07, 0.13, 0.15, 0.13, 0.07], matiere((172, 58, 56), 10, 1, 382), 6, 3)
-        for _ in range(60):
-            a = c.rng.uniform(-2.6, 2.6)
-            if abs(a) > 0.9:
-                c.meche("tete", (math.sin(a) * 2.5, -4.4, -math.cos(a) * 2.35), (math.sin(a), 0.7, -math.cos(a)), c.rng.uniform(1.4, 2.4), 0.22, meche_rousse, 0.4, 0.25)
-    bonnet_pointu(c, H, blanc_sale if horreur else peluche, -4.9, 2.7, 2.6, 5.6, 1.6)
-    membres_lutin(c, H, B, P, horreur)
+    for k in (-1, 1):
+        c.boule("tete", (k * 1.15, -3.4, -2.05), (0.62, 0.68, 0.5), iris((52, 128, 74)), 20, 14, finesse=3)
+        c.tube("tete", [(k * 0.55, -4.45, -2.6), (k * 1.2, -4.75, -2.5), (k * 1.8, -4.4, -2.1)], [0.1, 0.17, 0.08], meche_rousse, 6, 3)
+    c.boule("machoire", (0, 0.0, -0.8), (1.85, 1.1, 1.75), P, 26, 14, [((0, 0.6, -2.4), 0.7, 0.25)], 0.05, finesse=1.8)
+    c.tube("tete", [(-1.2, -1.75, -2.35), (-0.6, -1.35, -2.75), (0, -1.22, -2.85), (0.6, -1.35, -2.75), (1.2, -1.75, -2.35)], [0.07, 0.13, 0.15, 0.13, 0.07], matiere((172, 58, 56), 10, 1, 382), 6, 3)
+    for _ in range(60):
+        a = c.rng.uniform(-2.6, 2.6)
+        if abs(a) > 0.9:
+            c.meche("tete", (math.sin(a) * 2.5, -4.4, -math.cos(a) * 2.35), (math.sin(a), 0.7, -math.cos(a)), c.rng.uniform(1.4, 2.4), 0.22, meche_rousse, 0.4, 0.25)
+    bonnet_pointu(c, H, peluche, -4.9, 2.7, 2.6, 5.6, 1.6)
+    membres_lutin(c, H, B, P)
     c.exporter()
 
 
 # ---------------------------------------------------------------- Mère Noël
-
-def mere_noel(horreur):
-    c = Creature("mere_noel_horreur" if horreur else "mere_noel", 51)
-    squelette(c, 12, 0, (0, -12.0, -0.6), (3.8, -10.2, 0), 6.2, 5.8, 1.8, 5.2, 5.2, (0, -1.7, 0.4))
-    R, W, P = (rouge_sale, blanc_sale, peau_livide) if horreur else (rouge, blanc, peau_agee)
-    c.tube("bassin", [(0, -2.0, 0), (0, 1, 0), (0, 5, 0), (0, 9.6, 0)], [(4.2, 3.6), (4.9, 4.4), (5.8, 5.3), (6.9, 6.3)], R, 30, 6, relief=0.55, freq=0.45)
-    bourrelet(c, "bassin", anneau(6.9, 6.3, 9.7, 14), 0.6, 40, W if horreur else peluche)
-    c.boule("bassin", (0, 8.6, 0), (6.4, 0.5, 5.8), cuir, 14, 5)
-    c.tube("torse", [(0, 0, 0), (0, -2.4, 0), (0, -6.5, -0.4), (0, -9.4, -0.1), (0, -11.2, 0)], [(4.3, 3.7), (4.0, 3.4), (4.3, 3.9), (3.9, 3.0), (1.5, 1.4)], R, 24, 6, relief=0.3)
-    # Tablier brodé et châle
-    n, m = 15, 13
-    U, V = np.meshgrid(np.linspace(-0.85, 0.85, n), np.linspace(0, 1, m))
-    ry = -2.2 + V * 10.6
-    rx = np.interp(ry, [-2.2, 1, 5, 9.6], [4.35, 5.1, 6.0, 7.1])
-    tab = np.dstack([np.sin(U) * rx, ry, -np.cos(U) * rx * 0.93 - 0.35 - 0.12 * np.sin(U * 14)])
-    c.surface("bassin", tab, tab * [0, 1, 0], W, boucle=False, finesse=1.2)
-    c.tube("torse", anneau(4.3, 3.75, -1.8, 16), [(0.25, 0.6)] * 17, W, 8, 2)
-    for k in (-1, 1):
-        c.tube("torse", [(k * 1.4, -11.2, 1.8), (k * 4.3, -9.8, 1.0), (k * 3.9, -7.6, -2.8), (k * 1.0, -5.4, -4.4), (k * 0.4, -2.8, -4.5)], [(1.0, 0.4), (1.7, 0.5), (1.5, 0.45), (0.9, 0.35), (1.3, 0.2)], W, 10, 5, relief=0.25, freq=1.2)
-    c.boule("torse", (0, -5.8, -4.7), (0.6, 0.6, 0.3), or_, 10, 7)
-    c.tube("torse", [(0, -10.8, 0), (0, -12.8, -0.4)], [1.25, 1.25], P, 12, 3)
-    e = 1.0
-    orb = [((k * 1.35, -4.6, -3.2), 0.85, -1.25 if horreur else -0.35) for k in (-1, 1)]
-    vis = orb + [((k * 2.1, -3.1, -2.6), 1.1, 0.4 if not horreur else -0.6) for k in (-1, 1)] + [((0, -3.7, -3.6), 0.6, 0.7), ((0, -3.3, -4.0), 0.45, 0.4)]
-    noir = [((k * 1.35, -4.6, -2.5), 1.05, (6, 3, 4), 1.0) for k in (-1, 1)] + [((k * 1.4 + d, -3.5 + j * 0.4, -3.4), 0.24, (52, 4, 8), 0.9) for k in (-1, 1) for d in (-0.3, 0.3) for j in range(6)]
-    rose = [((k * 2.1, -3.0, -2.9), 1.0, (232, 108, 100), 0.5) for k in (-1, 1)]
-    c.boule("tete", (0, -4.4, -0.2), (3.2, 3.7, 3.2), P, 50, 36, vis, 0.12, 1.1, plancher=-1.9, finesse=2.5, taches=noir + [((0, -1.8, -1.0), 2.7, (44, 4, 8), 1)] if horreur else rose)
-    for k in (-1, 1):
-        c.boule("tete", (k * 3.2, -4.3, 0.2), (0.4, 0.9, 0.6), P, 10, 8)
-        # Lunettes rondes
-        c.tube("tete", [(k * 1.4 + math.sin(a) * 0.98, -4.5 + math.cos(a) * 0.98, -3.65 + 0.12 * abs(math.sin(a))) for a in np.linspace(0, 2 * math.pi, 15)], [0.09] * 15, or_, 5, 2)
-        c.tube("tete", [(k * 2.35, -4.6, -3.5), (k * 3.1, -4.7, -1.8), (k * 3.3, -4.6, 0.1)], [0.08] * 3, or_, 5, 2)
-    c.tube("tete", [(-0.45, -4.6, -3.7), (0, -4.8, -3.85), (0.45, -4.6, -3.7)], [0.08] * 3, or_, 5, 2)
-    if horreur:
-        yeux(c, 1.35, -4.6, -2.55, 0.24, oeil_blanc)
-        c.dents("tete", -1.9, -0.3, 2.1, 2.9, 1, 1.5, 15, 1.35, 0.26)
-        c.boule("machoire", (0, 1.0, -1.4), (2.3, 1.8, 2.7), P, 32, 18, (), 0.14, plafond=0.3, finesse=1.9, taches=[((0, 0.3, -1.2), 2.5, (46, 4, 8), 1)])
-        c.dents("machoire", 0.35, -1.3, 1.85, 2.35, -1, 1.35, 13, 1.3, 0.24)
-        for k in (-1, 1):
-            for j in range(3):
-                c.tube("machoire", [(k * 2.3, -0.6, 0.2 - j * 0.7), (k * 2.0, 0.3, -0.2 - j * 0.7), (k * 2.15, 1.1, -0.3 - j * 0.7)], [0.22, 0.08, 0.2], P, 6, 3)
-    else:
-        for k in (-1, 1):
-            c.boule("tete", (k * 1.35, -4.55, -2.65), (0.58, 0.6, 0.45), iris((72, 108, 150)), 20, 14, finesse=3)
-        c.boule("machoire", (0, 0.1, -1.1), (2.3, 1.4, 2.3), P, 28, 16, [((0, 0.9, -3.2), 0.9, 0.3)], 0.08, finesse=1.7)
-        c.tube("tete", [(-1.1, -2.35, -3.0), (-0.5, -2.0, -3.4), (0, -1.9, -3.5), (0.5, -2.0, -3.4), (1.1, -2.35, -3.0)], [0.08, 0.15, 0.18, 0.15, 0.08], matiere((178, 66, 66), 10, 1, 384), 6, 3)
-    # Cheveux gris et chignon
-    for _ in range(220 if horreur else 60):
-        a = c.rng.uniform(-math.pi, math.pi)
-        if abs(a) < (0.7 if horreur else 0.35):
-            continue
-        y = c.rng.uniform(-7.9, -5.6 if abs(a) < 1.4 else -3.4)
-        r = math.sqrt(max(0.02, 1 - ((y + 4.4) / 3.75) ** 2))
-        p = (math.sin(a) * 3.25 * r, y, -0.2 - math.cos(a) * 3.25 * r)
-        if horreur:
-            c.meche("tete", p, (math.sin(a), 0.2, -math.cos(a) * 0.6), c.rng.uniform(3, 9), 0.15, K.meche_blanche, 0.6, 0.4)
-        else:
-            c.meche("tete", p, (math.sin(a) * 0.1 - math.copysign(0.25, a), -0.45, 1.0), c.rng.uniform(1.0, 1.6), 0.22, meche_propre, 0.02, 0.1)
-    c.boule("tete", (0, -5.1, 0.75), (3.42, 3.55, 3.3), meche_mat, 28, 20, relief=0.22, freq=1.6, plancher=-3.4)
-    if not horreur:
-        c.boule("tete", (0, -8.2, 1.6), (1.6, 1.4, 1.6), meche_mat, 16, 12, relief=0.25, freq=1.4)
-        for i in range(3):
-            c.boule("tete", (0.9 + (i % 2) * 0.4, -7.6 - (i > 0) * 0.4, 0.2 - i * 0.3), (0.3,) * 3, verre((190, 20, 30)), 9, 7, partage="houx")
-        for k in (-1, 1):
-            c.tube("tete", [(0.9, -7.7, 0.1), (0.9 + k * 0.8, -8.2, -0.3), (0.9 + k * 1.7, -8.2, 0)], [(0.1, 0.1), (0.5, 0.12), 0.04], mousse_verte, 7, 3)
-    for nom, k in (("droit", -1), ("gauche", 1)):
-        c.boule("bras_" + nom, (0, 0.2, 0), (1.7, 1.7, 1.7), R, 14, 10, relief=0.2)
-        c.tube("bras_" + nom, [(0, -0.4, 0), (0, 3, 0), (0, 6.4, 0)], [1.55, 1.4, 1.2], R, 13, 5, relief=0.2)
-        c.tube("avant_bras_" + nom, [(0, 0, 0), (0, 2.6, 0), (0, 4.6, 0)], [1.2, 1.2, 1.1], R, 13, 4, relief=0.2)
-        bourrelet(c, "avant_bras_" + nom, anneau(1.1, 1.1, 4.7, 9), 0.4, 14, W if horreur else peluche)
-        c.tube("avant_bras_" + nom, [(0, 4.2, 0), (0, 6.0, 0)], [0.72, 0.62], P, 10, 3)
-        c.main("main_" + nom, k, 1.0 if horreur else 0.72, P, 4.4 if horreur else 2.7, griffes=horreur)
-        c.tube("cuisse_" + nom, [(0, 0, 0), (0, 5.2, 0)], [1.5, 1.1], W, 10, 3)
-        c.tube("tibia_" + nom, [(0, 0, 0), (0, 5.2, 0)], [1.1, 0.85], W, 10, 3)
-        c.tube("pied_" + nom, [(0, 0.4, 1.3), (0, 0.4, 0), (0, 0.9, -1.9), (0, 1.1, -3.0)], [(0.9, 0.9), (1.15, 1.1), (1.1, 0.7), (0.5, 0.45)], cuir, 11, 4)
-    if horreur:  # rouleau à pâtisserie
-        c.tube("main_droit", [(0.2, 3.4, -5.5), (0.2, 3.4, -5.0), (0.2, 3.4, 3.4), (0.2, 3.4, 3.9)], [0.3, 0.95, 0.95, 0.3], bois_vernis, 12, 3, taches=[((0.2, 3.4, -4), 2.6, (70, 6, 8), 0.9)])
-        c.tube("main_droit", [(0.2, 3.4, -7.4), (0.2, 3.4, -5.2)], [0.42, 0.34], bois_vernis, 9, 2)
-    c.exporter()
-
 
 def meche_mat(p, s, t):
     n = fbm(p, (3.5, 0.9, 3.5), 392, 3)
@@ -954,10 +862,8 @@ def epee(nom, gemme, cuir, teinte):
 
 if __name__ == "__main__":
     renne()
-    for h in (False, True):
-        lutin(h)
+    lutin()
     mere_noel_douce()
-    mere_noel(True)
     accessoires()
     decorations()
     for epee_ in EPEES:

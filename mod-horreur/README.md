@@ -247,7 +247,9 @@ Plus aucun monstre du mod ne vient au village, et les lutins ne se transforment 
 ## Compiler
 
 Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/libs/`.
-Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
+Les monstres sont sculptés par `python3 outils/corps/sculpter.py` (ou suivi de leurs noms) : la forme est décrite dans
+`outils/corps/corps.frag`, avec les mêmes visages que les jumpscares, puis Blender (`pip install bpy`) la réduit et la déplie. La peau
+d'un seul tenant se plie avec les os (`Peau.java`). Il faut aussi numpy, Pillow, Node, Playwright et Chromium.
 Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.py`.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
 Les visages des jumpscares sont sculptés et éclairés par `outils/visages/visage.frag`, un programme de rendu 3D ; `python3 outils/visages/tout.py`

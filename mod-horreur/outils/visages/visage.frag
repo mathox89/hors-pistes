@@ -121,6 +121,9 @@ float crane(vec3 p) {
     float cou = length(vec2(p.x, p.z + .30)) - .40;
     float tendon = caps(q, vec3(.5, -.5, -.2), vec3(.09, -2.2, .16), .07, .06);
     cou = smin(cou, tendon, .1);
+#ifdef CORPS
+    cou = smax(cou, -(p.y + 1.45), .2);
+#endif
     d = smin(d, max(cou, p.y + .3), .2);
 #if QUI == 3 || QUI == 2
     // oreilles pointues
@@ -280,7 +283,9 @@ vec2 scene(vec3 p0) {
         float trou = 1. - smoothstep(.10, .30, abs(p.x + .10 + .08 * sin(p.y * 3.)));   // le visage paraît entre les mèches
         trou = max(trou, .75 * (1. - smoothstep(.0, .12, abs(abs(p.x) - .33))) * smoothstep(-.25, .0, p.y));
         d += trou * .05 * step(0., p.z);
+#ifndef CORPS   // en jeu, de vraies mèches les remplacent
         r = plus(r, d * .55, CHEVEU);
+#endif
         float cal = ell(p - vec3(0., .52, -.18), vec3(.86, .88, 1.0)) + .02 * sin(atan(p.x, p.z) * 90. + 5. * bruit(p * 3.));
         r = plus(r, max(cal, .78 - p.y - .35 * abs(p.x)) * .7, CHEVEU);
     }
@@ -290,13 +295,17 @@ vec2 scene(vec3 p0) {
         r = plus(r, max(cal, .74 - p.y - .55 * abs(p.x)) * .7, CHEVEU);
         float toit = .42 * smoothstep(.45, 1.25, p.y); float d = min(meches(p, 30., .93 - toit, .009, 2.), meches(p, 21., .99 - toit, .010, 7.));
         d += .06 * (1. - smoothstep(.42, .66, abs(p.x))) * step(0., p.z) * step(h1(floor(atan(p.x, p.z + .1) * 30. + .5)), .86);
+#ifndef CORPS
         r = plus(r, max(d, p.y - 1.2) * .55, CHEVEU);
+#endif
         // lunettes rondes, tordues
         vec3 l = vec3(abs(p.x) - .315, p.y - .13 - .05 * p.x, p.z - .90 + .30 * p.x * p.x);
         float m = length(vec2(length(l.xy) - .205, l.z)) - .014;
         m = min(m, caps(vec3(abs(p.x), p.yz), vec3(0., .17, .94), vec3(.12, .16, .90), .012, .012));
         m = min(m, caps(vec3(abs(p.x), p.yz), vec3(.52, .15, .82), vec3(.82, .10, .0), .012, .012));
+#ifndef CORPS
         r = plus(r, m, METAL);
+#endif
     }
 #elif QUI == 1 || QUI == 3
     {
@@ -304,6 +313,9 @@ vec2 scene(vec3 p0) {
         vec3 b = p - vec3(0., .78, -.12); b.yz *= rot(.16);
         float cone = length(vec2(b.x + .12 * b.y * b.y, b.z)) - .88 * (1. - .52 * clamp(b.y, 0., 1.6));
         cone = max(cone, -b.y) + .035 * sin(b.y * 9. + 3. * bruit(p * 2.)) + .012 * fbm3(p * 9.);
+#ifdef CORPS
+        cone = smax(cone, b.y - 1.72, .1);
+#endif
         r = plus(r, cone * .6, FEUTRE);
         float an = atan(b.x, b.z);
         float bo = length(vec2((length(b.xz * vec2(1., .97)) - .87), b.y * .85)) - .135;
@@ -340,7 +352,9 @@ vec2 scene(vec3 p0) {
         float R = .20 * (1. - .75 * t);
         float d = length(k.xz - ax.xz) - R - .014 * sin(k.y * 42.);
         d = max(d, max(-k.y - .15, k.y - 1.15));
+#ifndef CORPS
         r = plus(r, d * .6, CORNE);
+#endif
         // crinière
         float a = atan(p.x, p.z + .2);
         float f = ell(p - vec3(0., .1, -.50), vec3(1.0, 1.25, .80)) + .10 * bruit(vec3(a * 14., p.y * 2.2, 1.)) + .025 * sin(a * 110. + p.y * 9.);
