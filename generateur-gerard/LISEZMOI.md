@@ -4,4 +4,6 @@
 - `mkdir out && python3 audio.py ep/nouvel-an.json` puis `bash fin.sh gerard-nouvel-an-2027 sortie.mp4`
 - Miniature : `node render.js nouvelan gerard-nouvel-an-2027 thumb`
 - Autre épisode : `entrainement` (`bash fin.sh gerard-entrainement sortie.mp4 entrainement`)
+- Vidéo longue horizontale : `mur` (`bash fin.sh gerard-guerre-du-mur sortie.mp4 mur`)
+- Pas terminés : `casque`, `valise`
 - `lib.js` : personnages, objets, effets, textes. `nouvelan.js` : plans de l'épisode.

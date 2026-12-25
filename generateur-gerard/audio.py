@@ -3,7 +3,7 @@ import json,sys,os,re,subprocess,numpy as np
 from piper_tts import PiperVoice,SynthesisConfig
 from scipy.signal import resample_poly,butter,sosfilt
 SR=48000;FPS=30;R=np.random.default_rng(7)
-V={'s':('upmc',1,.93,1.14),'m':('siwis',None,1.02,.88),'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('tom',None,.92,.93)}
+V={'M':('siwis',None,1.0,.74),'t':('upmc',1,1.0,1.1),'s':('upmc',1,.93,1.14),'m':('siwis',None,1.02,.88),'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('siwis',None,.92,1.0)}
 cache={}
 def voice(k):
     m=V[k][0]
@@ -26,12 +26,17 @@ def norm(s):
     s=s.lower().replace('trente','30').replace('vingt-trois heures cinquante-neuf','23h59').replace('deux','2').replace('trois','3')
     return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s))
 def best(k,text):
+    # PRISES : garde chaque réplique déjà enregistrée
+    import pickle,hashlib;os.makedirs('out/prises',exist_ok=True);p='out/prises/'+hashlib.md5(repr((k,text,V.get(k))).encode()).hexdigest()
+    if os.path.exists(p):return pickle.load(open(p,'rb'))
+    r=best0(k,text);pickle.dump(r,open(p,'wb'));return r
+def best0(k,text):
     # garde la prise la mieux comprise par la reconnaissance vocale
     global ASR;import difflib
     if ASR is None:
         import sherpa_onnx;D='../asr/sherpa-onnx-whisper-small/small-';ASR=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=D+'encoder.int8.onnx',decoder=D+'decoder.int8.onnx',tokens=D+'tokens.txt',language='fr',task='transcribe',num_threads=4)
     top=None
-    for _ in range(12 if len(text)<12 else 6):
+    for _ in range(12 if len(text)<12 or k=='M' else 6):
         x,ph=tts(k,text);s=ASR.create_stream();s.accept_waveform(16000,resample_poly(np.pad(x,4800),1,3).astype(np.float32));ASR.decode_stream(s);h=s.result.text
         r=difflib.SequenceMatcher(None,norm(text),norm(h)).ratio()
         if top is None or r>top[0]:top=(r,x,ph,h)
@@ -80,6 +85,33 @@ def sfx(n):
     if n=='crunch':t=T(.32);return bp(R.normal(size=len(t))*(R.random(len(t))>.93),700,6500)*np.exp(-((t-.05)/.09)**2)*3.2
     if n=='thud':t=T(.25);return (sw(130,50,.25)+.4*bp(R.normal(size=len(t)),100,900))*np.exp(-t*16)*.7
     if n=='boom':t=T(1.3);return (sw(95,32,1.3)*1.1+bp(R.normal(size=len(t)),60,1800)*.9)*np.exp(-t*4)*.8
+    if n=='splash':t=T(.8);return bp(R.normal(size=len(t)),500,5200)*np.exp(-t*5)*np.minimum(1,t*50)*.75
+    if n=='glou':t=T(2);y=sum(np.where((t>d)&(t<d+.16),np.sin(2*np.pi*(260*(t-d)+1500*(t-d)**2))*np.sin(np.pi*((t-d)/.16).clip(0,1)),0) for d in np.arange(0,1.8,.17));return y*.42
+    if n=='piqueur':t=T(1.7);return bp(R.normal(size=len(t)),90,2600)*np.exp(-((t*17)%1)*5)*np.minimum(1,(1.7-t)*8)*.95
+    if n=='zap':t=T(.7);return (np.sign(np.sin(2*np.pi*50*t))*.4+bp(R.normal(size=len(t))*(R.random(len(t))>.96),1500,9000)*2)*np.exp(-t*5)*.5
+    if n=='coin':
+        y=np.zeros(int(.6*SR))
+        for d in(0,.24):
+            t=T(.18);f=430-500*t;k=int(d*SR);y[k:k+len(t)]+=bp(np.sign(np.sin(2*np.pi*np.cumsum(f)/SR)),700,2600)*np.sin(np.pi*t/.18)*.5
+        return y
+    if n=='rumble':t=T(3.4);return (np.sin(2*np.pi*np.cumsum(44+5*np.sin(2*np.pi*.8*t))/SR)*.7+np.sin(2*np.pi*88*t)*.3+bp(R.normal(size=len(t)),50,260)*1.2)*np.sin(np.pi*t/3.4)**.7*.75
+    if n=='chime':
+        t=T(2);return sum(np.sin(2*np.pi*f*(t-i*.075))*np.exp(-(t-i*.075).clip(0)*4)*(t>i*.075) for i,f in enumerate((1047,1319,1568,1976,2093,2637,3136)))*.13
+    if n=='sifflet':t=T(2.2);f=420*2**(t/2.2*2.3)*(1+.015*np.sin(2*np.pi*7*t));return np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(1,t*20)*np.minimum(1,(2.2-t)*8)*.22
+    if n=='fanfare':
+        x=np.zeros(int(2.4*SR))
+        for d,q,fs in((0,.16,(523,)),(.18,.16,(523,)),(.36,.16,(523,)),(.54,.5,(659,523)),(1.06,.2,(587,440)),(1.28,1.05,(784,659,523))):
+            t=T(q);y=sum(sum(np.sin(2*np.pi*f*k*t)/k for k in range(1,8)) for f in fs)*np.minimum(1,t*60)*np.minimum(1,(q-t)*14)*.085;i=int(d*SR);x[i:i+len(y)]+=y
+        return x
+    if n=='rain':t=T(4.6);return (bp(R.normal(size=len(t)),900,6500)*.16+bp(R.normal(size=len(t))*(R.random(len(t))>.997),1200,5000)*1.2)*np.minimum(1,t*3)*np.minimum(1,(4.6-t)*2.2)*.26
+    if n=='bell':t=T(1.3);return sum(np.sin(2*np.pi*f*(t-d))*np.exp(-(t-d)*4)*(t>d) for f,d in((988,0),(1976,0),(784,.42),(1568,.42)))*.22
+    if n=='drip':t=T(.28);f=700+1500*np.clip(t/.05,0,1)**2;return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*24)*.55
+    if n=='purr':t=T(1.6);return bp(R.normal(size=len(t)),60,420)*(.5+.5*np.sin(2*np.pi*24*t))*np.sin(np.pi*t/1.6)*.5
+    if n=='birds':
+        t=T(3);y=np.zeros(len(t))
+        for d in(.2,.42,.62,1.5,1.7,2.3):
+            q=T(.13);k=int(d*SR);y[k:k+len(q)]+=np.sin(2*np.pi*np.cumsum(3100+900*np.sin(2*np.pi*13*q))/SR)*np.sin(np.pi*q/.13)*.14
+        return y
     if n=='tick':t=T(.06);return np.sin(2*np.pi*1900*t)*np.exp(-t*110)*.35
     if n=='clang':t=T(.7);return sum(np.sin(2*np.pi*f*t)*np.exp(-t*d) for f,d in((523,6),(1187,8),(2093,11),(3170,14)))*.16+(bp(R.normal(size=len(t)),300,5000)*np.exp(-t*60))*.8
     if n=='crack':t=T(.3);return bp(R.normal(size=len(t))*(R.random(len(t))>.985),900,6000)*np.exp(-t*8)*6
@@ -108,6 +140,19 @@ def music(L):
         if k%2==1:t=T(.04);add(bp(R.normal(size=len(t)),5000,12000)*np.exp(-t*90)*.10)
         i+=1
     return x[:L]
+def calme(L):
+    b=60/74;hz=lambda m:440*2**((m-69)/12);x=np.zeros(L+SR*6);i=0
+    ch=[(45,(60,64,67,71)),(41,(60,64,65,69)),(48,(59,64,67,71)),(43,(59,62,65,69))];mel=[76,0,74,72,0,0,71,0,72,0,0,69,0,67,0,0,76,0,79,76,0,0,74,0,71,0,72,74,0,0,0,0]
+    def piano(f,d,g):t=T(d);return g*sum(np.sin(2*np.pi*f*k*t)*np.exp(-t*(1.6+1.1*k))/k**1.6 for k in(1,2,3,4,5))*np.minimum(1,t*120)
+    while i*b/2*SR<L:
+        k=i%32;c=ch[k//8];p=int(i*b/2*SR)
+        def add(y,o=0):q=p+int(o*SR);x[q:q+len(y)]+=y
+        if k%8==0:add(piano(hz(c[0]),3.2,.5))
+        if k%8==5:add(piano(hz(c[0]+7),1.6,.22))
+        if k%8 in(2,6):[add(piano(hz(m),1.8,.11),j*.018) for j,m in enumerate(c[1])]
+        if mel[k]:add(piano(hz(mel[k]),1.8,.24))
+        i+=1
+    return x[:L]
 def auld(L):
     b=60/126;hz=lambda m:440*2**((m-69)/12);x=np.zeros(L+SR*4)
     M=[(60,1),(65,1.5),(65,.5),(65,1),(69,1),(67,1.5),(65,.5),(67,1),(69,1),(65,1.5),(65,.5),(69,1),(72,1),(74,3),(74,1),(72,1.5),(69,.5),(69,1),(65,1),(67,1.5),(65,.5),(67,1),(69,1),(65,1.5),(62,.5),(62,1),(60,1),(65,3)]
@@ -120,7 +165,9 @@ def auld(L):
     while t*SR<L:
         r=B[(j//4)%8];k=int(t*SR);y=pluck(hz(r-12 if j%4==0 else r),.4,.4) if j%2==0 else sum(pluck(hz(r+o),.25,.1) for o in(12,16,19));x[k:k+len(y)]+=y;t+=b;j+=1
     return x[:L]
-ep=json.load(open(sys.argv[1]));sh=[];vo=[];ev=[];t=0;env={}
+ep=json.load(open(sys.argv[1]));CALME=ep.get('style')=='calme'
+if CALME:V['n']=('tom',None,1.0,.97)
+sh=[];vo=[];ev=[];t=0;env={}
 for s in ep['shots']:
     st=t;t+=s.get('lead',.16);U=[]
     for l in s['say']:
@@ -130,8 +177,8 @@ for s in ep['shots']:
         for r,(w,a,z) in zip(raw,words(clean,ph,x)):
             ws.append({'w':w.strip('.,:!?'),'h':'*' in r,'s':round(t+a,3),'e':round(t+z,3)})
         U.append({'v':k,'s':t,'e':t+len(x)/SR,'w':ws});vo.append((k,t,x));t+=len(x)/SR+(s.get('gap',.17) if l is not s['say'][-1] else .17)
-    t+=s.get('tail',.22);t=round(t*FPS)/FPS
-    for n,u,d in s.get('sfx',[]):ev.append((n,max(0,U[u]['s']+d)))
+    t+=s.get('tail',.22);t=max(t,st+s.get('dur',0));t=round(t*FPS)/FPS
+    for n,u,d in s.get('sfx',[]):ev.append((n,max(0,U[int(u)]['s']+d if not isinstance(u,str) else U[int(u)]['e']+d)))
     sh.append({'s':st,'d':t-st,'u':U})
 L=int(t*SR);v=np.zeros(L+SR);f=np.zeros(L+SR*4)
 for k,p,x in vo:
@@ -139,9 +186,12 @@ for k,p,x in vo:
     e=env.setdefault(k,[0]*(round(t*FPS)+2))
     for j in range(0,len(x),SR//FPS):e[min(len(e)-1,int((p+j/SR)*FPS))]=round(float(min(1,np.sqrt((x[j:j+SR//FPS]**2).mean())/.24)),2)
 for n,p in ev:y=sfx(n);i=int(p*SR);f[i:i+len(y)]+=y
-v,f=v[:L],f[:L];m=music(L)
+v,f=v[:L],f[:L];m=calme(L)*.85 if CALME else music(L)
 if 'auld' in ep:
     q=int(sh[ep['auld']]['s']*SR);m[q:]=auld(L-q)*1.15;m[q-9600:q]*=np.linspace(1,0,9600)
+if 'calme_zone' in ep:
+    q,z=(int(sh[i]['s']*SR) for i in ep['calme_zone']);k=calme(z-q)*.9;k[:4800]*=np.linspace(0,1,4800);k[-4800:]*=np.linspace(1,0,4800);m[q:z]=k
+if 'coupe' in ep:q=int(sh[ep['coupe']]['s']*SR);m[q:]=0;m[q-2400:q]*=np.linspace(1,0,2400)
 duck=np.convolve((np.abs(v)>.02).astype(float),np.ones(9600)/9600,'same').clip(0,1)
 mix=v+f*.55+m*.30*(1-.45*duck);mix[-SR//3:]*=np.linspace(1,0,SR//3)
 from scipy.io import wavfile
