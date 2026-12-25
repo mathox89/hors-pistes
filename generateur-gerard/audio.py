@@ -3,7 +3,7 @@ import json,sys,os,re,subprocess,numpy as np
 from piper_tts import PiperVoice,SynthesisConfig
 from scipy.signal import resample_poly,butter,sosfilt
 SR=48000;FPS=30;R=np.random.default_rng(7)
-V={'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('tom',None,.92,.93)}
+V={'m':('siwis',None,1.02,.88),'n':('tom',None,.88,1.0),'g':('upmc',1,.95,.93),'c':('siwis',None,.9,1.06),'v':('upmc',1,.92,1.12),'p':('tom',None,.92,.93)}
 cache={}
 def voice(k):
     m=V[k][0]
@@ -20,6 +20,23 @@ def tts(k,text):
     x=resample_poly(x,SR//50,int(sr*pitch)//50)
     on=np.where(np.abs(x)>.02)[0];x=x[max(0,on[0]-600):on[-1]+1500]
     return x*.32/np.sqrt((x[np.abs(x)>.02]**2).mean())*.55,ph
+ASR=None
+def norm(s):
+    import unicodedata
+    s=s.lower().replace('trente','30').replace('vingt-trois heures cinquante-neuf','23h59').replace('deux','2').replace('trois','3')
+    return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s))
+def best(k,text):
+    # garde la prise la mieux comprise par la reconnaissance vocale
+    global ASR;import difflib
+    if ASR is None:
+        import sherpa_onnx;D='../asr/sherpa-onnx-whisper-small/small-';ASR=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=D+'encoder.int8.onnx',decoder=D+'decoder.int8.onnx',tokens=D+'tokens.txt',language='fr',task='transcribe',num_threads=4)
+    top=None
+    for _ in range(6):
+        x,ph=tts(k,text);s=ASR.create_stream();s.accept_waveform(16000,resample_poly(np.pad(x,4800),1,3).astype(np.float32));ASR.decode_stream(s);h=s.result.text
+        r=difflib.SequenceMatcher(None,norm(text),norm(h)).ratio()
+        if top is None or r>top[0]:top=(r,x,ph,h)
+        if r>.97:break
+    print(round(top[0],2),text,'->',top[3]);return top[1],top[2]
 def words(text,ph,x):
     toks=[w for w in text.split() if re.search(r'\w',w)]
     # durée proportionnelle aux phonèmes, calée sur les silences réels entre phrases
@@ -59,6 +76,8 @@ def sfx(n):
         for i,(f,d) in enumerate(((233,.24),(220,.24),(208,.24),(196,.7))):
             t=T(d);p=np.cumsum(f*(1+.012*np.sin(2*np.pi*6*t)*(i==3)))/SR;o.append(sum(np.sin(2*np.pi*k*p)/k for k in range(1,9))*np.minimum(1,t*40)*np.minimum(1,(d-t)*18)*.13)
         return np.concatenate(o)
+    if n=='snore':t=T(1.1);return bp(R.normal(size=len(t))*(.5+.5*np.sign(np.sin(2*np.pi*31*t))),120,900)*np.sin(np.pi*t/1.1)**1.5*.7
+    if n=='crunch':t=T(.32);return bp(R.normal(size=len(t))*(R.random(len(t))>.93),700,6500)*np.exp(-((t-.05)/.09)**2)*3.2
     if n=='tick':t=T(.06);return np.sin(2*np.pi*1900*t)*np.exp(-t*110)*.35
     if n=='clang':t=T(.7);return sum(np.sin(2*np.pi*f*t)*np.exp(-t*d) for f,d in((523,6),(1187,8),(2093,11),(3170,14)))*.16+(bp(R.normal(size=len(t)),300,5000)*np.exp(-t*60))*.8
     if n=='crack':t=T(.3);return bp(R.normal(size=len(t))*(R.random(len(t))>.985),900,6000)*np.exp(-t*8)*6
@@ -104,7 +123,7 @@ for s in ep['shots']:
     st=t;t+=s.get('lead',.16);U=[]
     for l in s['say']:
         k,txt=l.split('|');hl=[re.sub(r'\W','',w) for h in re.findall(r'\*(.+?)\*',txt) for w in h.split()]
-        clean=txt.replace('*','');x,ph=tts(k,clean);ws=[]
+        clean=txt.replace('*','');x,ph=best(k,clean);ws=[]
         raw=[w for w in txt.split() if re.search(r'\w',w)];hot=False
         for r,(w,a,z) in zip(raw,words(clean,ph,x)):
             ws.append({'w':w.strip('.,:!?'),'h':'*' in r,'s':round(t+a,3),'e':round(t+z,3)})
