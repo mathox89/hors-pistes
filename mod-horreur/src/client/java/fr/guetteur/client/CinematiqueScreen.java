@@ -4,6 +4,7 @@ import fr.guetteur.CinematiquePayload;
 import fr.guetteur.Sons;
 import java.util.List;
 import net.minecraft.Util;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -106,18 +107,23 @@ public class CinematiqueScreen extends Screen {
         float lisible = Mth.clamp(Math.min((t - 0.7F) / 0.9F, (p.duree - t - 0.2F) / 0.8F), 0, 1);
         int alpha = (int) (lisible * 255);
         if (alpha > 8) {
-            List<FormattedCharSequence> lignes = this.font.split(Component.translatable(texte(i)), Math.min(this.width - 60, 300));
-            float taille = this.width >= 420 ? 1.35F : 1;
-            g.pose().pushPose();
-            g.pose().translate(this.width / 2F, this.height - bande - 12 - lignes.size() * 11 * taille, 0);
-            g.pose().scale(taille, taille, 1);
-            for (int n = 0; n < lignes.size(); n++) {
-                g.drawString(this.font, lignes.get(n), -this.font.width(lignes.get(n)) / 2, n * 11, alpha << 24 | 0xF4EEDF, true);
-            }
-            g.pose().popPose();
+            sousTitre(g, this.font, Component.translatable(texte(i)), this.width, this.height - bande, alpha);
         }
         g.drawString(this.font, Component.translatable("cinematique.guetteur.passer"),
                 this.width - 12 - this.font.width(Component.translatable("cinematique.guetteur.passer")), this.height - 14, 0x80FFFFFF, false);
+    }
+
+    /** Phrase centrée, juste au-dessus de {@code bas}. */
+    static void sousTitre(GuiGraphics g, Font police, Component texte, int largeur, int bas, int alpha) {
+        List<FormattedCharSequence> lignes = police.split(texte, Math.min(largeur - 60, 300));
+        float taille = largeur >= 420 ? 1.35F : 1;
+        g.pose().pushPose();
+        g.pose().translate(largeur / 2F, bas - 12 - lignes.size() * 11 * taille, 0);
+        g.pose().scale(taille, taille, 1);
+        for (int n = 0; n < lignes.size(); n++) {
+            g.drawString(police, lignes.get(n), -police.width(lignes.get(n)) / 2, n * 11, alpha << 24 | 0xF4EEDF, true);
+        }
+        g.pose().popPose();
     }
 
     private String texte(int plan) {
@@ -133,15 +139,18 @@ public class CinematiqueScreen extends Screen {
     private void carton(GuiGraphics g, float s, float t, float voile) {
         Neige.dessiner(g, this.width, this.height, s, 0.75F * voile);
         int alpha = (int) (Mth.clamp(voile, 0, 1) * 255);
-        if (alpha <= 8) {
-            return;
+        if (alpha > 8) {
+            carton(g, this.font, this.width, this.height, alpha);
         }
+    }
+
+    static void carton(GuiGraphics g, Font police, int largeur, int hauteur, int alpha) {
         g.pose().pushPose();
-        g.pose().translate(this.width / 2F, this.height / 2F - 34, 0);
+        g.pose().translate(largeur / 2F, hauteur / 2F - 34, 0);
         g.pose().scale(4, 4, 1);
-        g.drawCenteredString(this.font, Component.translatable("cinematique.guetteur.fin.titre"), 0, 0, alpha << 24 | 0xF0D080);
+        g.drawCenteredString(police, Component.translatable("cinematique.guetteur.fin.titre"), 0, 0, alpha << 24 | 0xF0D080);
         g.pose().popPose();
-        g.drawCenteredString(this.font, Component.translatable("cinematique.guetteur.fin.merci"), this.width / 2, this.height / 2 + 14, alpha << 24 | 0xF4EEDF);
+        g.drawCenteredString(police, Component.translatable("cinematique.guetteur.fin.merci"), largeur / 2, hauteur / 2 + 14, alpha << 24 | 0xF4EEDF);
     }
 
     @Override

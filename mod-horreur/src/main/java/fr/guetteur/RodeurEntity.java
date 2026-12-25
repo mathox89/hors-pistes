@@ -21,6 +21,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -223,6 +225,10 @@ public abstract class RodeurEntity extends Monster {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && this.tickCount % 20 == 1) {
+            this.getAttribute(Attributes.ATTACK_DAMAGE).addOrUpdateTransientModifier(new AttributeModifier(Guetteur.id("niveau"),
+                    Niveau.de(this.level()).force - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
         if (this.gel > 0) {
             this.gel--;
             this.setTicksFrozen(getTicksRequiredToFreeze() + 4);
@@ -523,7 +529,7 @@ public abstract class RodeurEntity extends Monster {
             // Un seul jumpscare par assaut : au-delà, il masquerait le combat.
             if (this.tickCount >= this.prochainJumpscare && joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES)
                     && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
-                this.prochainJumpscare = this.tickCount + DELAI_JUMPSCARE;
+                this.prochainJumpscare = this.tickCount + Math.round(DELAI_JUMPSCARE * Niveau.de(this.level()).repit);
                 ServerPlayNetworking.send(joueur, new JumpscarePayload(visage(), false));
                 // L'image cache l'écran : on ne meurt pas sans rien voir.
                 joueur.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 4, false, false, false));
@@ -541,6 +547,9 @@ public abstract class RodeurEntity extends Monster {
                 disparaitre();
             }
             return false;
+        }
+        if (!this.level().isClientSide && source.getEntity() instanceof ServerPlayer) {
+            degats *= Niveau.de(this.level()).fragilite;
         }
         boolean blesse = super.hurt(source, degats);
         if (blesse && !this.level().isClientSide && this.isAlive() && source.getEntity() instanceof LivingEntity) {

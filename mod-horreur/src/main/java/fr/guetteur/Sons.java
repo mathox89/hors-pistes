@@ -13,6 +13,8 @@ public final class Sons {
     public static final SoundEvent AMBIANCE_JOUR = son("ambiance_jour");
     public static final SoundEvent AMBIANCE_NUIT = son("ambiance_nuit");
     public static final SoundEvent RITUEL = son("rituel");
+    /** L'air de fête du quartier haut, une fois le village libéré. */
+    public static final SoundEvent FETE = son("fete");
     public static final SoundEvent CHAINES = son("chaines");
     public static final SoundEvent GRELOTS = son("grelots");
     /** Le père Noël monstrueux : sa musique, son rire, son souffle et son cri. */

@@ -3,6 +3,7 @@ package fr.guetteur.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.guetteur.CinematiquePayload;
 import fr.guetteur.Decorations;
+import fr.guetteur.Niveau;
 import fr.guetteur.Guetteur;
 import fr.guetteur.JumpscarePayload;
 import fr.guetteur.LampeItem;
@@ -50,6 +51,8 @@ public class GuetteurClient implements ClientModInitializer {
     private static float peurAffichee;
     private static int brume;
     private static float brumeAffichee;
+    /** Difficulté actuelle quand le serveur demande de la choisir, sinon -1. */
+    private static int niveauEnAttente = -1;
     private static boolean brumeConnue;
     private static float pleinAir = 1;
     /** Cinématique à jouer dès que possible ; -1 si aucune. */
@@ -82,7 +85,14 @@ public class GuetteurClient implements ClientModInitializer {
         }));
 
         ItemProperties.register(Guetteur.LAMPE, Guetteur.id("allumee"), (pile, monde, porteur, graine) -> LampeItem.allumee(pile) ? 1 : 0);
-        ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> cinematiqueEnAttente = payload.film());
+        ClientPlayNetworking.registerGlobalReceiver(CinematiquePayload.TYPE, (payload, contexte) -> {
+            if (payload.film() == CinematiquePayload.FIN_GEANT) {
+                contexte.client().setScreen(new EpilogueScreen(contexte.client().level));
+            } else {
+                cinematiqueEnAttente = payload.film();
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(Niveau.Choix.TYPE, (payload, contexte) -> niveauEnAttente = payload.niveau());
 
         UseBlockCallback.EVENT.register((joueur, monde, main, impact) -> monde.isClientSide && !joueur.isCreative() && !joueur.isSpectator()
                 && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
@@ -114,6 +124,7 @@ public class GuetteurClient implements ClientModInitializer {
             Sursaut.arreter();
             brumeConnue = false;
             cinematiqueEnAttente = -1;
+            niveauEnAttente = -1;
             client.execute(Carte::vider);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -121,6 +132,10 @@ public class GuetteurClient implements ClientModInitializer {
             if (cinematiqueEnAttente >= 0 && client.level != null && client.screen == null) {
                 client.setScreen(new CinematiqueScreen(null, cinematiqueEnAttente));
                 cinematiqueEnAttente = -1;
+            }
+            if (niveauEnAttente >= 0 && client.level != null && client.screen == null) {
+                client.setScreen(new NiveauScreen(niveauEnAttente));
+                niveauEnAttente = -1;
             }
             Ambiance.tickClient(client);
             if (client.isPaused()) {
@@ -151,7 +166,7 @@ public class GuetteurClient implements ClientModInitializer {
 
     /** Densité de la brume : 0 absente, 0,5 le brouillard de tous les jours, 1 la purée de pois. */
     public static float brume() {
-        return brumeAffichee * pleinAir;
+        return Minecraft.getInstance().screen instanceof EpilogueScreen ? 0 : brumeAffichee * pleinAir;
     }
 
     /** Ce que la lampe torche du joueur perce de brouillard, de 0 à 1. */

@@ -133,6 +133,37 @@ public class PereNoelEntity extends RodeurEntity {
         }
     }
 
+    /** Le maître de la tanière met plusieurs secondes à s'écrouler. */
+    @Override
+    protected void tickDeath() {
+        if (!gardien()) {
+            super.tickDeath();
+            return;
+        }
+        this.deathTime++;
+        if (!(this.level() instanceof ServerLevel monde) || this.isRemoved()) {
+            return;
+        }
+        if (this.deathTime == 8 || this.deathTime == 42) {
+            this.playSound(this.deathTime == 8 ? Sons.HURLEMENT_NOEL : SoundEvents.RAVAGER_STEP, 3F, 0.6F);
+        }
+        if (this.deathTime == Epilogue.IMPACT) {
+            this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.5F);
+            monde.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()),
+                    this.getX(), this.getY() + 0.2, this.getZ(), 220, 2.4, 0.2, 2.4, 0.2);
+            monde.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.2, this.getZ(), 40, 2.2, 0.1, 2.2, 0.05);
+        }
+        if (this.deathTime >= Epilogue.GLACE) {
+            monde.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 0.6, this.getZ(), 160, 2, 0.5, 2, 0.05);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    /** Ticks écoulés depuis qu'il s'écroule, ou -1. */
+    public float chute(float delta) {
+        return gardien() && this.deathTime > 0 ? this.deathTime + delta : -1;
+    }
+
     /** Pris dans la glace d'Anna, il craque : les coups portent deux fois plus. */
     @Override
     public boolean hurt(DamageSource source, float degats) {
@@ -194,7 +225,7 @@ public class PereNoelEntity extends RodeurEntity {
         this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.5F);
         for (ServerPlayer p : monde.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(RAYON_CHOC, 1, RAYON_CHOC),
                 e -> !e.isSpectator() && e.onGround() && this.distanceTo(e) < RAYON_CHOC)) {
-            if (p.hurt(this.damageSources().mobAttack(this), 7)) {
+            if (p.hurt(this.damageSources().mobAttack(this), 7 * Niveau.de(monde).force)) {
                 Vec3 loin = p.position().subtract(this.position()).multiply(1, 0, 1).normalize();
                 p.setDeltaMovement(loin.x * 0.7, 0.65, loin.z * 0.7);
                 p.hurtMarked = true;
@@ -223,7 +254,7 @@ public class PereNoelEntity extends RodeurEntity {
             Evenements.apres(22 + i * 3, () -> {
                 if (this.isAlive() && monde.isEmptyBlock(depart)) {
                     FallingBlockEntity bloc = FallingBlockEntity.fall(monde, depart, Blocks.PACKED_ICE.defaultBlockState());
-                    bloc.setHurtsEntities(1.2F, 8);
+                    bloc.setHurtsEntities(1.2F * Niveau.de(monde).force, 8);
                     bloc.disableDrop();
                 }
             });

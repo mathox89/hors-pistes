@@ -12,6 +12,8 @@ public class PereNoelGeantModel extends RodeurModel<PereNoelEntity> {
     /** Ses jambes sont deux fois plus longues : il fait deux fois moins de pas. */
     private static final float ENJAMBEE = 0.42F;
 
+    private boolean mourant;
+
     public PereNoelGeantModel(Maillage m) {
         super(m);
     }
@@ -38,9 +40,36 @@ public class PereNoelGeantModel extends RodeurModel<PereNoelEntity> {
         this.brasDroit.haut().zRot = 0.35F;
         this.brasGauche.plier(-0.42F - pas * 0.4F, -0.2F, 0.1F);
         this.brasGauche.haut().zRot = -0.12F;
-        if (e.gardien()) {
+        this.mourant = e.chute(0) > 0;
+        if (this.mourant) {
+            tomber(e.chute(age - (int) age));
+        } else if (e.gardien()) {
             combattre(e, pas, age);
         }
+    }
+
+    /** Il se cambre en hurlant, ses genoux lâchent, puis il s'abat. */
+    private void tomber(float t) {
+        float cambre = Mth.clamp(t / 14, 0, 1);
+        float genoux = Mth.clamp((t - 24) / 18, 0, 1);
+        genoux *= genoux;
+        float mou = Mth.clamp((t - 38) / 20, 0, 1);
+        this.torse.xRot = Mth.lerp(mou, 0.36F - 0.75F * cambre, 0.12F);
+        this.torse.zRot = Mth.sin(t * 0.3F) * 0.07F * (1 - mou);
+        this.tete.xRot = Mth.lerp(mou, -0.55F * cambre, 0.35F);
+        this.machoire.xRot = Mth.lerp(mou, 0.75F * cambre, 0.3F);
+        this.brasDroit.plier(Mth.lerp(mou, -0.5F + 1.0F * cambre, -0.5F), -0.4F, 0);
+        this.brasGauche.plier(Mth.lerp(mou, -0.4F + 1.0F * cambre, -0.9F), -0.3F, 0);
+        this.brasDroit.haut().zRot = 0.35F + 0.35F * cambre;
+        this.brasGauche.haut().zRot = -0.35F - 0.35F * cambre;
+        this.jambeDroite.plier(Mth.lerp(genoux, -0.14F, -0.05F), Mth.lerp(genoux, 0.28F, 1.65F), 0);
+        this.jambeGauche.plier(Mth.lerp(genoux, -0.14F, 0.05F), Mth.lerp(genoux, 0.28F, 1.55F), 0);
+    }
+
+    /** Sans le voile rouge des morts ordinaires : il resterait affiché toute la scène. */
+    @Override
+    public void renderToBuffer(PoseStack pose, VertexConsumer sortie, int lumiere, int teinte, int couleur) {
+        super.renderToBuffer(pose, sortie, lumiere, this.mourant ? OverlayTexture.NO_OVERLAY : teinte, couleur);
     }
 
     /** Les deux mains libres ; quand il va frapper le sol, il se redresse et lève les poings au-dessus de lui. */

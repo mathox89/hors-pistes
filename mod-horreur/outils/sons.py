@@ -191,6 +191,33 @@ def ambiance(nuit):
 
 # ---------------------------------------------------------------- Le père Noël monstrueux
 
+def fete():
+    """« Vive le vent » (1857) joué pour de bon : boîte à musique claire, basse ronde et grelots sur chaque temps."""
+    gamme = dict(C=0, D=2, E=4, F=5, G=7)
+    noire = 0.46
+    x = np.zeros(int(33.5 * F))
+    quand = 0.3
+    joue = 0.0
+    for mot in CHANTS["vive_le_vent"][1].split():
+        n, duree = gamme[mot[0]], float(mot[1:])
+        u = temps(1.8)
+        f = 523.25 * 2 ** (n / 12)
+        cloche = sum(k * np.sin(2 * np.pi * f * r * u) * np.exp(-u * d) for r, k, d in ((1, 1, 2.6), (2, 0.45, 4), (3.01, 0.2, 7), (5.4, 0.08, 14)))
+        poser(x, cloche * np.minimum(1, u / 0.002) * 0.7, quand + joue * noire)
+        joue += duree
+    for k, (a, b, c) in enumerate(((0, 4, 7),) * 3 + ((0, 4, 7),) + ((5, 9, 12), (0, 4, 7), (2, 7, 11), (7, 11, 14)) + ((0, 4, 7),) * 4 + ((5, 9, 12), (0, 4, 7), (7, 11, 14), (0, 4, 7))):
+        for temps_ in range(4):
+            u = temps(0.7)
+            q = quand + (k * 4 + temps_) * noire
+            notes = ((a - 24, 0.5),) if temps_ % 2 == 0 else ((a - 12, 0.13), (b - 12, 0.13), (c - 12, 0.13))
+            for n, force in notes:
+                poser(x, np.sin(2 * np.pi * 523.25 * 2 ** (n / 12) * u) * np.exp(-u * 6) * np.minimum(1, u / 0.006) * force, q)
+            g = filtre(rng.normal(size=int(0.14 * F)), 5000, 11000) * np.exp(-temps(0.14)[:int(0.14 * F)] * 32)
+            poser(x, g * (0.5 if temps_ % 2 == 0 else 0.3), q)
+            poser(x, g * 0.18, q + noire / 2)
+    return reverberer(x[:int(31.5 * F)], 1.4, 0.25, 6000)
+
+
 def voix(hauteur, voyelle, souffle, rauque=0.5):
     """Voix de gorge : bourdon grave et irrégulier passé dans les résonances d'une bouche. {hauteur} et {souffle} varient dans le temps."""
     n = len(hauteur)
@@ -502,6 +529,8 @@ if __name__ == "__main__":
     for nom, nuit in (("ambiance_jour", False), ("ambiance_nuit", True)):
         ecrire(nom, ambiance(nuit), 0.7)
         declares[nom] = {"sounds": [{"name": f"guetteur:{nom}", "stream": True, "volume": 0.3}]}
+    ecrire("fete", fete(), 0.7)
+    declares["fete"] = {"sounds": [{"name": "guetteur:fete", "stream": True, "volume": 0.5}]}
     pere_noel(declares)
     montagne(declares)
     sursauts(declares)

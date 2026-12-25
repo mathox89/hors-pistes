@@ -251,5 +251,15 @@
       "guetteur:joyeux_noel_loin0",
       "guetteur:joyeux_noel_loin1"
     ]
+  },
+  "fete": {
+    "sounds": [
+      {
+        "name": "guetteur:fete",
+        "stream": true,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.guetteur.fete"
   }
 }

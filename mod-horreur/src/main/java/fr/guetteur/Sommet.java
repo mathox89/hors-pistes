@@ -59,7 +59,7 @@ final class Sommet {
     }
 
     /** Vrai si ce monde a été créé avec la mine et le cimetière. */
-    private static boolean bati(ServerLevel monde) {
+    static boolean bati(ServerLevel monde) {
         if (!Route.montagne(monde)) {
             return false;
         }
@@ -259,6 +259,15 @@ final class Sommet {
         }
         // Dans la grande salle, tourner cette page réveille ceux qui y travaillaient.
         Assaut.commencer(joueur, pupitre, 35, Assaut.MINE, j -> Quetes.avancer(j, "histoire.guetteur.registre.1"));
+    }
+
+    /** Remet la glace, pour rejouer la scène. */
+    static void reboucher(ServerLevel monde) {
+        for (BlockPos pos : BlockPos.betweenClosed(9, 234, -128, 11, 238, -121)) {
+            if (monde.isEmptyBlock(pos)) {
+                monde.setBlock(pos, Blocks.BLUE_ICE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
     }
 
     /** La glace qui bouchait la sortie de la tanière éclate. */

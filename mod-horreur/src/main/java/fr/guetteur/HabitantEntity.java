@@ -129,7 +129,7 @@ public abstract class HabitantEntity extends PathfinderMob {
             return null;
         }
         return monde.getNearestPlayer(this.getX(), this.getY(), this.getZ(), PORTEE, j -> j instanceof Player p && !p.isCreative() && !p.isSpectator()
-                && this.hasLineOfSight(p)) instanceof ServerPlayer j ? j : null;
+                && this.hasLineOfSight(p)) instanceof ServerPlayer j && !Renouveau.paisible(j) ? j : null;
     }
 
     private void commencer() {

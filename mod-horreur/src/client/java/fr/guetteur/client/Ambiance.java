@@ -20,6 +20,9 @@ public final class Ambiance extends AbstractTickableSoundInstance {
     private static Ambiance enCours;
     private static boolean creatureProche;
     private static int attente;
+    private static final long DUREE_FETE = 35_000;
+    private static boolean ecoute;
+    private static long finFete;
 
     private final boolean nuit;
     private float niveau;
@@ -39,6 +42,15 @@ public final class Ambiance extends AbstractTickableSoundInstance {
     }
 
     static void tickClient(Minecraft client) {
+        if (!ecoute) {
+            ecoute = true;
+            // L'air de fête du village prend le pas sur la musique de fond.
+            client.getSoundManager().addListener((son, sons, portee) -> {
+                if (son.getLocation().equals(Sons.FETE.getLocation())) {
+                    finFete = System.currentTimeMillis() + DUREE_FETE;
+                }
+            });
+        }
         if (client.level == null) {
             if (enCours != null) {
                 client.getSoundManager().stop(enCours);
@@ -78,7 +90,8 @@ public final class Ambiance extends AbstractTickableSoundInstance {
             return;
         }
         boolean changer = nuit(client) != this.nuit;
-        boolean muet = changer || creatureProche || Carte.rituel() || client.screen instanceof CinematiqueScreen;
+        boolean muet = changer || creatureProche || Carte.rituel() || client.screen instanceof CinematiqueScreen
+                || client.screen instanceof EpilogueScreen || System.currentTimeMillis() < finFete;
         this.niveau = Mth.approach(this.niveau, muet ? 0 : 1, PAS);
         this.volume = this.niveau;
         if (changer && this.niveau == 0) {

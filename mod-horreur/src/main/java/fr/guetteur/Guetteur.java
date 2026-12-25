@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -162,6 +163,14 @@ public class Guetteur implements ModInitializer {
     public static final AttachmentType<Boolean> CINEMATIQUE = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(id("cinematique"));
 
+    /** Sur le monde : la difficulté a été choisie ; le géant est mort et le village revit. */
+    public static final AttachmentType<Boolean> NIVEAU_CHOISI = AttachmentRegistry.createPersistent(id("niveau_choisi"), Codec.BOOL);
+    public static final AttachmentType<Boolean> VILLAGE_LIBRE = AttachmentRegistry.createPersistent(id("village_libre"), Codec.BOOL);
+
+    /** Numéro de {@link Niveau} : 0 facile, 1 normal, 2 cauchemar. */
+    public static final GameRules.Key<GameRules.IntegerValue> NIVEAU = GameRuleRegistry.register(
+            "guetteurNiveau", GameRules.Category.MOBS, GameRuleFactory.createIntRule(1, 0, 2));
+
     public static final GameRules.Key<GameRules.BooleanValue> HISTOIRE = GameRuleRegistry.register(
             "guetteurHistoire", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
@@ -222,6 +231,13 @@ public class Guetteur implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CinematiquePayload.TYPE, CinematiquePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ObjectifPayload.TYPE, ObjectifPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(Niveau.Choix.TYPE, Niveau.Choix.CODEC);
+        PayloadTypeRegistry.playC2S().register(Niveau.Choix.TYPE, Niveau.Choix.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Niveau.Choix.TYPE, (payload, contexte) -> {
+            if (Niveau.peutChoisir(contexte.player())) {
+                annoncerNiveau(contexte.player(), Niveau.numero(payload.niveau()));
+            }
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((connexion, serveur) -> Histoire.oublier(connexion.player));
         ServerPlayConnectionEvents.JOIN.register((connexion, envoi, serveur) -> {
             ServerPlayer joueur = connexion.player;
@@ -230,6 +246,9 @@ public class Guetteur implements ModInitializer {
             joueur.awardRecipes(serveur.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(MOD_ID)).toList());
             if (!joueur.getAttachedOrElse(CINEMATIQUE, false) && joueur.serverLevel().getGameRules().getBoolean(HISTOIRE)) {
                 jouerCinematique(joueur, CinematiquePayload.DEBUT);
+            }
+            if (!serveur.overworld().getAttachedOrElse(NIVEAU_CHOISI, false) && Niveau.peutChoisir(joueur)) {
+                demanderNiveau(joueur);
             }
         });
 
@@ -242,6 +261,7 @@ public class Guetteur implements ModInitializer {
         Evenements.initialiser();
         ServerLifecycleEvents.SERVER_STARTED.register(serveur -> {
             Grotte.vider();
+            Epilogue.oublier();
             if (serveur.getGameRules().getBoolean(GARDER_INVENTAIRE)) {
                 serveur.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, serveur);
             }
@@ -251,6 +271,7 @@ public class Guetteur implements ModInitializer {
         Finale.initialiser();
         Assaut.initialiser();
         Geant.initialiser();
+        Renouveau.initialiser();
         EntitySleepEvents.STOP_SLEEPING.register(GestionPeur::reveil);
         EntitySleepEvents.ALLOW_SLEEPING.register((dormeur, lit) ->
                 dormeur instanceof ServerPlayer joueur && Histoire.troublerSommeil(joueur) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
@@ -304,6 +325,12 @@ public class Guetteur implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("ombre").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
                         .executes(c -> Finale.provoquer(c.getSource().getPlayerOrException()) ? 1 : 0)));
+        var difficulte = Commands.literal("niveau").requires(s -> s.hasPermission(2) || s.getServer() != null && s.getServer().isSingleplayer())
+                .executes(c -> demanderNiveau(c.getSource().getPlayerOrException()));
+        for (Niveau n : Niveau.values()) {
+            difficulte.then(Commands.literal(n.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> annoncerNiveau(c.getSource().getPlayerOrException(), n)));
+        }
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(difficulte));
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> dispatcher.register(
                 Commands.literal("guetteur").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("peur").then(Commands.argument("niveau", IntegerArgumentType.integer(0, 100))
@@ -320,7 +347,11 @@ public class Guetteur implements ModInitializer {
                         }).then(Commands.literal("fin").executes(c -> {
                             jouerFin(c.getSource().getPlayerOrException());
                             return 1;
-                        })))
+                        })).then(Commands.literal("geant").executes(c -> Epilogue.rejouer(c.getSource().getPlayerOrException()) ? 1 : 0)))
+                        .then(Commands.literal("village").executes(c -> {
+                            Renouveau.eveiller(c.getSource().getServer().overworld());
+                            return 1;
+                        }))
                         .then(Commands.literal("histoire").then(Commands.argument("chapitre", IntegerArgumentType.integer(0, Histoire.VRAI_NOEL))
                                 .executes(c -> {
                                     int chapitre = IntegerArgumentType.getInteger(c, "chapitre");
@@ -367,7 +398,20 @@ public class Guetteur implements ModInitializer {
         jouerCinematique(joueur, joueur.getAttachedOrElse(PARDON, true) ? CinematiquePayload.FIN_PARDON : CinematiquePayload.FIN_OMBRE);
     }
 
-    private static void jouerCinematique(ServerPlayer joueur, int film) {
+    private static int demanderNiveau(ServerPlayer joueur) {
+        if (ServerPlayNetworking.canSend(joueur, Niveau.Choix.TYPE)) {
+            ServerPlayNetworking.send(joueur, new Niveau.Choix(Niveau.de(joueur.level()).ordinal()));
+        }
+        return 1;
+    }
+
+    private static int annoncerNiveau(ServerPlayer joueur, Niveau niveau) {
+        Niveau.choisir(joueur, niveau);
+        joueur.sendSystemMessage(Component.translatable("niveau.guetteur.choisi", Component.translatable(niveau.cle())).withStyle(ChatFormatting.GOLD));
+        return 1;
+    }
+
+    static void jouerCinematique(ServerPlayer joueur, int film) {
         if (!ServerPlayNetworking.canSend(joueur, CinematiquePayload.TYPE)) {
             return;
         }

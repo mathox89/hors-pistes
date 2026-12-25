@@ -188,15 +188,34 @@ Les phases avancent avec le temps passé en survie. Elles sont conservées à la
 
 La peur est désactivée en mode créatif, spectateur et paisible.
 
+## La difficulté
+
+Au début de la partie, un écran propose **Facile**, **Normal** ou **Cauchemar**. Sur un serveur, seul un opérateur choisit, pour tout le monde.
+La commande `/niveau` rouvre l'écran à tout moment ; `/niveau facile`, `normal` ou `cauchemar` règle directement.
+
+| | Coups des monstres | Coups reçus par eux | Attente entre deux apparitions | Petits screamers |
+|---|---|---|---|---|
+| Facile | × 0,6 | × 1,5 | × 1,8 | un sur deux |
+| Normal | × 1 | × 1 | × 1 | tous |
+| Cauchemar | × 1,5 | × 0,75 | × 0,55 | tous |
+
+## Après le géant
+
+Sa mort est filmée dans le monde lui-même : il s'écroule, la glace éclate et le soleil se lève sur le village. Échap passe la scène.
+Des familles s'installent alors dans le quartier haut, l'école rouvre (les enfants y vont le matin), et le soir on tire un feu d'artifice.
+Plus aucun monstre du mod ne vient au village, et les lutins ne se transforment plus.
+
 ## Commandes (opérateur)
 
+- `/niveau [facile|normal|cauchemar]` : choisit la difficulté (en solo, marche même sans les commandes)
 - `/guetteur peur <0-100>` : règle ta peur
 - `/guetteur invoquer [guetteur|pere_noel|krampus|lutin|mere_noel]` : fait apparaître une créature près de toi, la nuit ou dans le noir
 - `/guetteur phase <0-3>` : règle la phase
 - `/ombre` : lance ou relance le combat final, une fois arrivé au bout de l'histoire (en solo, marche même sans les commandes)
-- `/guetteur histoire <0-20>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite, 16 la route)
+- `/guetteur histoire <0-25>` : va à un chapitre (0 recommence, 7 et 8 sont les deux choix, 9 commence la suite, 16 la route)
 - `/gamerule guetteurHistoire false` : désactive l'histoire
-- `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fin
+- `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fête ; `/guetteur cinematique geant` : la mort du géant, sur place
+- `/guetteur village` : fait revivre le quartier haut sans attendre la fin
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
 - `/guetteur jumpscare <0-4> [bref]` : montre un jumpscare ; `/guetteur bruit <0-4>` : joue un bruit de la montagne

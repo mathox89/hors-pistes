@@ -13,7 +13,6 @@ import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -198,18 +197,13 @@ final class Geant {
         this.geant = null;
         arreter(vaincu);
         GestionPeur.definir(this.joueur, 0);
-        Sommet.ouvrirBreche(this.monde);
-        // L'aube : par la brèche, on voit tout le village.
-        this.monde.setDayTime((this.monde.getDayTime() / 24000 + 1) * 24000 + 200);
-        for (int i = 0; i < 24; i++) {
-            Evenements.apres(60 + i * 20, () -> Finale.feuArtifice(this.monde, new Vec3(14, 236, -84)));
-        }
         for (ItemStack cadeau : Sommet.recompenses()) {
             Histoire.donner(this.joueur, cadeau);
         }
         this.joueur.setAttached(Guetteur.SOMMET_FINI, true);
         Histoire.atteindre(this.joueur, Histoire.VRAI_NOEL);
-        GestionPeur.son(this.joueur, SoundEvents.BELL_BLOCK, this.joueur.position(), 3F, 1F);
+        Renouveau.eveiller(this.monde);
+        Epilogue.jouer(this.joueur, vaincu);
     }
 
     private void dire(String cle) {

@@ -101,7 +101,7 @@ public final class Quetes {
         };
     }
 
-    private static Block cadeau() {
+    static Block cadeau() {
         return Decorations.BLOCS.get("cadeau_rouge");
     }
 

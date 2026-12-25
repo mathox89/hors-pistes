@@ -91,7 +91,7 @@ public final class GestionPeur {
 
     static void reveil(LivingEntity dormeur, BlockPos lit) {
         if (dormeur instanceof ServerPlayer joueur && !joueur.isCreative() && !joueur.isSpectator()
-                && joueur.serverLevel().getDifficulty() != Difficulty.PEACEFUL
+                && joueur.serverLevel().getDifficulty() != Difficulty.PEACEFUL && !Renouveau.paisible(joueur)
                 && phase(joueur) >= 2 && joueur.getRandom().nextInt(4) == 0) {
             // Un temps de retard : le joueur doit être sorti du lit.
             Evenements.apres(10, () -> {
@@ -116,6 +116,15 @@ public final class GestionPeur {
     private static void chaqueSeconde(ServerLevel monde, ServerPlayer joueur) {
         if (joueur.isCreative() || joueur.isSpectator() || monde.getDifficulty() == Difficulty.PEACEFUL) {
             definir(joueur, 0);
+            Histoire.montrerObjectif(joueur);
+            return;
+        }
+        Renouveau.chaqueSeconde(monde, joueur);
+        if (Renouveau.paisible(joueur) && !Histoire.epreuve(joueur)) {
+            // Chez lui, dans un village libéré : la peur retombe et rien ne vient.
+            definir(joueur, lire(joueur) - 3);
+            LampeItem.offrir(joueur);
+            Histoire.chaqueSeconde(monde, joueur);
             Histoire.montrerObjectif(joueur);
             return;
         }
@@ -156,7 +165,8 @@ public final class GestionPeur {
             envoyerAttendue(joueur, attendue);
         }
         // De toutes les 10 minutes (phase 0) à toutes les 2 min 30 (phase 3), deux fois moins de jour.
-        int rarete = 600 / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
+        float niveau = Niveau.de(monde).rarete;
+        int rarete = Math.round(600 * niveau) / (phase + 1) * (monde.isDay() && lumiere > LUMIERE_SOMBRE ? 2 : 1);
         if (hasard.nextInt(rarete) == 0) {
             Evenements.auHasard(monde, joueur, phase);
         }
@@ -173,7 +183,7 @@ public final class GestionPeur {
             joueur.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false));
         }
         // À 100 de peur, une apparition toutes les 25 secondes en moyenne ; la nuit, toutes les 90 secondes même sans avoir peur.
-        if (peur >= 30 && hasard.nextInt(2500) < peur || monde.isNight() && hasard.nextInt(90) == 0) {
+        if (peur >= 30 && hasard.nextInt(Math.round(2500 * niveau)) < peur || monde.isNight() && hasard.nextInt(Math.round(90 * niveau)) == 0) {
             // Celle que l'histoire attend passe toujours en premier.
             if (attendue == null || !monde.isNight()) {
                 faireApparaitre(joueur, Creature.auHasard(hasard, phase, monde.getGameRules().getBoolean(Guetteur.NOEL)), 12, 26, 7, phase);
@@ -276,6 +286,9 @@ public final class GestionPeur {
 
     /** Le visage de celui qui vient d'apparaître traverse l'écran, le temps d'un battement. */
     static void sursauter(ServerPlayer joueur, RodeurEntity rodeur) {
+        if (Niveau.de(joueur.level()) == Niveau.FACILE && joueur.getRandom().nextBoolean()) {
+            return;
+        }
         Evenements.apres(8, () -> {
             if (rodeur.isAlive() && joueur.isAlive() && joueur.serverLevel().getGameRules().getBoolean(Guetteur.JUMPSCARES)
                     && ServerPlayNetworking.canSend(joueur, JumpscarePayload.TYPE)) {
