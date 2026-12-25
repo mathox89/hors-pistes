@@ -12,6 +12,13 @@ public final class Sons {
     /** Musiques de fond pendant la partie, choisies par le client. */
     public static final SoundEvent AMBIANCE_JOUR = son("ambiance_jour");
     public static final SoundEvent AMBIANCE_NUIT = son("ambiance_nuit");
+    /** Fabriquées par {@code outils/musiques.py}. */
+    public static final SoundEvent[] MUSIQUES_JOUR = {AMBIANCE_JOUR, son("jour_neige"), son("jour_veillee"), son("jour_marche")};
+    private static final SoundEvent NUIT_CHOEUR = son("nuit_choeur");
+    private static final SoundEvent NUIT_PROFONDEURS = son("nuit_profondeurs");
+    public static final SoundEvent[] MUSIQUES_NUIT = {son("nuit_berceuse"), NUIT_CHOEUR, AMBIANCE_NUIT, NUIT_PROFONDEURS};
+    public static final SoundEvent[] MUSIQUES_GROTTE = {NUIT_PROFONDEURS, NUIT_CHOEUR};
+    public static final SoundEvent[] MUSIQUES_POURSUITE = {son("poursuite")};
     public static final SoundEvent RITUEL = son("rituel");
     /** L'air de fête du quartier haut, une fois le village libéré. */
     public static final SoundEvent FETE = son("fete");

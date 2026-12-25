@@ -270,5 +270,68 @@
       }
     ],
     "subtitle": "subtitles.guetteur.panique"
+  },
+  "jour_veillee": {
+    "sounds": [
+      {
+        "name": "guetteur:jour_veillee",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "jour_neige": {
+    "sounds": [
+      {
+        "name": "guetteur:jour_neige",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "jour_marche": {
+    "sounds": [
+      {
+        "name": "guetteur:jour_marche",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "nuit_berceuse": {
+    "sounds": [
+      {
+        "name": "guetteur:nuit_berceuse",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "nuit_choeur": {
+    "sounds": [
+      {
+        "name": "guetteur:nuit_choeur",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "nuit_profondeurs": {
+    "sounds": [
+      {
+        "name": "guetteur:nuit_profondeurs",
+        "stream": true,
+        "volume": 0.3
+      }
+    ]
+  },
+  "poursuite": {
+    "sounds": [
+      {
+        "name": "guetteur:poursuite",
+        "stream": true,
+        "volume": 0.5
+      }
+    ]
   }
 }

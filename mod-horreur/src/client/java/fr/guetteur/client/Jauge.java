@@ -19,7 +19,7 @@ final class Jauge {
 
     static void dessiner(GuiGraphics g, float peur, float delta) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.gameMode == null || !client.gameMode.canHurtPlayer()) {
+        if (client.options.hideGui || client.player == null || client.gameMode == null || !client.gameMode.canHurtPlayer()) {
             return;
         }
         float t = client.player.tickCount + delta;

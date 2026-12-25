@@ -31,7 +31,7 @@ public class RenneModel extends EntityModel<RenneEntity> {
 
     @Override
     public void setupAnim(RenneEntity e, float marche, float vitesse, float age, float lacet, float tangage) {
-        this.loin = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.position()) > 400;
+        this.loin = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.position()) > 14 * 14;
         this.maillage.reinitialiser();
         float ampleur = Math.min(vitesse, 1);
         float trot = Mth.clamp((vitesse - 0.45F) * 3, 0, 1);

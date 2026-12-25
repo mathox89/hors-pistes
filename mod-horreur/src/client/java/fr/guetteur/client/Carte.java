@@ -36,7 +36,10 @@ final class Carte {
     /** Côté de la zone dessinée, en blocs, et de la zone gardée en mémoire, qui déborde pour défiler sans trou. */
     private static final int VUE = 96;
     private static final int TAILLE = 128;
-    private static final int COLONNES_PAR_TICK = 8;
+    /** Colonnes de terrain relues par tick : beaucoup quand la carte vient de défiler, très peu ensuite. */
+    private static final int COLONNES_NOUVELLES = 8;
+    private static final int COLONNES_ENTRETIEN = 1;
+    private static final int RYTHME_PRESENTS = 10;
     private static final int COTE = 76;
     private static final int MARGE = 6;
     private static final int LARGEUR_TEXTE = 112;
@@ -50,6 +53,8 @@ final class Carte {
     private static int origineX;
     private static int origineZ;
     private static int colonne;
+    /** Colonnes encore à relire vite depuis le dernier défilement. */
+    private static int retard;
 
     private Carte() {
     }
@@ -105,7 +110,9 @@ final class Carte {
         if (client.level == null || client.player == null || !affichee(client)) {
             return;
         }
-        reperer(client);
+        if (client.player.tickCount % RYTHME_PRESENTS == 0) {
+            reperer(client);
+        }
         if (texture == null) {
             texture = new DynamicTexture(TAILLE, TAILLE, true);
             client.getTextureManager().register(TEXTURE, texture);
@@ -114,9 +121,17 @@ final class Carte {
         int x = client.player.getBlockX() - TAILLE / 2;
         int z = client.player.getBlockZ() - TAILLE / 2;
         if (origineX == Integer.MIN_VALUE || Math.abs(x - origineX) > 8 || Math.abs(z - origineZ) > 8) {
+            boolean neuf = origineX == Integer.MIN_VALUE;
+            int versX = neuf ? 0 : x - origineX;
+            boolean bandeSeule = !neuf && Math.abs(versX) < TAILLE / 2 && z == origineZ;
             decaler(x, z);
+            // Vers l'est ou l'ouest, seule la bande découverte manque ; sinon il manque un bout à chaque colonne.
+            colonne = bandeSeule && versX > 0 ? TAILLE - versX : 0;
+            retard = bandeSeule ? Math.abs(versX) : TAILLE;
         }
-        for (int i = 0; i < COLONNES_PAR_TICK; i++) {
+        int nombre = retard > 0 ? COLONNES_NOUVELLES : COLONNES_ENTRETIEN;
+        retard = Math.max(0, retard - nombre);
+        for (int i = 0; i < nombre; i++) {
             lireColonne(client.level, colonne);
             colonne = (colonne + 1) % TAILLE;
         }

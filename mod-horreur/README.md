@@ -178,8 +178,19 @@ apparaît près du joueur.
 
 ## La musique
 
-Un air de Noël joue pendant la partie, plus sombre la nuit. Il se tait quand une créature te chasse. Volume : Options >
-Musique et sons > Musique.
+Neuf airs jouent pendant la partie, tirés au sort avec un court silence entre deux :
+
+- **le jour**, quatre airs calmes (chants de Noël, piano, harpe, marché) ;
+- **la nuit**, quatre airs inquiétants (berceuse fausse, chœur, boîte à musique, bourdon des profondeurs) ;
+- **sous terre**, le bourdon et le chœur ;
+- **quand un monstre te chasse**, des tambours. Le père Noël et Krampus gardent leur propre musique.
+
+Volume : Options > Musique et sons > Musique.
+
+## Si le jeu rame
+
+Distance d'affichage à 8 ou 10, nuages coupés, graphismes « Rapides », et 4 Go de mémoire pour Minecraft (réglage de l'installation
+dans le lanceur).
 
 ## La montée en tension
 
@@ -240,6 +251,6 @@ Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
 Les traces des jumpscares : `python3 outils/sursaut.py`.
 Les autres textures sont générées par `python3 outils/textures.py`.
-Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy, ffmpeg et espeak-ng pour la voix du père Noël).
+Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy, ffmpeg et espeak-ng pour la voix du père Noël). Les musiques de fond viennent de `python3 outils/musiques.py`, à lancer après.
 Les mélodies sont dans le domaine public : « Douce nuit » (Franz Xaver Gruber, 1818), « Mon beau sapin » (traditionnel) et
 « Vive le vent » (James Pierpont, 1857).

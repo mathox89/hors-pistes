@@ -66,8 +66,9 @@ public abstract class RodeurModel<T extends Mob> extends EntityModel<T> {
 
     @Override
     public void setupAnim(T e, float marche, float vitesse, float age, float lacet, float tangage) {
-        this.loin = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.position())
-                > DISTANCE_DETAILS * DISTANCE_DETAILS;
+        // Un lutin, deux fois plus petit, perd ses détails deux fois plus tôt.
+        double details = DISTANCE_DETAILS * Math.min(1, e.getBbHeight() / 1.9);
+        this.loin = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(e.position()) > details * details;
         this.maillage.reinitialiser();
         float phase = marche * 0.6F;
         float ampleur = Math.min(vitesse, 1);

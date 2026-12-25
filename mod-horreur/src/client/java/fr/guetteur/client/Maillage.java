@@ -8,6 +8,7 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public final class Maillage {
             } else {
                 parent.enfants.add(o);
             }
-            maximum = Math.max(maximum, o.sommets.length / TAILLE_SOMMET);
+            maximum = Math.max(maximum, o.sommets[COMPLET].length / TAILLE_SOMMET);
         }
         this.racine = premier;
         this.tampon = new float[maximum * 6];
@@ -77,12 +78,13 @@ public final class Maillage {
         pose.mulPose(new Quaternionf().rotationZYX(o.zRot, o.yRot, o.xRot));
         int[] faces = o.faces[liste];
         if (faces.length > 0) {
-            transformer(o.sommets, pose.last());
+            float[] sommets = o.sommets[liste];
+            transformer(sommets, pose.last());
             float[] t = this.tampon;
             for (int s : faces) {
                 int a = s * 6;
                 int b = s * TAILLE_SOMMET;
-                sortie.addVertex(t[a], t[a + 1], t[a + 2], couleur, o.sommets[b + 6], o.sommets[b + 7], teinte, lumiere, t[a + 3], t[a + 4], t[a + 5]);
+                sortie.addVertex(t[a], t[a + 1], t[a + 2], couleur, sommets[b + 6], sommets[b + 7], teinte, lumiere, t[a + 3], t[a + 4], t[a + 5]);
             }
         }
         for (Os enfant : o.enfants) {
@@ -114,7 +116,8 @@ public final class Maillage {
     /** Position et angles modifiables à chaque image ; mêmes conventions que les modèles du jeu. */
     public static final class Os {
         private final float[] repos = new float[6];
-        private final float[] sommets;
+        /** Par liste : une version lointaine ne calcule que les sommets qu'elle dessine. */
+        private final float[][] sommets = new float[3][];
         private final int[][] faces = new int[3][];
         private final List<Os> enfants = new ArrayList<>();
         public float x;
@@ -128,17 +131,37 @@ public final class Maillage {
             for (int i = 0; i < 6; i++) {
                 this.repos[i] = f.readFloat();
             }
-            this.sommets = new float[f.readInt() * TAILLE_SOMMET];
-            for (int i = 0; i < this.sommets.length; i++) {
-                this.sommets[i] = f.readFloat();
+            float[] tous = new float[f.readInt() * TAILLE_SOMMET];
+            for (int i = 0; i < tous.length; i++) {
+                tous[i] = f.readFloat();
             }
+            this.sommets[COMPLET] = tous;
             for (int l = 0; l < 3; l++) {
                 this.faces[l] = new int[f.readInt() * 4];
                 for (int i = 0; i < this.faces[l].length; i++) {
                     this.faces[l][i] = f.readInt();
                 }
+                if (l != COMPLET) {
+                    this.sommets[l] = extraire(tous, this.faces[l]);
+                }
             }
             reinitialiser();
+        }
+
+        /** Ne garde que les sommets utiles à ces faces, qui sont renumérotées. */
+        private static float[] extraire(float[] tous, int[] faces) {
+            int[] numeros = new int[tous.length / TAILLE_SOMMET];
+            float[] gardes = new float[tous.length];
+            int nombre = 0;
+            for (int i = 0; i < faces.length; i++) {
+                int s = faces[i];
+                if (numeros[s] == 0) {
+                    System.arraycopy(tous, s * TAILLE_SOMMET, gardes, nombre * TAILLE_SOMMET, TAILLE_SOMMET);
+                    numeros[s] = ++nombre;
+                }
+                faces[i] = numeros[s] - 1;
+            }
+            return Arrays.copyOf(gardes, nombre * TAILLE_SOMMET);
         }
 
         private void reinitialiser() {
