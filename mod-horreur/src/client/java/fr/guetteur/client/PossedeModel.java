@@ -35,9 +35,4 @@ public class PossedeModel<T extends RodeurEntity> extends RodeurModel<T> {
     protected float flexion() {
         return 0.2F;
     }
-
-    @Override
-    protected float ouvertureMaximale() {
-        return this.gueule;
-    }
 }

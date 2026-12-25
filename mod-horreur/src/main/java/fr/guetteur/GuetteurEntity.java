@@ -302,7 +302,7 @@ public class GuetteurEntity extends RodeurEntity {
     }
 
     @Override
-    protected int visage() {
+    public int visage() {
         return 0;
     }
 

@@ -173,8 +173,9 @@ Là où il neige, la montagne fait entendre des hurlements, des avalanches, une 
 
 ## Les jumpscares
 
-Un grand, en plein écran, quand un monstre frappe : on est protégé des coups le temps de l'image. Un petit, très bref, quand un monstre
-apparaît près du joueur.
+Chaque créature a le sien, en images de synthèse réalistes. Un grand, en plein écran, quand un monstre frappe : il fixe, il s'approche dans le
+noir, il hurle... et il revient une dernière fois. On est protégé des coups le temps de l'image. Un petit, très bref, quand un monstre apparaît
+près du joueur. Pour les couper : `/gamerule guetteurJumpscares false`.
 
 ## La musique
 
@@ -249,7 +250,9 @@ Avec Java 21 et Gradle 8.14 : `gradle build`. Le fichier est créé dans `build/
 Les créatures (maillages et textures) sont sculptées par `python3 outils/creatures.py` (numpy et Pillow).
 Rennes, lutins, mère Noël, accessoires et décorations : `python3 outils/noel.py`.
 Les images de l'accueil et de la cinématique sont des captures du jeu, étalonnées.
-Les traces des jumpscares : `python3 outils/sursaut.py`.
+Les visages des jumpscares sont sculptés et éclairés par `outils/visages/visage.frag`, un programme de rendu 3D ; `python3 outils/visages/tout.py`
+refait les trente images (Node, Playwright, Chromium). Leurs sons : `python3 outils/sursauts.py`, après `sons.py` et `voix.py`. Les traces de
+sang : `python3 outils/sursaut.py`.
 Les autres textures sont générées par `python3 outils/textures.py`.
 Les sons (musiques, boîte à musique, chaînes, grelots, rituel) sont synthétisés par `python3 outils/sons.py` (numpy, ffmpeg et espeak-ng pour la voix du père Noël). Les musiques de fond viennent de `python3 outils/musiques.py`, à lancer après.
 Les mélodies sont dans le domaine public : « Douce nuit » (Franz Xaver Gruber, 1818), « Mon beau sapin » (traditionnel) et

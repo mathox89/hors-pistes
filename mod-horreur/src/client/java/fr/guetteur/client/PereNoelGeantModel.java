@@ -3,7 +3,6 @@ package fr.guetteur.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.guetteur.PereNoelEntity;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
@@ -82,21 +81,5 @@ public class PereNoelGeantModel extends RodeurModel<PereNoelEntity> {
         this.brasGauche.plier(Mth.lerp(l, -1.1F - pas * 0.35F, -2.7F), -0.5F, 0.1F);
         this.brasDroit.haut().zRot = 0.15F;
         this.brasGauche.haut().zRot = -0.15F;
-    }
-
-    @Override
-    protected float ouvertureMaximale() {
-        return 0.8F;
-    }
-
-    /** Une main seule, doigts vers le bas, qui se referme ({@code prise} de 0 à 1). */
-    void dessinerMain(PoseStack pose, VertexConsumer sortie, boolean droite, float prise, int couleur) {
-        this.maillage.reinitialiser();
-        Maillage.Os main = (droite ? this.brasDroit : this.brasGauche).bout();
-        main.x = 0;
-        main.y = 0;
-        main.z = 0;
-        main.xRot = 0.25F * prise;
-        this.maillage.dessiner(main, pose, sortie, Maillage.COMPLET, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, couleur);
     }
 }

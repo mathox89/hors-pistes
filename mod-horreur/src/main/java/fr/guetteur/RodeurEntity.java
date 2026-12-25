@@ -100,7 +100,7 @@ public abstract class RodeurEntity extends Monster {
     protected abstract void crier();
 
     /** Numéro du visage affiché en plein écran chez la victime. */
-    protected abstract int visage();
+    public abstract int visage();
 
     /** Boîte à musique qui accompagne la créature et se tait avec elle ; null pour aucune. */
     protected SoundEvent musique() {

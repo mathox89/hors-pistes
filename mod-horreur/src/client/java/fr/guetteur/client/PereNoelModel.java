@@ -23,9 +23,4 @@ public class PereNoelModel extends RodeurModel<PereNoelEntity> {
             this.machoire.xRot = 0.12F;
         }
     }
-
-    @Override
-    protected float ouvertureMaximale() {
-        return 0.55F;
-    }
 }

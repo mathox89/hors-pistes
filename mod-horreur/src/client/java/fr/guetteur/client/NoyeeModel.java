@@ -25,9 +25,4 @@ public class NoyeeModel extends RodeurModel<NoyeeEntity> {
             this.tete.yRot = Math.round(Mth.sin(age * 0.031F + 1) * 1.6F) * 0.3F;
         }
     }
-
-    @Override
-    protected float ouvertureMaximale() {
-        return 1.05F;
-    }
 }

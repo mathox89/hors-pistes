@@ -14,7 +14,7 @@ import pyworld
 from piper_tts.phoneme_ids import DEFAULT_PHONEME_ID_MAP as NUMEROS
 from scipy.signal import resample_poly
 
-from sons import F, ecrire, filtre, poser, reverberer, sursaut, temps
+from sons import F, ecrire, filtre, poser, reverberer, temps
 
 FM = 22050
 PAS = 0.005
@@ -155,15 +155,6 @@ def rire_noel():
     return piece(poitrine(x[:int((quand + 0.1) * F)], 0.8), 2.2, 0.28)
 
 
-def sursaut_noel():
-    """Le jumpscare du géant : son « Ho » devient un hurlement, puis il ricane en s'éloignant."""
-    hurle = cri([(0, 95), (0.12, 285), (0.55, 250), (1, 70)], 2.1, 0.86, "ˈɔː", 3.4, 0.07, 0.8)
-    rit = np.zeros(int(3.4 * F))
-    for quand, duree, h in ((0, 0.55, 64), (0.8, 0.65, 58), (1.75, 1.1, 52)):
-        poser(rit, pousser("hˈoː.", duree, [(0, h), (0.25, h * 1.07), (1, h * 0.8)]), quand)
-    return sursaut(1, hurle, 0.55 * poitrine(rit, 0.8))
-
-
 def souffle_noel():
     """Il respire, la bouche ouverte."""
     x = np.zeros(int(3.4 * F))
@@ -279,8 +270,6 @@ SONS = (
 if __name__ == "__main__":
     modele = onnxruntime.InferenceSession(sys.argv[1])
     choix = sys.argv[2:]
-    if not choix or "sursaut1" in choix:
-        ecrire("sursaut1", sursaut_noel(), 0.9)
     for nom, fabrique, nombre, niveau in SONS:
         if not choix or nom in choix:
             for i in range(nombre):

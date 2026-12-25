@@ -41,15 +41,4 @@ public class KrampusModel extends RodeurModel<KrampusEntity> {
             this.machoire.xRot = 0.2F;
         }
     }
-
-    /** De trois quarts : de face, le museau cache les yeux. */
-    @Override
-    protected float angleJumpscare() {
-        return 0.5F;
-    }
-
-    @Override
-    protected float ouvertureMaximale() {
-        return 0.65F;
-    }
 }

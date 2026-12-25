@@ -187,7 +187,7 @@ public class NoyeeEntity extends RodeurEntity {
     }
 
     @Override
-    protected int visage() {
+    public int visage() {
         return 5;
     }
 

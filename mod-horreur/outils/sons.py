@@ -419,12 +419,6 @@ def montagne(declares):
             declares[nom] = {"sounds": [f"guetteur:{nom}{i}" for i in gardes]}
 
 
-# ---------------------------------------------------------------- Sursauts : un son par créature, calé sur l'image
-# 0 à 0,5 s : le souffle aspire tout. 0,5 s : le visage frappe. Ensuite : le cri, puis une musique qui se décompose.
-
-IMPACT = 0.5
-
-
 def cordes(notes, t, glisse, vibrato=6.0):
     """Section de violons frottés trop fort, chacun avec son propre tremblement."""
     x = np.zeros(len(t))
@@ -432,74 +426,6 @@ def cordes(notes, t, glisse, vibrato=6.0):
         f = 440 * 2 ** (n / 12) * (1 + glisse) * (1 + 0.012 * np.sin(2 * np.pi * rng.uniform(0.8, 1.2) * vibrato * t + rng.uniform(0, 6)))
         x += 1 - 2 * ((np.cumsum(f) / F + rng.uniform()) % 1)
     return x / len(notes)
-
-
-def cri(visage, t):
-    """La voix propre à chaque créature."""
-    a = t / t[-1]
-    arc = np.sin(np.pi * np.minimum(1, a * 1.1) ** 0.45)
-    if visage == 0:    # Guetteur : un cri de gorge déchirée, sans âge
-        h, bouche, r = 210 + 420 * arc + 40 * np.sin(2 * np.pi * 37 * t), GORGE_A, 0.5
-    elif visage == 1:  # Père Noël : un rugissement énorme
-        h, bouche, r = 80 + 230 * arc + 16 * np.sin(2 * np.pi * 24 * t), GORGE_A, 0.6
-    elif visage == 2:  # Krampus : un bouc qu'on égorge
-        h, bouche, r = (260 + 240 * arc) * (1 + 0.16 * np.sign(np.sin(2 * np.pi * 15 * t))), GORGE_A, 0.3
-    elif visage == 3:  # Lutin : un gosse qui rit en hurlant
-        h, bouche, r = (520 + 520 * arc) * (1 + 0.22 * np.sin(2 * np.pi * 8.5 * t)), ((800, 120, 1), (1500, 200, 0.9), (3100, 300, 0.5)), 0.2
-    elif visage == 5:  # Noyée : un hurlement aspiré, étranglé d'eau
-        h, bouche, r = (360 + 700 * rampe_douce(0, 0.3, a) - 420 * rampe_douce(0.55, 1, a)) * (1 + 0.1 * np.sin(2 * np.pi * (11 + 9 * a) * t)), ((620, 80, 1), (1700, 160, 0.8), (3300, 260, 0.55)), 0.35
-    else:              # Mère Noël : une plainte de femme qui monte jusqu'à se briser
-        h, bouche, r = (300 + 640 * rampe_douce(0, 0.45, a) - 300 * a ** 4) * (1 + 0.035 * np.sin(2 * np.pi * 7 * t)), ((700, 90, 1), (1250, 140, 0.8), (2900, 260, 0.5)), 0.15
-    x = sum(voix(h * e, bouche, 0.45, r) * k for e, k in ((1, 1), (1.059, 0.7), (1.5, 0.35), (0.5, 0.7)))
-    return np.tanh(x * 2.8) * np.minimum(1, t / 0.02) * (1 - a) ** 0.55
-
-
-def sursaut(visage, hurle=None, epilogue=None):
-    """{hurle} remplace le cri fabriqué ici ; {epilogue} remplace la boîte à musique de la fin."""
-    x = np.zeros(int(7.2 * F))
-    t = temps(IMPACT)
-    a = t / IMPACT
-    aspire = filtre(rng.normal(size=len(t)), 400, 6000)
-    poser(x, (aspire / aspire.std() * 0.22 + 0.25 * cordes((14, 15, 20), t, 0.5 * a ** 2)) * a ** 3, 0)
-    # Le choc : grave, métal et piano écrasé
-    t = temps(2.2)
-    poser(x, glisser(30 + 110 * np.exp(-t * 14)) * np.exp(-t * 2.2) * 1.5, IMPACT)
-    fracas = filtre(rng.normal(size=len(t)), 500, 9000)
-    poser(x, fracas / fracas.std() * np.exp(-t * 9) * 0.4, IMPACT)
-    piano = sum(np.sin(2 * np.pi * 55 * 2 ** (n / 12) * r * t) * np.exp(-t * (1.2 + r)) / r for n in (0, 1, 6, 11, 13, 18) for r in (1, 2.01, 3.03, 4.08))
-    poser(x, piano * 0.13, IMPACT)
-    poser(x, (cri(visage, temps(2.0)) if hurle is None else hurle) * 0.95, IMPACT + 0.01)
-    # Coups d'archet stridents, de plus en plus serrés
-    for i, quand in enumerate((0, 0.27, 0.52, 0.75, 0.96, 1.15)):
-        t = temps(0.24)
-        poser(x, np.tanh(cordes((24, 25, 30, 31, 37), t, 0.05 * t) * 3) * np.exp(-t * 7) * np.minimum(1, t / 0.004) * (0.42 - 0.03 * i), IMPACT + quand)
-    # Puis la grappe de cordes s'effondre, sur un bourdon et une boîte à musique qui meurt
-    t = temps(5.4)
-    a = t / t[-1]
-    grappe = filtre(cordes((0, 1, 2, 5, 6, 7, 11, 12), t, -0.55 * a ** 1.6, 4), 120, 2600)
-    poser(x, grappe * bosse(t, 0, 5.4, 0.22) * 0.8, IMPACT + 1.1)
-    bourdon = glisser(36.7 + 0 * t) + glisser(38.9 + 0 * t) + 0.6 * glisser(55 - 6 * a)
-    poser(x, bourdon * bosse(t, 0, 5.4, 0.15) * 0.22, IMPACT + 1.1)
-    if epilogue is not None:
-        poser(x, epilogue, IMPACT + 2.5)
-    for i, n in enumerate((7, 8, 7, 3) if epilogue is None else ()):
-        poser(x, lame(1046.5 * 2 ** ((n - i * 0.35) / 12), 0.3), IMPACT + 2.5 + i * 0.62 + i * i * 0.05)
-    fin = np.arange(len(x)) / F
-    x = reverberer(np.tanh(x * 1.25), 2.4, 0.22, 4000)
-    return x * np.minimum(1, (fin[-1] - fin) / 1.2)
-
-
-def sursaut_bref():
-    """Quand un monstre arrive : un coup d'archet, un battement, et c'est fini."""
-    x = np.zeros(int(1.9 * F))
-    for quand, force in ((0.05, 0.75), (0.3, 1)):
-        t = temps(0.5)
-        poser(x, np.tanh(cordes((18, 19, 24, 25, 30), t, 0.08 * t) * 3) * np.exp(-t * 6) * np.minimum(1, t / 0.004) * 0.5 * force, quand)
-        poser(x, glisser(38 + 80 * np.exp(-t * 18)) * np.exp(-t * 5) * force, quand)
-    t = temps(0.8)
-    a = t / t[-1]
-    poser(x, np.tanh(voix(170 + 240 * np.sin(np.pi * a), GORGE_A, 1.6, 0.6) * 2) * np.sin(np.pi * a ** 0.6) * 0.45, 0.3)
-    return reverberer(np.tanh(x * 1.2), 1.3, 0.25, 4000)
 
 
 def panique():
@@ -530,13 +456,9 @@ def panique():
 
 
 def sursauts(declares):
-    global rng
-    rng = np.random.default_rng(88)
+    """Fabriqués par sursauts.py."""
     for i in range(6):
-        if i != 1:  # celui du père Noël est fait par voix.py
-            ecrire(f"sursaut{i}", sursaut(i), 0.97)
         declares[f"sursaut{i}"] = {"sounds": [{"name": f"guetteur:sursaut{i}", "preload": True}]}
-    ecrire("sursaut_bref", sursaut_bref(), 0.9)
     declares["sursaut_bref"] = {"sounds": [{"name": "guetteur:sursaut_bref", "preload": True}]}
 
 

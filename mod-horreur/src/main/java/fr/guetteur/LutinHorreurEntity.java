@@ -83,7 +83,7 @@ public class LutinHorreurEntity extends RodeurEntity {
     }
 
     @Override
-    protected int visage() {
+    public int visage() {
         return 3;
     }
 

@@ -127,34 +127,4 @@ public abstract class RodeurModel<T extends Mob> extends EntityModel<T> {
     public void dessinerYeux(PoseStack pose, VertexConsumer sortie, int couleur) {
         this.maillage.dessiner(pose, sortie, Maillage.YEUX, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, couleur);
     }
-
-    /** Tête seule, face à l'écran, gueule plus ou moins ouverte (0 à 1). */
-    public void dessinerTete(PoseStack pose, VertexConsumer sortie, float ouverture, float penche, int couleur) {
-        preparerTete(ouverture, penche);
-        this.maillage.dessiner(this.tete, pose, sortie, Maillage.COMPLET, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, couleur);
-    }
-
-    public void dessinerYeuxTete(PoseStack pose, VertexConsumer sortie, float ouverture, float penche, int couleur) {
-        preparerTete(ouverture, penche);
-        this.maillage.dessiner(this.tete, pose, sortie, Maillage.YEUX, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, couleur);
-    }
-
-    private void preparerTete(float ouverture, float penche) {
-        this.maillage.reinitialiser();
-        this.tete.x = 0;
-        this.tete.y = 4;
-        this.tete.z = 0;
-        this.tete.zRot = penche;
-        this.tete.yRot = angleJumpscare();
-        this.machoire.xRot = ouvertureMaximale() * ouverture;
-    }
-
-    /** Lacet de la tête pendant le jumpscare. */
-    protected float angleJumpscare() {
-        return 0;
-    }
-
-    protected float ouvertureMaximale() {
-        return 0.75F;
-    }
 }

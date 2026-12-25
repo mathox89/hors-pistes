@@ -43,8 +43,6 @@ import org.lwjgl.glfw.GLFW;
 public class GuetteurClient implements ClientModInitializer {
     private static final ResourceLocation VIGNETTE = Guetteur.id("textures/gui/vignette.png");
     /** Dans l'ordre des numéros de {@link JumpscarePayload}. */
-    static final RodeurRenderer<?>[] RENDUS = new RodeurRenderer<?>[Sons.SURSAUTS.length];
-
     static KeyMapping touche;
     static final KeyMapping GUIDE = new KeyMapping("key.guetteur.guide", GLFW.GLFW_KEY_G, "key.categories.guetteur");
 
@@ -61,16 +59,12 @@ public class GuetteurClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityRendererRegistry.register(Guetteur.ENTITE, c -> retenir(0, new RodeurRenderer<>(c, GuetteurModel::new, 0.4F, "guetteur")));
-        EntityRendererRegistry.register(Guetteur.PERE_NOEL, c -> {
-            PereNoelRenderer rendu = new PereNoelRenderer(c);
-            retenir(1, rendu.geant());
-            return rendu;
-        });
-        EntityRendererRegistry.register(Guetteur.KRAMPUS, c -> retenir(2, new RodeurRenderer<>(c, KrampusModel::new, 0.5F, "krampus")));
-        EntityRendererRegistry.register(Guetteur.LUTIN_HORREUR, c -> retenir(3, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.3F, 0.85F), 0.35F, "lutin_horreur")));
-        EntityRendererRegistry.register(Guetteur.MERE_NOEL_HORREUR, c -> retenir(4, new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.18F, 0.7F), 0.5F, "mere_noel_horreur")));
-        EntityRendererRegistry.register(Guetteur.NOYEE, c -> retenir(5, new RodeurRenderer<>(c, NoyeeModel::new, 0.4F, "noyee")));
+        EntityRendererRegistry.register(Guetteur.ENTITE, c -> new RodeurRenderer<>(c, GuetteurModel::new, 0.4F, "guetteur"));
+        EntityRendererRegistry.register(Guetteur.PERE_NOEL, PereNoelRenderer::new);
+        EntityRendererRegistry.register(Guetteur.KRAMPUS, c -> new RodeurRenderer<>(c, KrampusModel::new, 0.5F, "krampus"));
+        EntityRendererRegistry.register(Guetteur.LUTIN_HORREUR, c -> new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.3F, 0.85F), 0.35F, "lutin_horreur"));
+        EntityRendererRegistry.register(Guetteur.MERE_NOEL_HORREUR, c -> new RodeurRenderer<>(c, m -> new PossedeModel<>(m, 0.18F, 0.7F), 0.5F, "mere_noel_horreur"));
+        EntityRendererRegistry.register(Guetteur.NOYEE, c -> new RodeurRenderer<>(c, NoyeeModel::new, 0.4F, "noyee"));
         EntityRendererRegistry.register(Guetteur.LUTIN, c -> new RodeurRenderer<>(c, m -> new HabitantModel<>(m, true), 0.35F, "lutin"));
         EntityRendererRegistry.register(Guetteur.MERE_NOEL, c -> new RodeurRenderer<>(c, m -> new HabitantModel<>(m, false), 0.5F, "mere_noel"));
         EntityRendererRegistry.register(Guetteur.RENNE, RenneRenderer::new);
@@ -115,6 +109,9 @@ public class GuetteurClient implements ClientModInitializer {
             Sursaut.lancer(contexte.client(), payload.visage(), payload.bref());
         });
         ClientEntityEvents.ENTITY_LOAD.register((entite, monde) -> {
+            if (entite instanceof RodeurEntity r) {
+                Sursaut.preparer(Minecraft.getInstance(), r.visage());
+            }
             if (entite instanceof PereNoelEntity monstre) {
                 Minecraft.getInstance().getSoundManager().queueTickingSound(new ThemePereNoel(monstre));
             }
@@ -124,7 +121,7 @@ public class GuetteurClient implements ClientModInitializer {
             peurAffichee = 0;
             brume = 0;
             brumeAffichee = 0;
-            Sursaut.arreter();
+            Sursaut.oublier(client);
             client.execute(Panique::arreter);
             brumeConnue = false;
             cinematiqueEnAttente = -1;
@@ -205,10 +202,5 @@ public class GuetteurClient implements ClientModInitializer {
         if (accessoires != null) {
             ajout.register(accessoires);
         }
-    }
-
-    private static <T extends RodeurEntity> RodeurRenderer<T> retenir(int numero, RodeurRenderer<T> rendu) {
-        RENDUS[numero] = rendu;
-        return rendu;
     }
 }

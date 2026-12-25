@@ -164,7 +164,7 @@ public class KrampusEntity extends RodeurEntity {
     }
 
     @Override
-    protected int visage() {
+    public int visage() {
         return 2;
     }
 

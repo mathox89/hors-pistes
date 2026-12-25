@@ -67,7 +67,7 @@ public class MereNoelHorreurEntity extends RodeurEntity {
     }
 
     @Override
-    protected int visage() {
+    public int visage() {
         return 4;
     }
 

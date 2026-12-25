@@ -97,14 +97,6 @@ public class RodeurRenderer<T extends Mob> extends MobRenderer<T, RodeurModel<T>
         return this.texture;
     }
 
-    RenderType peau() {
-        return this.peau;
-    }
-
-    RenderType yeux() {
-        return this.yeux;
-    }
-
     @Override
     protected int getBlockLightLevel(T entite, net.minecraft.core.BlockPos pos) {
         return Panique.vision(entite) ? 10 : super.getBlockLightLevel(entite, pos);
