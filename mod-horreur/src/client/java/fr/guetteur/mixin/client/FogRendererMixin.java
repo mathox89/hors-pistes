@@ -1,6 +1,7 @@
 package fr.guetteur.mixin.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import fr.guetteur.client.Brouillard;
 import fr.guetteur.client.GuetteurClient;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,12 +37,12 @@ abstract class FogRendererMixin {
         }
     }
 
-    /** Rapproche le brouillard du joueur. */
+    /** Rapproche le brouillard du joueur, sauf quand le shader dessine le sien. */
     @Inject(method = "setupFog", at = @At("TAIL"))
     private static void guetteur$brume(Camera camera, FogRenderer.FogMode mode, float distance, boolean epais, float delta, CallbackInfo ci) {
         float brume = GuetteurClient.brume();
         if (brume > 0 && camera.getFluidInCamera() == FogType.NONE) {
-            float densite = Math.min(1, brume * 2);
+            float densite = Math.min(1, brume * 2) * (1 - Brouillard.force());
             float loin = Mth.lerp(Math.max(0, brume * 2 - 1), 64F, 34F) * (1 + 0.45F * GuetteurClient.lampe());
             float fin = RenderSystem.getShaderFogEnd();
             RenderSystem.setShaderFogStart(Mth.lerp(densite, RenderSystem.getShaderFogStart(), 2F + 5F * GuetteurClient.lampe()));

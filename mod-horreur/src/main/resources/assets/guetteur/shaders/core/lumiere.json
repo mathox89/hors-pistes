@@ -1,0 +1,7 @@
+{
+  "vertex": "guetteur:ecran",
+  "fragment": "guetteur:lumiere",
+  "attributes": ["Position"],
+  "samplers": [{ "name": "Profondeur" }, { "name": "Image" }, { "name": "Bruit" }],
+  "uniforms": []
+}

@@ -46,6 +46,8 @@ public class GuetteurClient implements ClientModInitializer {
     static KeyMapping touche;
     static final KeyMapping GUIDE = new KeyMapping("key.guetteur.guide", GLFW.GLFW_KEY_G, "key.categories.guetteur");
 
+    private static final KeyMapping BROUILLARD = new KeyMapping("key.guetteur.brouillard", GLFW.GLFW_KEY_B, "key.categories.guetteur");
+
     private static int peur;
     private static float peurAffichee;
     private static int brume;
@@ -93,6 +95,8 @@ public class GuetteurClient implements ClientModInitializer {
                 && main == InteractionHand.MAIN_HAND && Carte.reserve(monde, impact.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         touche = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.guetteur.carte", GLFW.GLFW_KEY_M, "key.categories.guetteur"));
         KeyBindingHelper.registerKeyBinding(GUIDE);
+        KeyBindingHelper.registerKeyBinding(BROUILLARD);
+        Brouillard.initialiser();
         fr.guetteur.GuideItem.ouvrir = () -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(null));
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
@@ -150,7 +154,11 @@ public class GuetteurClient implements ClientModInitializer {
                     client.setScreen(new GuideScreen(Carte.recetteUtile()));
                 }
             }
+            while (BROUILLARD.consumeClick()) {
+                Brouillard.basculer(client);
+            }
             Lampe.tick(client);
+            Brouillard.tick(client);
             Carte.tick(client);
             peurAffichee += (peur - peurAffichee) * 0.08F;
             // La brume met une dizaine de secondes à se lever.

@@ -111,7 +111,7 @@ final class Lampe {
         }
         int cote = (int) (g.guiHeight() * 1.15F);
         RenderSystem.enableBlend();
-        g.setColor(1, 1, 1, f);
+        g.setColor(1, 1, 1, f * (1 - Brouillard.force()));
         g.blit(HALO, (g.guiWidth() - cote) / 2, (g.guiHeight() - cote) / 2, cote, cote, 0, 0, 256, 256, 256, 256);
         g.setColor(1, 1, 1, 1);
     }
