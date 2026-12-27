@@ -52,7 +52,8 @@ public final class Sons {
     /** Souffle court, cœur emballé et oreilles qui sifflent, le temps d'une crise de panique. */
     public static final SoundEvent PANIQUE = son("panique");
     /** Ce qu'on entend au loin dans la montagne. */
-    static final SoundEvent[] MONTAGNE = {son("montagne_vent"), son("montagne_hurlement"), son("montagne_avalanche"),
+    public static final SoundEvent VENT = son("montagne_vent");
+    static final SoundEvent[] MONTAGNE = {VENT, son("montagne_hurlement"), son("montagne_avalanche"),
             son("montagne_trompe"), son("montagne_comptine")};
 
     private Sons() {

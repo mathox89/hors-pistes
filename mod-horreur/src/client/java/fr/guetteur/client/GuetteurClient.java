@@ -3,6 +3,7 @@ package fr.guetteur.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.guetteur.CinematiquePayload;
 import fr.guetteur.Decorations;
+import fr.guetteur.Meteo;
 import fr.guetteur.Niveau;
 import fr.guetteur.Guetteur;
 import fr.guetteur.JumpscarePayload;
@@ -99,6 +100,7 @@ public class GuetteurClient implements ClientModInitializer {
         Brouillard.initialiser();
         fr.guetteur.GuideItem.ouvrir = () -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(null));
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
+        ClientPlayNetworking.registerGlobalReceiver(Meteo.Bulletin.TYPE, (payload, contexte) -> Temps.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(PeurPayload.TYPE, (payload, contexte) -> {
             peur = payload.peur();
             brume = payload.brume();
@@ -128,6 +130,7 @@ public class GuetteurClient implements ClientModInitializer {
             Sursaut.oublier(client);
             client.execute(Panique::arreter);
             brumeConnue = false;
+            Temps.oublier();
             cinematiqueEnAttente = -1;
             niveauEnAttente = -1;
             client.execute(Carte::vider);
@@ -158,6 +161,7 @@ public class GuetteurClient implements ClientModInitializer {
                 Brouillard.basculer(client);
             }
             Lampe.tick(client);
+            Temps.tick(client);
             Brouillard.tick(client);
             Carte.tick(client);
             peurAffichee += (peur - peurAffichee) * 0.08F;

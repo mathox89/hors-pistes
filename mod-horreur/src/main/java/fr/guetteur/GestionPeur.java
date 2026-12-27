@@ -73,20 +73,23 @@ public final class GestionPeur {
             return brumeForcee ? BRUME_EPAISSE : BRUME_ABSENTE;
         }
         ServerLevel monde = joueur.serverLevel();
-        if (monde.dimension() != Level.OVERWORLD || joueur.isSpectator()) {
+        if (monde.dimension() != Level.OVERWORLD) {
             return BRUME_ABSENTE;
         }
         if (!joueur.isCreative() && Montagne.chercheVillage(joueur) || nuitDeBrume(joueur)) {
             return BRUME_EPAISSE;
         }
-        return monde.getGameRules().getBoolean(Guetteur.BROUILLARD) ? BRUME_LEGERE : BRUME_ABSENTE;
+        if (!monde.getGameRules().getBoolean(Guetteur.BROUILLARD)) {
+            return BRUME_ABSENTE;
+        }
+        return Meteo.active(monde) ? Meteo.actuelle(monde).brume : BRUME_LEGERE;
     }
 
     /** À partir de la phase 2, une nuit sur trois environ, le brouillard s'épaissit. */
     private static boolean nuitDeBrume(ServerPlayer joueur) {
         ServerLevel monde = joueur.serverLevel();
         long jour = monde.getDayTime() / 24000;
-        return phase(joueur) >= 2 && monde.isNight() && !joueur.isCreative() && !joueur.isSpectator()
+        return phase(joueur) >= 2 && monde.isNight() && !(Meteo.active(monde) && Meteo.actuelle(monde) == Meteo.SOLEIL) && !joueur.isCreative() && !joueur.isSpectator()
                 && monde.getDifficulty() != Difficulty.PEACEFUL
                 && RandomSource.create(jour * 341873128712L ^ monde.getSeed()).nextInt(3) == 0;
     }

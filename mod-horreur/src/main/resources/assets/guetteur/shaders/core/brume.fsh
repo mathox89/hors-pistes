@@ -8,6 +8,10 @@
 
 uniform sampler2D Profondeur;
 uniform sampler2D Bruit;
+uniform sampler2D Ciel;
+uniform vec3 Soleil;
+uniform float Eclair;
+uniform float Beau;          // 1 par ciel dégagé : la brume prend la couleur de l'air
 uniform mat4 VersMonde;      // écran -> monde, relatif à la caméra
 uniform mat4 VersEcran;
 uniform vec3 Derive;         // caméra + vent, pour le bruit
@@ -30,6 +34,18 @@ float bruit(vec3 p) {
     f = f * f * (3.0 - 2.0 * f);
     vec2 ab = textureLod(Bruit, (i.xz + vec2(37.0, 17.0) * i.y + f.xz + 0.5) / 256.0, 0.0).rg;
     return mix(ab.x, ab.y, f.y);
+}
+
+vec3 air(vec3 r) {
+    float cote = Soleil.x >= 0.0 ? 1.0 : -1.0;
+    float a = acos(clamp(r.x * cote / max(1e-4, length(r.xz)), -1.0, 1.0)) / 3.14159265;
+    vec3 l = textureLod(Ciel, vec2(a, sqrt(clamp(r.y, 0.0, 1.0))), 0.0).rgb;
+    if (r.y < 0.0) {
+        // Sous l'horizon, une brume plus sombre que le ciel.
+        vec3 haut = textureLod(Ciel, vec2(a, 0.62), 0.0).rgb;
+        l = mix(l, haut * 0.85 + dot(l, vec3(0.05)), smoothstep(0.0, 0.30, -r.y));
+    }
+    return pow(1.0 - exp(-l * 1.25), vec3(1.0 / 1.35));
 }
 
 float densite(vec3 p) {
@@ -73,7 +89,7 @@ void main() {
 
     float mu = dot(r, Astre);
     float phase = 0.25 + 0.55 * pow(max(0.0, 0.5 + 0.5 * mu), 6.0) + 0.9 * pow(max(0.0, mu), 48.0);
-    vec3 source = Ambiance + CouleurAstre * phase * rayons();
+    vec3 source = mix(Ambiance, air(r), Beau) + CouleurAstre * phase * rayons() + vec3(0.42, 0.46, 0.58) * Eclair;
 
     // Un décalage différent à chaque point, lissé ensuite par l'agrandissement.
     float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));

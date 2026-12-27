@@ -197,6 +197,10 @@ public class Guetteur implements ModInitializer {
     public static final GameRules.Key<GameRules.BooleanValue> NOEL = GameRuleRegistry.register(
             "guetteurCreaturesDeNoel", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
 
+    /** Soleil, nuages, neige, pluie, orage, tempête ou brouillard selon les jours : voir {@link Meteo}. */
+    public static final GameRules.Key<GameRules.BooleanValue> METEO = GameRuleRegistry.register(
+            "guetteurMeteo", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
+
     static final int DEBUT_NUIT = 13000;
 
     private static void raccourcirJour(ServerLevel monde) {
@@ -234,6 +238,7 @@ public class Guetteur implements ModInitializer {
         BiomeModifications.addSpawn(c -> c.getBiome().getBaseTemperature() < 0.15F, MobCategory.CREATURE, RENNE, 14, 3, 6);
 
         PayloadTypeRegistry.playS2C().register(PeurPayload.TYPE, PeurPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(Meteo.Bulletin.TYPE, Meteo.Bulletin.CODEC);
         PayloadTypeRegistry.playS2C().register(PaniquePayload.TYPE, PaniquePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(JumpscarePayload.TYPE, JumpscarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CinematiquePayload.TYPE, CinematiquePayload.CODEC);
@@ -264,6 +269,8 @@ public class Guetteur implements ModInitializer {
 
         ServerTickEvents.END_WORLD_TICK.register(GestionPeur::tick);
         ServerTickEvents.END_WORLD_TICK.register(Guetteur::raccourcirJour);
+        ServerTickEvents.END_WORLD_TICK.register(Meteo::tick);
+        Meteo.initialiser();
 
         Sons.initialiser();
         Decorations.initialiser();
@@ -323,6 +330,19 @@ public class Guetteur implements ModInitializer {
         LiteralArgumentBuilder<CommandSourceStack> invoquer = Commands.literal("invoquer");
         for (Creature creature : Creature.values()) {
             invoquer.then(Commands.literal(creature.name().toLowerCase(Locale.ROOT)).executes(c -> invoquer(c.getSource(), creature)));
+        }
+        LiteralArgumentBuilder<CommandSourceStack> meteo = Commands.literal("meteo").then(Commands.literal("auto").executes(c -> {
+            Meteo.auroreForcee = null;
+            return changerTemps(c.getSource(), null);
+        })).then(Commands.literal("aurore").executes(c -> {
+            Meteo.auroreForcee = true;
+            return changerTemps(c.getSource(), Meteo.SOLEIL);
+        }));
+        for (Meteo m : Meteo.values()) {
+            meteo.then(Commands.literal(m.name().toLowerCase(Locale.ROOT)).executes(c -> {
+                Meteo.auroreForcee = null;
+                return changerTemps(c.getSource(), m);
+            }));
         }
         invoquer.executes(c -> invoquer(c.getSource(), Creature.GUETTEUR));
 
@@ -398,7 +418,14 @@ public class Guetteur implements ModInitializer {
                                     c.getSource().sendSuccess(() -> Component.translatable("commands.guetteur.brume"), false);
                                     return 1;
                                 })))
+                        .then(meteo)
                         .then(invoquer)));
+    }
+
+    private static int changerTemps(CommandSourceStack source, Meteo temps) {
+        Meteo.forcee = temps;
+        source.sendSuccess(() -> Component.translatable("commands.guetteur.meteo"), false);
+        return 1;
     }
 
     private static int donnerEpee(CommandSourceStack source, Item epee) throws CommandSyntaxException {

@@ -56,9 +56,9 @@ class GuideScreen extends Screen {
 
     /** Conseils des pages « jour » et « nuit » : l'image, le texte est dans les traductions. */
     private static final Map<Onglet, List<List<String>>> CONSEILS = Map.of(
-            Onglet.JOUR, List.of(List.of("guetteur:journal", "minecraft:chest", "minecraft:iron_sword", "minecraft:bread"),
+            Onglet.JOUR, List.of(List.of("guetteur:journal", "minecraft:chest", "minecraft:iron_sword", "minecraft:bread", "minecraft:spyglass"),
                     List.of("minecraft:torch", "minecraft:oak_door", "guetteur:talisman", "guetteur:lampe_torche")),
-            Onglet.NUIT, List.of(List.of("minecraft:lantern", "guetteur:journal", "guetteur:lampe_torche", "minecraft:red_bed"),
+            Onglet.NUIT, List.of(List.of("minecraft:lantern", "guetteur:journal", "guetteur:lampe_torche", "minecraft:red_bed", "minecraft:nether_star"),
                     List.of("minecraft:ender_eye", "minecraft:cookie", "minecraft:torch", "guetteur:sucre_orge")));
 
     private static Onglet onglet = Onglet.JOUR;

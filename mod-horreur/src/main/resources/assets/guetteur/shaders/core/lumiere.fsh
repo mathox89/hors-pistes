@@ -6,7 +6,19 @@
 
 uniform sampler2D Profondeur;
 uniform sampler2D Image;
-uniform sampler2D Bruit;     // ici, la brume en demi-résolution
+uniform sampler2D Brume;     // en demi-résolution
+uniform sampler2D Bruit;
+uniform sampler2D Ciel;
+uniform vec3 Soleil;
+uniform vec3 Astre;
+uniform vec3 CouleurAstre;
+uniform vec3 Camera;
+uniform float Beau;
+uniform float Dehors;        // part de ciel au-dessus du joueur
+uniform float Aurore;
+uniform float Eclair;
+uniform float Mouille;
+uniform float Portee;        // distance d'affichage
 uniform mat4 VersMonde;
 uniform vec3 Regard;
 uniform vec3 Torche;
@@ -17,6 +29,24 @@ uniform vec3 Couleurs[LUMIERES];
 
 in vec2 uv;
 out vec4 fragColor;
+
+vec3 air(vec3 r) {
+    float cote = Soleil.x >= 0.0 ? 1.0 : -1.0;
+    float a = acos(clamp(r.x * cote / max(1e-4, length(r.xz)), -1.0, 1.0)) / 3.14159265;
+    vec3 l = textureLod(Ciel, vec2(a, sqrt(clamp(r.y, 0.0, 1.0))), 0.0).rgb;
+    if (r.y < 0.0) {
+        // Sous l'horizon, une brume plus sombre que le ciel.
+        vec3 haut = textureLod(Ciel, vec2(a, 0.62), 0.0).rgb;
+        l = mix(l, haut * 0.85 + dot(l, vec3(0.05)), smoothstep(0.0, 0.30, -r.y));
+    }
+    return pow(1.0 - exp(-l * 1.25), vec3(1.0 / 1.35));
+}
+
+float n2(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return textureLod(Bruit, (i + f + 0.5) / 256.0, 0.0).r;
+}
 
 vec3 lieu(vec2 q) {
     vec4 h = VersMonde * vec4(vec3(q, textureLod(Profondeur, q, 0.0).r) * 2.0 - 1.0, 1.0);
@@ -33,7 +63,7 @@ void main() {
     vec3 p = lieu(uv);
     float loin = length(p);
     vec3 c = base;
-    if (z < 1.0 && loin < 72.0) {
+    if (z < 1.0) {
         vec2 e = 1.0 / vec2(textureSize(Profondeur, 0));
         vec3 dx = proche(lieu(uv + vec2(e.x, 0.0)) - p, p - lieu(uv - vec2(e.x, 0.0)));
         vec3 dy = proche(lieu(uv + vec2(0.0, e.y)) - p, p - lieu(uv - vec2(0.0, e.y)));
@@ -56,12 +86,27 @@ void main() {
         float d = length(v);
         float cone = smoothstep(0.875, 0.965, dot(v / d, Regard));
         recu += vec3(1.0, 0.93, 0.80) * ForceTorche * cone * (0.35 + 0.65 * max(0.0, dot(n, -v / d))) * 1.35 / (1.0 + 0.006 * d * d);
+        // Soleil rasant, clair de lune, reflets verts de l'aurore : la neige prend la couleur du ciel.
+        recu += CouleurAstre * (max(0.0, dot(n, Astre)) * 0.75 - 0.12) * Beau * Dehors;
+        recu += (vec3(0.04, 0.26, 0.15) * Aurore + vec3(0.8, 0.85, 1.0) * Eclair) * (0.5 + 0.5 * n.y) * Dehors;
         // La lumière du jeu est plate : un peu moins d'elle, beaucoup plus de relief près des lampes.
-        c = base * (0.86 + recu * 1.15);
+        c = base * max(vec3(0.0), 0.86 + recu * 1.15);
+        if (Mouille > 0.0 && n.y > 0.9) {
+            // Sous la pluie, le sol fonce et reflète le ciel, par flaques.
+            vec2 q = p.xz + Camera.xz;
+            float flaque = smoothstep(0.42, 0.62, n2(q * 0.55) * 0.65 + n2(q * 1.7 + 5.0) * 0.35);
+            vec3 r = reflect(p / max(loin, 0.01), vec3(0.0, 1.0, 0.0));
+            float miroir = 0.05 + 0.95 * pow(1.0 - clamp(r.y, 0.0, 1.0), 4.0);
+            c *= 1.0 - Mouille * Dehors * (0.12 + 0.18 * flaque);
+            c += air(r) * miroir * flaque * 0.6 * Mouille * Dehors;
+        }
+        // Tout au fond, le relief se perd dans l'air au lieu d'être coupé net.
+        vec3 vers = p / max(loin, 0.01);
+        c = mix(c, air(vers), smoothstep(0.72, 0.98, length(p.xz) / Portee) * Beau);
     }
 
     // Agrandissement de la brume sans qu'elle bave autour des silhouettes.
-    vec2 pas = 1.0 / vec2(textureSize(Bruit, 0));
+    vec2 pas = 1.0 / vec2(textureSize(Brume, 0));
     vec4 brume = vec4(0.0);
     float total = 0.0;
     for (int y = -1; y <= 1; y++) {
@@ -69,7 +114,7 @@ void main() {
             vec2 q = uv + vec2(x, y) * pas;
             float ecart = abs(length(lieu(q)) - loin) / (0.25 + 0.04 * loin);
             float poids = (z >= 1.0 ? 1.0 : exp(-ecart * ecart)) + 1e-4;
-            brume += texture(Bruit, q) * poids;
+            brume += texture(Brume, q) * poids;
             total += poids;
         }
     }

@@ -40,6 +40,11 @@ abstract class FogRendererMixin {
     /** Rapproche le brouillard du joueur, sauf quand le shader dessine le sien. */
     @Inject(method = "setupFog", at = @At("TAIL"))
     private static void guetteur$brume(Camera camera, FogRenderer.FogMode mode, float distance, boolean epais, float delta, CallbackInfo ci) {
+        if (Brouillard.force() > 0 && camera.getFluidInCamera() == FogType.NONE) {
+            // Le shader fond lui-même le lointain dans l'air.
+            RenderSystem.setShaderFogStart(Mth.lerp(Brouillard.force(), RenderSystem.getShaderFogStart(), distance * 4));
+            RenderSystem.setShaderFogEnd(Mth.lerp(Brouillard.force(), RenderSystem.getShaderFogEnd(), distance * 5));
+        }
         float brume = GuetteurClient.brume();
         if (brume > 0 && camera.getFluidInCamera() == FogType.NONE) {
             float densite = Math.min(1, brume * 2) * (1 - Brouillard.force());

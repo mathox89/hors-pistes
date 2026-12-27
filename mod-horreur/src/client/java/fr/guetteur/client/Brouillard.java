@@ -16,10 +16,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
@@ -38,7 +40,7 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
 /**
- * Brume et lumières réalistes, posées sur l'image du monde avant la main et l'interface.
+ * Ciel, brume et lumières réalistes. Le ciel remplace celui du jeu ; la brume et les lumières sont posées sur l'image du monde avant la main et l'interface.
  * Un premier passage en demi-résolution calcule la brume, un second éclaire les surfaces et assemble le tout.
  */
 public final class Brouillard {
@@ -48,15 +50,23 @@ public final class Brouillard {
 
     private static ShaderInstance brume;
     private static ShaderInstance lumiere;
+    private static ShaderInstance atmosphere;
+    private static ShaderInstance voiles;
+    private static ShaderInstance ciel;
+    /** Couleur de l'air selon la direction, puis nuages et aurores. */
+    private static RenderTarget air;
+    private static RenderTarget voile;
     private static RenderTarget demi;
     private static RenderTarget copie;
     private static DynamicTexture bruit;
+    /** Valables pour l'image en cours. */
+    private static Donnees donnees;
     private static boolean voulu = !Files.exists(REGLAGE);
     private static float force;
     private static float sol = Float.NaN;
     private static double vent;
     /** Part de ciel au-dessus du joueur : sous un toit, l'air est plus clair, sous terre le jour n'entre pas. */
-    private static float ciel = 1;
+    private static float dehors = 1;
 
     private Brouillard() {
     }
@@ -65,7 +75,12 @@ public final class Brouillard {
         CoreShaderRegistrationCallback.EVENT.register(c -> {
             c.register(Guetteur.id("brume"), DefaultVertexFormat.POSITION, s -> brume = s);
             c.register(Guetteur.id("lumiere"), DefaultVertexFormat.POSITION, s -> lumiere = s);
+            c.register(Guetteur.id("atmosphere"), DefaultVertexFormat.POSITION, s -> atmosphere = s);
+            c.register(Guetteur.id("voiles"), DefaultVertexFormat.POSITION, s -> voiles = s);
+            c.register(Guetteur.id("ciel"), DefaultVertexFormat.POSITION, s -> ciel = s);
         });
+        // Le terrain est dessiné : le ciel ne coûte que là où on le voit.
+        WorldRenderEvents.BEFORE_ENTITIES.register(c -> dessinerCiel(c.tickCounter(), c.camera(), c.positionMatrix(), c.projectionMatrix()));
     }
 
     /** De 0, le brouillard ordinaire du jeu, à 1, celui-ci. */
@@ -97,7 +112,8 @@ public final class Brouillard {
         }
         Camera camera = client.gameRenderer.getMainCamera();
         // En graphismes « fabuleux », le jeu garde l'eau, la glace et la neige à part : la brume ne saurait pas où les placer.
-        boolean possible = voulu && brume != null && lumiere != null && !Minecraft.useShaderTransparency() && !iris() && camera.getFluidInCamera() == FogType.NONE
+        boolean possible = voulu && brume != null && lumiere != null && ciel != null && voiles != null && atmosphere != null
+                && client.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL && !Minecraft.useShaderTransparency() && !iris() && camera.getFluidInCamera() == FogType.NONE
                 && !client.player.hasEffect(MobEffects.BLINDNESS) && !client.player.hasEffect(MobEffects.DARKNESS);
         force = Mth.approach(force, possible ? 1 : 0, 0.1F);
         if (force <= 0) {
@@ -107,7 +123,7 @@ public final class Brouillard {
         float dessous = Math.min((float) oeil.y - 1.6F,
                 client.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(oeil.x), Mth.floor(oeil.z)));
         sol = Float.isNaN(sol) || Math.abs(dessous - sol) > 24 ? dessous : Mth.lerp(0.06F, sol, dessous);
-        ciel = Mth.lerp(0.08F, ciel, client.level.getBrightness(LightLayer.SKY, BlockPos.containing(oeil)) / 15F);
+        dehors = Mth.lerp(0.08F, dehors, client.level.getBrightness(LightLayer.SKY, BlockPos.containing(oeil)) / 15F);
         vent = (vent + 0.035) % PERIODE;
         Lumieres.tick(client);
     }
@@ -125,24 +141,48 @@ public final class Brouillard {
         }
     }
 
-    /** Appelé juste avant la neige qui tombe, pour que les flocons restent devant la brume. */
-    public static void avantNeige(DeltaTracker temps, Camera camera, Matrix4f vue, Matrix4f projection) {
+    private static void dessinerCiel(DeltaTracker temps, Camera camera, Matrix4f vue, Matrix4f projection) {
         if (force <= 0 || Float.isNaN(sol)) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
         RenderTarget ecran = client.getMainRenderTarget();
         preparer(ecran.width, ecran.height);
+        donnees = new Donnees(client, temps.getGameTimeDeltaPartialTick(true), camera, new Matrix4f(projection).mul(vue));
+        RenderSystem.disableBlend();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        air.bindWrite(true);
+        passer(atmosphere, ecran);
+        voile.bindWrite(true);
+        passer(voiles, ecran);
+        ecran.bindWrite(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        passer(ciel, ecran);
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+    }
+
+    /** Appelé juste avant la neige qui tombe, pour que les flocons restent devant la brume. */
+    public static void avantNeige() {
+        if (force <= 0 || donnees == null) {
+            return;
+        }
+        RenderTarget ecran = Minecraft.getInstance().getMainRenderTarget();
         RenderSystem.disableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
 
-        Donnees d = new Donnees(client, temps.getGameTimeDeltaPartialTick(true), camera, new Matrix4f(projection).mul(vue));
         demi.bindWrite(true);
-        passer(brume, ecran, bruit.getId(), d);
+        passer(brume, ecran);
         copie.bindWrite(true);
-        passer(lumiere, ecran, demi.getColorTextureId(), d);
+        passer(lumiere, ecran);
+        donnees = null;
 
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, copie.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, ecran.frameBufferId);
@@ -159,12 +199,18 @@ public final class Brouillard {
         if (copie == null) {
             copie = new TextureTarget(largeur, hauteur, false, Minecraft.ON_OSX);
             demi = new Flottante(l, h);
+            voile = new Flottante(l, h);
+            air = new Flottante(128, 96);
             demi.setFilterMode(GL11.GL_LINEAR);
+            voile.setFilterMode(GL11.GL_LINEAR);
+            air.setFilterMode(GL11.GL_LINEAR);
             bruit = tirer();
         } else if (copie.width != largeur || copie.height != hauteur) {
             copie.resize(largeur, hauteur, Minecraft.ON_OSX);
             demi.resize(l, h, Minecraft.ON_OSX);
             demi.setFilterMode(GL11.GL_LINEAR);
+            voile.resize(l, h, Minecraft.ON_OSX);
+            voile.setFilterMode(GL11.GL_LINEAR);
         }
     }
 
@@ -183,17 +229,20 @@ public final class Brouillard {
         return t;
     }
 
-    private static void passer(ShaderInstance s, RenderTarget ecran, int troisieme, Donnees d) {
+    private static void passer(ShaderInstance s, RenderTarget ecran) {
         s.setSampler("Profondeur", ecran.getDepthTextureId());
         s.setSampler("Image", ecran.getColorTextureId());
-        s.setSampler("Bruit", troisieme);
+        s.setSampler("Bruit", bruit.getId());
+        s.setSampler("Brume", demi.getColorTextureId());
+        s.setSampler("Ciel", air.getColorTextureId());
+        s.setSampler("Voiles", voile.getColorTextureId());
         s.apply();
-        d.envoyer(s.getId());
+        donnees.envoyer(s.getId());
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        b.addVertex(-1, -1, 0);
-        b.addVertex(1, -1, 0);
-        b.addVertex(1, 1, 0);
-        b.addVertex(-1, 1, 0);
+        b.addVertex(-1, -1, 1);
+        b.addVertex(1, -1, 1);
+        b.addVertex(1, 1, 1);
+        b.addVertex(-1, 1, 1);
         BufferUploader.draw(b.buildOrThrow());
         s.clear();
     }
@@ -213,6 +262,16 @@ public final class Brouillard {
         private final float dessous;
         private final float densite;
         private final float forceTorche;
+        private final Vector3f soleil;
+        private final Vector3f place;
+        private final float beau;
+        private final float nuages;
+        private final float aurore;
+        private final float eclair;
+        private final float lune;
+        private final float phase;
+        private final float mouille;
+        private final float secondes;
 
         private Donnees(Minecraft client, float delta, Camera camera, Matrix4f m) {
             Vec3 oeil = camera.getPosition();
@@ -225,7 +284,9 @@ public final class Brouillard {
 
             float brume = GuetteurClient.brume();
             // Sans brume, il reste l'humidité de l'air : assez pour un halo autour des lampes.
-            this.densite = 0.0035F + (Math.min(1, brume * 2) * 0.042F + Math.max(0, brume * 2 - 1) * 0.055F) * (0.3F + 0.7F * ciel) / (1 + 0.45F * GuetteurClient.lampe());
+            this.nuages = Temps.nuages(delta);
+            this.beau = Mth.clamp((0.85F - this.nuages) * 3, 0, 1) * Mth.clamp(1.6F - brume * 2, 0, 1);
+            this.densite = Mth.lerp(this.beau, 0.0035F, 0.0013F) + (Math.min(1, brume * 2) * 0.042F + Math.max(0, brume * 2 - 1) * 0.055F) * (0.3F + 0.7F * dehors) / (1 + 0.45F * GuetteurClient.lampe());
 
             float angle = monde.getSunAngle(delta);
             float hauteur = Mth.cos(angle);
@@ -234,10 +295,10 @@ public final class Brouillard {
             boolean soleil = hauteur > -0.12F;
             this.astre = new Vector3f(-Mth.sin(angle), hauteur, 0).mul(soleil ? 1 : -1);
             this.ambiance = new Vector3f(0.085F, 0.100F, 0.135F).lerp(new Vector3f(0.60F, 0.65F, 0.71F), jour).lerp(new Vector3f(0.40F, 0.33F, 0.36F), couchant * jour * 0.7F)
-                    .mul(0.12F + 0.88F * ciel);
+                    .mul(0.12F + 0.88F * dehors);
             float eclat = Mth.clamp((Math.abs(hauteur + 0.12F) - 0.02F) * 6, 0, 1);
             this.couleurAstre = (soleil ? new Vector3f(0.42F, 0.36F, 0.27F).lerp(new Vector3f(0.85F, 0.38F, 0.14F), couchant)
-                    : new Vector3f(0.20F, 0.26F, 0.38F).mul(0.35F + 0.65F * monde.getMoonBrightness())).mul(ciel * eclat * (1 - 0.6F * monde.getRainLevel(delta)));
+                    : new Vector3f(0.20F, 0.26F, 0.38F).mul(0.35F + 0.65F * monde.getMoonBrightness())).mul(dehors * eclat * (1 - 0.9F * Mth.clamp(this.nuages * 1.6F - 0.6F, 0, 1)));
 
             this.regard = new Vector3f(camera.getLookVector());
             // Tenue dans la main droite : le faisceau part de côté, on le voit traverser la brume.
@@ -247,8 +308,17 @@ public final class Brouillard {
                 this.torche.set(client.player.getEyePosition(delta).subtract(oeil).toVector3f()).add(0, -0.4F, 0);
             }
             // En plein jour, une lampe ne se remarque presque pas.
-            this.forceTorche = GuetteurClient.lampe() * (1 - 0.75F * jour * ciel);
+            this.forceTorche = GuetteurClient.lampe() * (1 - 0.75F * jour * dehors);
+            this.soleil = new Vector3f(-Mth.sin(angle), hauteur, 0);
+            this.place = new Vector3f((float) (oeil.x % 256), 0, (float) (oeil.z % 256));
+            this.aurore = Temps.aurore(delta);
+            this.eclair = Temps.eclair(delta);
+            // Pleine lune : 1 ; nouvelle lune : 0.
+            this.lune = monde.getMoonBrightness();
+            this.phase = monde.getMoonPhase() * Mth.PI / 4;
+            this.mouille = Temps.pluie() ? monde.getRainLevel(delta) : 0;
             double secondes = (monde.getGameTime() % 72000 + delta) / 20.0;
+            this.secondes = (float) secondes;
             int i = 0;
             for (Lumieres.Lampe l : Lumieres.actives()) {
                 if (i >= Lumieres.NOMBRE) {
@@ -274,10 +344,26 @@ public final class Brouillard {
             vecteur(p, "CouleurAstre", this.couleurAstre);
             vecteur(p, "Regard", this.regard);
             vecteur(p, "Torche", this.torche);
-            GL20.glUniform1f(GL20.glGetUniformLocation(p, "Sol"), this.dessous);
-            GL20.glUniform1f(GL20.glGetUniformLocation(p, "Densite"), this.densite);
-            GL20.glUniform1f(GL20.glGetUniformLocation(p, "ForceTorche"), this.forceTorche);
-            GL20.glUniform1f(GL20.glGetUniformLocation(p, "Force"), force);
+            nombre(p, "Sol", this.dessous);
+            nombre(p, "Densite", this.densite);
+            nombre(p, "ForceTorche", this.forceTorche);
+            nombre(p, "Force", force);
+            vecteur(p, "Soleil", this.soleil);
+            vecteur(p, "Camera", this.place);
+            nombre(p, "Beau", this.beau);
+            nombre(p, "Dehors", dehors);
+            nombre(p, "Nuages", this.nuages);
+            nombre(p, "Aurore", this.aurore);
+            nombre(p, "Eclair", this.eclair);
+            nombre(p, "Lune", this.lune);
+            nombre(p, "Phase", this.phase);
+            nombre(p, "Mouille", this.mouille);
+            nombre(p, "Secondes", this.secondes);
+            nombre(p, "Portee", Minecraft.getInstance().gameRenderer.getRenderDistance());
+        }
+
+        private static void nombre(int p, String nom, float v) {
+            GL20.glUniform1f(GL20.glGetUniformLocation(p, nom), v);
         }
 
         private static void vecteur(int p, String nom, Vector3f v) {
