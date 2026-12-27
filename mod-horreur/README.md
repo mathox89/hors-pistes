@@ -5,7 +5,7 @@ Mod d'horreur pour **Minecraft Java 1.21.1** (Fabric).
 ## Installation
 
 1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 1.21.1.
-2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.15.0.jar`.
+2. Mettre dans le dossier `mods` : [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.1) et `guetteur-2.16.0.jar`.
 
 Pour avoir aussi le village, la fabrique et la maison du père Noël, ajouter `montagne-noel-1.5.0.jar` (dossier `mod-noel`).
 
@@ -157,6 +157,20 @@ Il y a du brouillard en permanence dehors ; il s'épaissit autour du lac au déb
 Chaque joueur reçoit une **lampe torche** : tenue en main, elle éclaire ce qu'il regarde et perce un peu le brouillard (clic droit pour
 l'allumer ou l'éteindre). Recette : une vitre, une torche et un lingot de fer, en colonne.
 
+Le brouillard, les lanternes et la lampe torche sont calculés par un shader intégré : la lumière éclaire la brume et les objets la coupent.
+
+## La météo et le ciel
+
+Le temps change tout seul : beau temps, pluie, orage, neige ou tempête de neige. Quand deux beaux jours se suivent, la nuit entre les deux a
+son **aurore boréale**. Le soleil, la lune et ses phases, les étoiles, l'aube et le crépuscule sont redessinés.
+
+Le mod mesure le temps que prennent le ciel et la brume, et baisse leur finesse tout seul si la carte graphique peine.
+
+## L'écran de mort
+
+Écran noir, deux yeux s'allument, puis le visage du monstre qui t'a tué apparaît. Quatre autres écrans existent (gel, tombe, liste du
+Père Noël, caméra) : ajouter `-Dguetteur.mort=2`, `3`, `4` ou `5` aux arguments Java du lanceur.
+
 ## La grotte de glace
 
 Avec la Montagne de Noël, une crevasse bleue s'ouvre au bord du lac de départ, à droite du sentier. Elle descend sous le lac, dans une
@@ -234,6 +248,7 @@ Plus aucun monstre du mod ne vient au village, et les lutins ne se transforment 
 - `/gamerule guetteurHistoire false` : désactive l'histoire
 - `/guetteur cinematique` : rejoue la cinématique du début ; `/guetteur cinematique fin` : celle de la fête ; `/guetteur cinematique geant` : la mort du géant, sur place
 - `/guetteur village` : fait revivre le quartier haut sans attendre la fin
+- `/guetteur meteo <soleil|pluie|orage|neige|tempete|aurore|auto>` : choisit le temps ; `auto` le laisse changer seul
 - `/guetteur evenement <nom>` : déclenche une manifestation
 - `/guetteur brume <true|false>` : force ou coupe la brume jusqu'au redémarrage
 - `/guetteur jumpscare <0-4> [bref]` : montre un jumpscare ; `/guetteur bruit <0-4>` : joue un bruit de la montagne
