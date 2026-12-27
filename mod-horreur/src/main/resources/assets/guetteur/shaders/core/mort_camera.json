@@ -1,0 +1,16 @@
+{
+  "vertex": "guetteur:ecran",
+  "fragment": "guetteur:mort_camera",
+  "attributes": [
+    "Position"
+  ],
+  "samplers": [
+    {
+      "name": "Image"
+    },
+    {
+      "name": "Visage"
+    }
+  ],
+  "uniforms": []
+}

@@ -14,6 +14,8 @@ import fr.guetteur.Guetteur;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -41,7 +43,7 @@ import org.lwjgl.opengl.GL30;
 
 /**
  * Ciel, brume et lumières réalistes. Le ciel remplace celui du jeu ; la brume et les lumières sont posées sur l'image du monde avant la main et l'interface.
- * Un premier passage en demi-résolution calcule la brume, un second éclaire les surfaces et assemble le tout.
+ * Un premier passage en résolution réduite calcule la brume, un second éclaire les surfaces et assemble le tout.
  */
 public final class Brouillard {
     private static final Path REGLAGE = FabricLoader.getInstance().getConfigDir().resolve("guetteur_brouillard_simple");
@@ -63,6 +65,7 @@ public final class Brouillard {
     private static Donnees donnees;
     private static boolean voulu = !Files.exists(REGLAGE);
     private static float force;
+    private static final Map<Integer, Map<String, Integer>> PLACES = new HashMap<>();
     private static float sol = Float.NaN;
     private static double vent;
     /** Part de ciel au-dessus du joueur : sous un toit, l'air est plus clair, sous terre le jour n'entre pas. */
@@ -73,6 +76,7 @@ public final class Brouillard {
 
     static void initialiser() {
         CoreShaderRegistrationCallback.EVENT.register(c -> {
+            PLACES.clear();
             c.register(Guetteur.id("brume"), DefaultVertexFormat.POSITION, s -> brume = s);
             c.register(Guetteur.id("lumiere"), DefaultVertexFormat.POSITION, s -> lumiere = s);
             c.register(Guetteur.id("atmosphere"), DefaultVertexFormat.POSITION, s -> atmosphere = s);
@@ -126,6 +130,9 @@ public final class Brouillard {
         dehors = Mth.lerp(0.08F, dehors, client.level.getBrightness(LightLayer.SKY, BlockPos.containing(oeil)) / 15F);
         vent = (vent + 0.035) % PERIODE;
         Lumieres.tick(client);
+        if (Chrono.avertir()) {
+            client.gui.setOverlayMessage(Component.translatable("guetteur.brouillard.lourd"), false);
+        }
     }
 
     /** Un paquet de shaders d'Iris a déjà sa propre lumière. */
@@ -147,6 +154,7 @@ public final class Brouillard {
         }
         Minecraft client = Minecraft.getInstance();
         RenderTarget ecran = client.getMainRenderTarget();
+        Chrono.repere(0);
         preparer(ecran.width, ecran.height);
         donnees = new Donnees(client, temps.getGameTimeDeltaPartialTick(true), camera, new Matrix4f(projection).mul(vue));
         RenderSystem.disableBlend();
@@ -162,6 +170,7 @@ public final class Brouillard {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         passer(ciel, ecran);
+        Chrono.repere(1);
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
@@ -178,6 +187,7 @@ public final class Brouillard {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
 
+        Chrono.repere(2);
         demi.bindWrite(true);
         passer(brume, ecran);
         copie.bindWrite(true);
@@ -187,6 +197,7 @@ public final class Brouillard {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, copie.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, ecran.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, ecran.width, ecran.height, 0, 0, ecran.width, ecran.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        Chrono.repere(3);
         ecran.bindWrite(true);
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
@@ -194,8 +205,9 @@ public final class Brouillard {
     }
 
     private static void preparer(int largeur, int hauteur) {
-        int l = Math.max(1, largeur / 2);
-        int h = Math.max(1, hauteur / 2);
+        int part = 2 + Chrono.niveau();
+        int l = Math.max(1, largeur / part);
+        int h = Math.max(1, hauteur / part);
         if (copie == null) {
             copie = new TextureTarget(largeur, hauteur, false, Minecraft.ON_OSX);
             demi = new Flottante(l, h);
@@ -207,6 +219,8 @@ public final class Brouillard {
             bruit = tirer();
         } else if (copie.width != largeur || copie.height != hauteur) {
             copie.resize(largeur, hauteur, Minecraft.ON_OSX);
+        }
+        if (demi.width != l || demi.height != h) {
             demi.resize(l, h, Minecraft.ON_OSX);
             demi.setFilterMode(GL11.GL_LINEAR);
             voile.resize(l, h, Minecraft.ON_OSX);
@@ -324,20 +338,25 @@ public final class Brouillard {
                 if (i >= Lumieres.NOMBRE) {
                     break;
                 }
+                float puissance = l.force(delta, secondes);
+                if (puissance <= 0.001F) {
+                    // Les calculs s'arrêtent à la première place vide.
+                    continue;
+                }
                 this.lampes[i * 4] = (float) (l.lieu.x - oeil.x);
                 this.lampes[i * 4 + 1] = (float) (l.lieu.y - oeil.y);
                 this.lampes[i * 4 + 2] = (float) (l.lieu.z - oeil.z);
-                this.lampes[i * 4 + 3] = l.force(delta, secondes);
+                this.lampes[i * 4 + 3] = puissance;
                 System.arraycopy(l.couleur, 0, this.couleurs, i * 3, 3);
                 i++;
             }
         }
 
         private void envoyer(int p) {
-            GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(p, "VersMonde"), false, this.versMonde);
-            GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(p, "VersEcran"), false, this.versEcran);
-            GL20.glUniform4fv(GL20.glGetUniformLocation(p, "Lampes"), this.lampes);
-            GL20.glUniform3fv(GL20.glGetUniformLocation(p, "Couleurs"), this.couleurs);
+            GL20.glUniformMatrix4fv(ou(p, "VersMonde"), false, this.versMonde);
+            GL20.glUniformMatrix4fv(ou(p, "VersEcran"), false, this.versEcran);
+            GL20.glUniform4fv(ou(p, "Lampes"), this.lampes);
+            GL20.glUniform3fv(ou(p, "Couleurs"), this.couleurs);
             vecteur(p, "Derive", this.derive);
             vecteur(p, "Ambiance", this.ambiance);
             vecteur(p, "Astre", this.astre);
@@ -362,12 +381,17 @@ public final class Brouillard {
             nombre(p, "Portee", Minecraft.getInstance().gameRenderer.getRenderDistance());
         }
 
+        /** Demander sa place à la carte à chaque image la ferait attendre. */
+        private static int ou(int p, String nom) {
+            return PLACES.computeIfAbsent(p, c -> new HashMap<>()).computeIfAbsent(nom, n -> GL20.glGetUniformLocation(p, n));
+        }
+
         private static void nombre(int p, String nom, float v) {
-            GL20.glUniform1f(GL20.glGetUniformLocation(p, nom), v);
+            GL20.glUniform1f(ou(p, nom), v);
         }
 
         private static void vecteur(int p, String nom, Vector3f v) {
-            GL20.glUniform3f(GL20.glGetUniformLocation(p, nom), v.x, v.y, v.z);
+            GL20.glUniform3f(ou(p, nom), v.x, v.y, v.z);
         }
     }
 

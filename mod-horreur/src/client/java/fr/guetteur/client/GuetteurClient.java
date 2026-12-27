@@ -98,6 +98,7 @@ public class GuetteurClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(GUIDE);
         KeyBindingHelper.registerKeyBinding(BROUILLARD);
         Brouillard.initialiser();
+        EcranMort.initialiser();
         fr.guetteur.GuideItem.ouvrir = () -> net.minecraft.client.Minecraft.getInstance().setScreen(new GuideScreen(null));
         ClientPlayNetworking.registerGlobalReceiver(ObjectifPayload.TYPE, (payload, contexte) -> Carte.recevoir(payload));
         ClientPlayNetworking.registerGlobalReceiver(Meteo.Bulletin.TYPE, (payload, contexte) -> Temps.recevoir(payload));

@@ -4,6 +4,7 @@
 
 uniform sampler2D Bruit;
 uniform sampler2D Ciel;
+uniform sampler2D Profondeur;
 uniform mat4 VersMonde;
 uniform vec3 Soleil;
 uniform float Lune;
@@ -84,7 +85,21 @@ float masse(vec3 p, float h) {
     return smoothstep(seuil, seuil + 0.22, n * (0.72 + 0.28 * forme)) * forme;
 }
 
+// Derrière un mur ou une montagne, inutile de calculer des nuages.
+bool cache() {
+    vec2 e = 0.75 / vec2(textureSize(Profondeur, 0)) * max(1.0, fwidth(uv.x) * float(textureSize(Profondeur, 0).x));
+    float z = textureLod(Profondeur, uv, 0.0).r;
+    z = max(z, max(textureLod(Profondeur, uv + e, 0.0).r, textureLod(Profondeur, uv - e, 0.0).r));
+    e.x = -e.x;
+    z = max(z, max(textureLod(Profondeur, uv + e, 0.0).r, textureLod(Profondeur, uv - e, 0.0).r));
+    return z < 1.0;
+}
+
 void main() {
+    if (cache()) {
+        fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
     vec4 h4 = VersMonde * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
     vec3 r = normalize(h4.xyz / h4.w);
     vec3 lueur = aurores(r);

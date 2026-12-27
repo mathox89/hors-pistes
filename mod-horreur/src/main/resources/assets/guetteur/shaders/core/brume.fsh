@@ -111,7 +111,7 @@ void main() {
     for (int i = 0; i < LUMIERES; i++) {
         vec4 l = Lampes[i];
         if (l.w <= 0.0) {
-            continue;
+            break;
         }
         float b = dot(l.xyz, r);
         float carre = max(0.0, dot(l.xyz, l.xyz) - b * b);

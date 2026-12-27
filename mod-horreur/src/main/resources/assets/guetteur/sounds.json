@@ -1,4 +1,9 @@
 {
+  "mort_visage": { "sounds": [{ "name": "guetteur:mort_visage", "stream": true }] },
+  "mort_gel": { "sounds": [{ "name": "guetteur:mort_gel", "stream": true }] },
+  "mort_tombe": { "sounds": [{ "name": "guetteur:mort_tombe", "stream": true }] },
+  "mort_liste": { "sounds": [{ "name": "guetteur:mort_liste", "stream": true }] },
+  "mort_camera": { "sounds": [{ "name": "guetteur:mort_camera", "stream": true }] },
   "musique_noel": {
     "sounds": [
       {

@@ -50,6 +50,8 @@ public final class Sons {
     public static final SoundEvent[] SURSAUTS = {son("sursaut0"), son("sursaut1"), son("sursaut2"), son("sursaut3"), son("sursaut4"), son("sursaut5")};
     public static final SoundEvent SURSAUT_BREF = son("sursaut_bref");
     /** Souffle court, cœur emballé et oreilles qui sifflent, le temps d'une crise de panique. */
+    /** Un par écran de mort. */
+    public static final SoundEvent[] MORTS = {son("mort_visage"), son("mort_gel"), son("mort_tombe"), son("mort_liste"), son("mort_camera")};
     public static final SoundEvent PANIQUE = son("panique");
     /** Ce qu'on entend au loin dans la montagne. */
     public static final SoundEvent VENT = son("montagne_vent");

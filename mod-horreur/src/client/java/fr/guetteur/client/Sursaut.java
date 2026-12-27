@@ -100,6 +100,11 @@ final class Sursaut {
         bref = DUREE_BREF;
     }
 
+    /** Le visage est à l'écran, ou va y revenir. */
+    static boolean crie() {
+        return age < FIN_RETOUR;
+    }
+
     static void tick() {
         if (age < DUREE) {
             age++;

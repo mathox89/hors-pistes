@@ -2,6 +2,6 @@
   "vertex": "guetteur:ecran",
   "fragment": "guetteur:voiles",
   "attributes": ["Position"],
-  "samplers": [{ "name": "Bruit" }, { "name": "Ciel" }, { "name": "Voiles" }],
+  "samplers": [{ "name": "Bruit" }, { "name": "Ciel" }, { "name": "Profondeur" }],
   "uniforms": []
 }

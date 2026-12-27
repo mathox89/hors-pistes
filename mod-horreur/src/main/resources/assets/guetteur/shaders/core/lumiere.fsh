@@ -53,6 +53,11 @@ vec3 lieu(vec2 q) {
     return h.xyz / h.w;
 }
 
+// Distance devant la caméra : bien moins cher que de retrouver le point entier.
+float profondeur(float z) {
+    return 1.0 / max(1e-5, VersMonde[2][3] * (z * 2.0 - 1.0) + VersMonde[3][3]);
+}
+
 vec3 proche(vec3 a, vec3 b) {
     return dot(a, a) < dot(b, b) ? a : b;
 }
@@ -72,9 +77,12 @@ void main() {
         vec3 recu = vec3(0.0);
         for (int i = 0; i < LUMIERES; i++) {
             vec4 l = Lampes[i];
+            if (l.w <= 0.0) {
+                break;
+            }
             vec3 v = l.xyz - p;
             float d2 = dot(v, v);
-            if (l.w <= 0.0 || d2 > 144.0) {
+            if (d2 > 144.0) {
                 continue;
             }
             float d = sqrt(d2);
@@ -108,17 +116,23 @@ void main() {
     // Agrandissement de la brume sans qu'elle bave autour des silhouettes.
     vec2 pas = 1.0 / vec2(textureSize(Brume, 0));
     vec4 brume = vec4(0.0);
-    float total = 0.0;
-    for (int y = -1; y <= 1; y++) {
-        for (int x = -1; x <= 1; x++) {
-            vec2 q = uv + vec2(x, y) * pas;
-            float ecart = abs(length(lieu(q)) - loin) / (0.25 + 0.04 * loin);
-            float poids = (z >= 1.0 ? 1.0 : exp(-ecart * ecart)) + 1e-4;
-            brume += texture(Brume, q) * poids;
-            total += poids;
+    if (z >= 1.0) {
+        for (int i = 0; i < 4; i++) {
+            brume += textureLod(Brume, uv + (vec2(i & 1, i >> 1) * 1.6 - 0.8) * pas, 0.0) * 0.25;
         }
+    } else {
+        float ici = profondeur(z), total = 0.0;
+        for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+                vec2 q = uv + vec2(x, y) * pas;
+                float ecart = abs(profondeur(textureLod(Profondeur, q, 0.0).r) - ici) / (0.25 + 0.04 * ici);
+                float poids = exp(-ecart * ecart) + 1e-4;
+                brume += textureLod(Brume, q, 0.0) * poids;
+                total += poids;
+            }
+        }
+        brume /= total;
     }
-    brume /= total;
     // Une ampoule perce la brume bien plus loin que ce qu'elle éclaire.
     float ampoule = smoothstep(0.55, 0.9, base.r) * smoothstep(0.18, 0.4, base.r - base.b);
     c = c * mix(brume.a, sqrt(brume.a), ampoule) + brume.rgb;
