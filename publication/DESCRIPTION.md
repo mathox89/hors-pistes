@@ -5,8 +5,13 @@
 > **AI disclaimer:** this mod and its presentation images were made with a generative AI assistant. The logo is an illustration, not a
 > screenshot. The banner is an in-game screenshot edited with a title and darker lighting. The gallery images are unedited in-game screenshots.
 
-High on the mountain, a magic lantern protected a village that celebrated Christmas all year long. One night, it went out. Find the
-journal of Elias, the missing watchman, and light the lantern again before the Shadow takes everyone.
+**By day, it is the coziest Christmas village in the world. At night, they come.**
+
+High on the mountain, a magic lantern protected a village that celebrated Christmas all year long. One night, it went out, and the
+villagers turned into monsters. You wake up on a frozen lake, lost in the fog, with a flashlight in your hand.
+
+Find the journal of Elias, the missing watchman. Light the lantern again. And whatever you do, don't look away from the Watcher:
+**he only moves when you are not looking.**
 
 ## Features
 - **A 24-chapter story** with quests, an on-screen map, an opening and an ending cinematic
@@ -49,8 +54,13 @@ This mod contains **jumpscares, loud sounds, flashing images and blood**. To tur
 > **Avertissement IA :** ce mod et ses images de présentation ont été faits avec une IA générative. Le logo est une illustration, pas une
 > capture du jeu. La bannière est une capture du jeu retouchée (titre et lumière assombrie). Les images de la galerie sont des captures non retouchées.
 
+**Le jour, c'est le plus beau village de Noël du monde. La nuit, ils arrivent.**
+
 Tout en haut de la montagne, une lanterne magique protégeait un village où l'on fêtait Noël toute l'année. Une nuit, elle s'est
-éteinte. Retrouve le journal d'Élias, le veilleur disparu, et rallume la lanterne avant que l'Ombre ne prenne tout le village.
+éteinte, et les villageois sont devenus des monstres. Tu te réveilles sur un lac gelé, perdu dans le brouillard, une lampe torche à la main.
+
+Retrouve le journal d'Élias, le veilleur disparu. Rallume la lanterne. Et surtout, ne quitte pas le Guetteur des yeux :
+**il n'avance que quand tu ne le regardes pas.**
 
 ## Ce qu'il y a dedans
 - **Une histoire en 24 chapitres**, avec quêtes, carte à l'écran et cinématiques de début et de fin
