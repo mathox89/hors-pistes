@@ -23,7 +23,7 @@ quand des images faites ou modifiées par une IA peuvent tromper sur le contenu 
 « Edited trailer: titles, zooms, flashes and lighting were added to in-game footage. »
 
 ## 2. Ajouter les images
-Onglet **Images / Gallery** : `banniere.jpg` et les 12 images de `captures`. Mets `01-monsters.jpg` en premier.
+Onglet **Images / Gallery** : `banniere.jpg` et les 16 images de `captures`. Mets `01-monsters.jpg` en premier.
 
 ## 3. Envoyer le mod
 Onglet **Files** :
