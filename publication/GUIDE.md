@@ -15,7 +15,7 @@ Sur https://authors.curseforge.com : connecte-toi, crée un projet, jeu **Minecr
 | Main category | Adventure and RPG |
 | Autres catégories | Mobs ; World Gen |
 | License | All Rights Reserved (personne ne peut reprendre ton mod sans ton accord) |
-| Description | tout le texte de `DESCRIPTION.md` (choisis l'éditeur Markdown) |
+| Description | ouvre `description-a-copier.html`, fais Ctrl+A, Ctrl+C, puis Ctrl+V dans la case |
 | Source / Issues | https://github.com/mathox89/hors-pistes et https://github.com/mathox89/hors-pistes/issues |
 
 Garde l'encadré « AI disclaimer » en haut et le passage « Credits and use of AI » : CurseForge demande un avertissement clair et visible
