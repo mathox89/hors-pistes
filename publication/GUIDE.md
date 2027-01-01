@@ -18,7 +18,9 @@ Sur https://authors.curseforge.com : connecte-toi, crée un projet, jeu **Minecr
 | Description | tout le texte de `DESCRIPTION.md` (choisis l'éditeur Markdown) |
 | Source / Issues | https://github.com/mathox89/hors-pistes et https://github.com/mathox89/hors-pistes/issues |
 
-Garde le passage « Credits and use of AI » : il est honnête, et une règle sur l'IA peut arriver. Relis les règles du site avant d'envoyer.
+Garde l'encadré « AI disclaimer » en haut et le passage « Credits and use of AI » : CurseForge demande un avertissement clair et visible
+quand des images faites ou modifiées par une IA peuvent tromper sur le contenu du mod. Si tu ajoutes le teaser, écris dessous :
+« Edited trailer: titles, zooms, flashes and lighting were added to in-game footage. »
 
 ## 2. Ajouter les images
 Onglet **Images / Gallery** : `banniere.jpg` et les 12 images de `captures`. Mets `01-monsters.jpg` en premier.

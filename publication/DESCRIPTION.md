@@ -2,6 +2,9 @@
 
 **A Christmas horror mod with a real story: 24 chapters, 7 monsters, and a village to save. Fully playable in English and French.**
 
+> **AI disclaimer:** this mod and its presentation images were made with a generative AI assistant. The logo is an illustration, not a
+> screenshot. The banner is an in-game screenshot edited with a title and darker lighting. The gallery images are unedited in-game screenshots.
+
 High on the mountain, a magic lantern protected a village that celebrated Christmas all year long. One night, it went out. Find the
 journal of Elias, the missing watchman, and light the lantern again before the Shadow takes everyone.
 
@@ -35,7 +38,6 @@ This mod contains **jumpscares, loud sounds, flashing images and blood**. To tur
 - This mod was made **with a generative AI assistant (Claude Code)**: most of the code, textures, models, sounds and texts, this page included.
 - Creature voices start from the Piper "joe" voice model (CC0). Christmas tunes are traditional, public-domain melodies.
 - Fonts: IM Fell English, Cinzel, VT323 (SIL Open Font License 1.1), Homemade Apple (Apache License 2.0). Licence texts are inside the mod file.
-- The screenshots were taken in the game. The banner is a screenshot with a title added.
 - Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
 ---
@@ -43,6 +45,9 @@ This mod contains **jumpscares, loud sounds, flashing images and blood**. To tur
 # Le Guetteur (français)
 
 **Un mod d'horreur de Noël avec une vraie histoire : 24 chapitres, 7 monstres et un village à sauver.**
+
+> **Avertissement IA :** ce mod et ses images de présentation ont été faits avec une IA générative. Le logo est une illustration, pas une
+> capture du jeu. La bannière est une capture du jeu retouchée (titre et lumière assombrie). Les images de la galerie sont des captures non retouchées.
 
 Tout en haut de la montagne, une lanterne magique protégeait un village où l'on fêtait Noël toute l'année. Une nuit, elle s'est
 éteinte. Retrouve le journal d'Élias, le veilleur disparu, et rallume la lanterne avant que l'Ombre ne prenne tout le village.
