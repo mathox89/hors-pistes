@@ -1,29 +1,70 @@
-# Le Guetteur
+# Le Guetteur (The Watcher)
 
-**Un mod d'horreur de Noël avec une vraie histoire, pour Minecraft Java 1.21.1 (Fabric).**
+**A Christmas horror mod with a real story: 24 chapters, 7 monsters, and a village to save. Fully playable in English and French.**
+
+High on the mountain, a magic lantern protected a village that celebrated Christmas all year long. One night, it went out. Find the
+journal of Elias, the missing watchman, and light the lantern again before the Shadow takes everyone.
+
+## Features
+- **A 24-chapter story** with quests, an on-screen map, an opening and an ending cinematic
+- **A whole custom world**: a snowy mountain, a fir forest, and a Christmas village with its church, elf factory, school, cemetery and mine
+- **7 monsters**: the Watcher, evil Santa, Krampus, the possessed elves, the possessed Mrs. Claus, the Drowned Woman and the giant, plus a final boss, the Shadow
+- **A fear gauge**: darkness raises your fear. At 100, you panic
+- **Living weather**: sun, rain, thunderstorms, snow, blizzards and northern lights, with volumetric fog and lights
+- **A flashlight** to see through the fog
+- **Four Christmas Swords**, a talisman, decorations, and an in-game guide book (G key)
+- **Three difficulty levels**: Easy, Normal, Nightmare
+- **A village that comes back to life** after the story
+
+## How to play
+1. Install **Fabric Loader** for Minecraft **1.21.1** and **Fabric API**.
+2. Put this mod in your `mods` folder. The Christmas Mountain world is included.
+3. Create a new world. The **Christmas Mountain** world type is already selected.
+
+In multiplayer, the mod must be installed on the server (`level-type=montagne_noel\:montagne_noel`) and by every player.
+If you installed `montagne-noel` separately before version 2.17, delete that file.
+
+## Warning
+This mod contains **jumpscares, loud sounds, flashing images and blood**. To turn the jumpscares off: `/gamerule guetteurJumpscares false`
+
+## Good to know
+- Recommended: 4 GB of memory for Minecraft. The sky and fog lower their own quality if your graphics card struggles.
+- The mod replaces the title screen, the sky and the death screen, so it may conflict with mods that change them too.
+
+## Credits and use of AI
+- This mod was made **with a generative AI assistant (Claude Code)**: most of the code, textures, models, sounds and texts, this page included.
+- Creature voices start from the Piper "joe" voice model (CC0). Christmas tunes are traditional, public-domain melodies.
+- Fonts: IM Fell English, Cinzel, VT323 (SIL Open Font License 1.1), Homemade Apple (Apache License 2.0). Licence texts are inside the mod file.
+- The screenshots were taken in the game. The banner is a screenshot with a title added.
+- Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+---
+
+# Le Guetteur (français)
+
+**Un mod d'horreur de Noël avec une vraie histoire : 24 chapitres, 7 monstres et un village à sauver.**
 
 Tout en haut de la montagne, une lanterne magique protégeait un village où l'on fêtait Noël toute l'année. Une nuit, elle s'est
 éteinte. Retrouve le journal d'Élias, le veilleur disparu, et rallume la lanterne avant que l'Ombre ne prenne tout le village.
 
 ## Ce qu'il y a dedans
-- **Une histoire complète** : chapitres, quêtes, carte à l'écran, cinématiques de début et de fin
-- **Des monstres sculptés en 3D** : le Guetteur, Krampus, le père Noël monstrueux, la mère Noël et les lutins possédés, la Noyée du lac
-- **Une grotte de glace** sous le lac : la Noyée ne te voit pas, elle t'entend
-- **Un système de peur** : rester dans le noir attire les monstres
-- **Un départ dans la tempête** : perdu sur un lac gelé, lampe torche en main, il faut trouver le village dans le brouillard
-- **Un boss final en 3 phases** : l'Ombre disparaît, puis se cache parmi ses doubles
-- **Une suite après la fin** : une route hantée, un refuge à défendre et une chapelle en ruine dans la vallée
-- **Une montagne creuse** : cimetière, mine des lutins et combat contre le géant dans sa tanière
-- **Quatre Épées de Noël** de plus en plus fortes, le talisman et des décorations à fabriquer, avec un guide des crafts en jeu (touche G)
+- **Une histoire en 24 chapitres**, avec quêtes, carte à l'écran et cinématiques de début et de fin
+- **Un monde construit exprès** : montagne enneigée, forêt, village de Noël avec église, fabrique des lutins, école, cimetière et mine
+- **7 monstres** : le Guetteur, le père Noël, Krampus, les lutins et la mère Noël possédés, la Noyée, le géant. Et un boss, l'Ombre
+- **Une jauge de peur** : le noir la fait monter. À 100, c'est la panique
+- **Une météo vivante** : soleil, pluie, orage, neige, tempête et aurores boréales, avec brouillard et lumières réalistes
+- **Une lampe torche, quatre Épées de Noël, un talisman**, des décorations et un livre-guide (touche G)
+- **Trois difficultés** : Facile, Normal, Cauchemar
+- **Un village qui revit** après l'histoire
 
 ## Installation
-1. Installe Fabric Loader pour Minecraft **1.21.1**.
-2. Mets dans ton dossier `mods` : **Fabric API**, **Le Guetteur** et **La Montagne de Noël**.
-3. Crée un nouveau monde avec le type **Montagne de Noël**.
+1. Installe **Fabric Loader** pour Minecraft **1.21.1** et **Fabric API**.
+2. Mets ce mod dans ton dossier `mods`. Le monde Montagne de Noël est compris dedans.
+3. Crée un nouveau monde : le type **Montagne de Noël** est déjà choisi.
 
-La Montagne de Noël ajoute le village, la fabrique et la maison du père Noël.
-En multijoueur, les mods doivent être sur le serveur et chez chaque joueur.
+En multijoueur, le mod doit être sur le serveur et chez chaque joueur. Si tu avais le fichier `montagne-noel` à part, supprime-le.
 
 ## Attention
-Ce mod contient des **jumpscares**, des sons forts et des images effrayantes. Pour couper les jumpscares :
-`/gamerule guetteurJumpscares false`
+Ce mod contient des **jumpscares, des sons forts, des flashs et du sang**. Pour couper les jumpscares : `/gamerule guetteurJumpscares false`
+
+Mod réalisé avec une IA générative (Claude Code). Ce n'est pas un produit officiel Minecraft.

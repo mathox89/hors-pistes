@@ -3,20 +3,41 @@
   "id": "guetteur",
   "version": "${version}",
   "name": "Le Guetteur",
-  "description": "Un mod d'horreur : l'obscurité nourrit ta peur, et ta peur l'attire.",
+  "description": "Christmas horror with a 24-chapter story: darkness feeds your fear, and your fear draws him in. / Un Noël d'horreur avec une histoire en 24 chapitres.",
+  "authors": [
+    "mathox89"
+  ],
+  "contact": {
+    "homepage": "https://github.com/mathox89/hors-pistes",
+    "sources": "https://github.com/mathox89/hors-pistes",
+    "issues": "https://github.com/mathox89/hors-pistes/issues"
+  },
+  "license": "All-Rights-Reserved",
   "icon": "assets/guetteur/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["fr.guetteur.Guetteur"],
-    "client": ["fr.guetteur.client.GuetteurClient"]
+    "main": [
+      "fr.guetteur.Guetteur"
+    ],
+    "client": [
+      "fr.guetteur.client.GuetteurClient"
+    ]
   },
   "mixins": [
-    { "config": "guetteur.client.mixins.json", "environment": "client" }
+    {
+      "config": "guetteur.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/montagne-noel-${noel}.jar"
+    }
+  ]
 }

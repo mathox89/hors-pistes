@@ -3,8 +3,27 @@
   "id": "montagne_noel",
   "version": "${version}",
   "name": "La Montagne de Noël",
-  "description": "Un type de monde : montagnes enneigées, forêt de sapins et village de Noël au sommet.",
+  "description": "The world of Le Guetteur: snowy mountains, a fir forest and a Christmas village at the top. / Le monde du Guetteur : montagnes enneigées, sapins et village de Noël.",
+  "authors": [
+    "mathox89"
+  ],
+  "contact": {
+    "homepage": "https://github.com/mathox89/hors-pistes",
+    "sources": "https://github.com/mathox89/hors-pistes",
+    "issues": "https://github.com/mathox89/hors-pistes/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/montagne_noel/icon.png",
   "environment": "*",
-  "entrypoints": { "main": ["fr.montagnenoel.MontagneNoel"] },
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": {
+    "main": [
+      "fr.montagnenoel.MontagneNoel"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }

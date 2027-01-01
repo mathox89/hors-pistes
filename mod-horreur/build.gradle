@@ -25,7 +25,12 @@ dependencies {
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    inputs.property 'noel', project.noel_version
+    filesMatching('fabric.mod.json') { expand 'version': project.version, 'noel': project.noel_version }
+    // La Montagne de Noël voyage dans le même fichier : compiler mod-noel d'abord.
+    def noel = file("../mod-noel/build/libs/montagne-noel-${project.noel_version}.jar")
+    doFirst { if (!noel.exists()) throw new GradleException("Compiler d'abord mod-noel : ${noel} manque") }
+    from(noel) { into 'META-INF/jars' }
 }
 
 tasks.withType(JavaCompile).configureEach {
